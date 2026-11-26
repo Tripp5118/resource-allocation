@@ -1,0 +1,58 @@
+{
+  "properties": {
+    "Ms": {
+      "rows": 907,
+      "unique_compositions": 398,
+      "random_split": {
+        "r2": 0.9629033825333577,
+        "mae": 0.06275487426765199,
+        "test_rows_whose_composition_is_in_train": 0.7417582417582418
+      },
+      "grouped_cv": {
+        "r2": 0.9534119944716253,
+        "mae": 0.07515170826111739
+      }
+    },
+    "LogHc": {
+      "rows": 602,
+      "unique_compositions": 221,
+      "random_split": {
+        "r2": 0.8692068635305679,
+        "mae": 0.2752937210380696,
+        "test_rows_whose_composition_is_in_train": 0.7933884297520661
+      },
+      "grouped_cv": {
+        "r2": 0.46703070110200806,
+        "mae": 0.46213495326844
+      }
+    },
+    "LogHv": {
+      "rows": 175,
+      "unique_compositions": 91,
+      "random_split": {
+        "r2": 0.7658716533015064,
+        "mae": 0.08097944881739368,
+        "test_rows_whose_composition_is_in_train": 0.7428571428571429
+      },
+      "grouped_cv": {
+        "r2": -0.25533406497625744,
+        "mae": 0.1679133190817223
+      }
+    }
+  },
+  "design_space_difficulty": {
+    "objectives": "Ms, -log10(Hc), log10(HV), all maximized",
+    "original_oracle": {
+      "pareto_points": 1120,
+      "unique_outputs": 51044,
+      "random_200_hv_ratio_mean": 0.8508033398739514,
+      "random_200_hv_ratio_min": 0.8108665442353719
+    },
+    "per_property_oracle": {
+      "pareto_points": 289,
+      "unique_outputs": 289692,
+      "random_200_hv_ratio_mean": 0.830730603218979,
+      "random_200_hv_ratio_min": 0.7632185332387189
+    }
+  }
+}

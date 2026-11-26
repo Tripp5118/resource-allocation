@@ -21,7 +21,6 @@ class StrategyOutcome:
     actual_improvement: float    # HV change (hv_after - hv_before)
     hv_before: float = 0.0       # Absolute HV before evaluation
     hv_after: float = 0.0        # Absolute HV after evaluation
-    beta_selected: float = 2.0   # qUCB beta used this iteration
 
 
 @dataclass
@@ -98,6 +97,12 @@ class DecisionState:
     initial_time: Optional[float] = None
     pareto_compositions: Optional[np.ndarray] = None  # shape [n_pareto, n_dims], mole fractions
 
+    # Budget/time values that a scheduled event will set at the next iteration (None if no event)
+    announced_budget_remaining: Optional[float] = None
+    announced_time_remaining: Optional[float] = None
+    # Campaign objects set by the runner each iteration (see batched_runs.run_bo_experiment)
+    context: Optional[dict] = None
+
 
 def build_strategy_outcome(
     iteration: int,
@@ -109,7 +114,6 @@ def build_strategy_outcome(
     pareto_before: Dict,
     pareto_after: Dict,
     expected_improvement: float = 0.0,
-    beta_selected: float = 2.0,
 ) -> StrategyOutcome:
     """Helper to construct StrategyOutcome from iteration data."""
     improvement = score_after - score_before
@@ -134,7 +138,6 @@ def build_strategy_outcome(
         actual_improvement=actual_improvement,
         hv_before=hv_before,
         hv_after=hv_after_val,
-        beta_selected=beta_selected,
     )
 
 

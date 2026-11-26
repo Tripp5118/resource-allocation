@@ -16,8 +16,9 @@ from resource_allocation.agent_manager import BOAgent, ResourceEvent
 from resource_allocation.fixed_policy import PureExploitation, PureExploration
 from resource_allocation.logging_utils import LoggingManager
 from resource_allocation.visualization import VisualizationManager
+from resource_allocation.pareto import pareto_mask
+from resource_allocation.oracle_metrics import OracleMetrics
 # Import for hypervolume calculation
-from botorch.utils.multi_objective.pareto import is_non_dominated
 from botorch.utils.multi_objective.hypervolume import Hypervolume
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -111,9 +112,7 @@ def compute_hypervolume(
     Y_tensor = torch.tensor(Y_objectives, dtype=DTYPE, device=DEVICE)
     ref_tensor = torch.tensor(ref_point, dtype=DTYPE, device=DEVICE)
     
-    # Get Pareto front
-    pareto_mask = is_non_dominated(Y_tensor)
-    pareto_Y = Y_tensor[pareto_mask]
+    pareto_Y = Y_tensor[pareto_mask(Y_tensor)]
     
     if len(pareto_Y) == 0:
         return 0.0
@@ -250,9 +249,6 @@ def run_bo_experiment(
     Y0_init_normalized: np.ndarray,
     normalization_params: Dict[str, np.ndarray],
     
-    # Acquisition function parameters
-    exploration_beta: float,
-    
     # Experiment parameters
     n_iterations: int,
     mc_samples: int,
@@ -271,7 +267,6 @@ def run_bo_experiment(
     score_name: str = "Score",
     
     # Optional parameters
-    use_discrete: bool = True,
     seed: int = 42,
     create_visualization: bool = True,
     create_gif: bool = True,
@@ -280,6 +275,7 @@ def run_bo_experiment(
     fixed_reference_point: Optional[np.ndarray] = None,
     visualization_major_indices: Optional[List[int]] = None,
     hv_target: Optional[float] = None,
+    oracle_metrics: Optional[OracleMetrics] = None,
 
 ) -> Tuple[np.ndarray, np.ndarray, LoggingManager]:
     """
@@ -300,7 +296,6 @@ def run_bo_experiment(
         Y0_init_raw: Initial Y data (raw)
         Y0_init_normalized: Initial Y data (normalized)
         normalization_params: Dict with 'mean' and 'std'
-        exploration_beta: Beta for exploration (qUCB)
         n_iterations: Number of BO iterations
         mc_samples: MC samples for acquisition
         total_batch_size: Batch size per iteration
@@ -351,15 +346,7 @@ def run_bo_experiment(
     
     # Setup GP and acquisition managers
     gp_manager = GPModelManager(bounds=bounds)
-    acq_manager = AcquisitionFunctionManager(
-        bounds=bounds,
-        num_restarts=3,
-        raw_samples=256,
-        exploration_beta=exploration_beta,
-        n_objectives=n_obj,
-        design_space=design_space,
-        use_discrete=use_discrete
-    )
+    acq_manager = AcquisitionFunctionManager(bounds=bounds, n_objectives=n_obj)
     
     # Setup logging
     exp_dir = os.path.join(output_dir, experiment_name)
@@ -504,22 +491,7 @@ def run_bo_experiment(
             del model
             cleanup_memory()
         model = gp_manager.fit_model(X_torch, Y_torch_normalized)
-
-        # Compute uncertainty — only the Agent strategy reads this; skip for baselines.
-        if isinstance(strategy, BOAgent):
-            print("[GP] Computing total uncertainty across design space...")
-            uncertainties = compute_total_uncertainty(
-                model=model,
-                gp_manager=gp_manager,
-                design_space=design_space,
-            )
-            unc_str = ", ".join(
-                f"{objective_names[k] if k < len(objective_names) else f'obj{k}'}: {uncertainties[k]:.4f}"
-                for k in range(len(uncertainties))
-            )
-            print(f"[GP] Total uncertainty - {unc_str}")
-        else:
-            uncertainties = [None] * Y_torch_normalized.shape[1]
+        uncertainties = [None] * Y_torch_normalized.shape[1]
 
         current_hv = compute_hypervolume(Y_history_raw_np, ref_point_raw)
         print(f"[GP] Hypervolume: {current_hv:.4f}")
@@ -530,6 +502,10 @@ def run_bo_experiment(
             print(f"       Achieved HV: {current_hv:.6f}")
             break
 
+        extra_info = {}
+        if oracle_metrics is not None:
+            extra_info.update(oracle_metrics.compute(model, gp_manager, X_history_np, current_hv))
+
         # Compute Pareto front
         print("[Acq] Computing Pareto front on normalized outputs...")
         pareto_Y, ref_point = acq_manager.compute_pareto_front(Y_torch_normalized)
@@ -538,7 +514,7 @@ def run_bo_experiment(
         # This is paired with record_iteration_outcome() (called after evaluation) so the agent
         # can reconstruct the before→after delta for the decision it is about to make.
         if isinstance(strategy, BOAgent):
-            pareto_mask_current = is_non_dominated(
+            pareto_mask_current = pareto_mask(
                 torch.tensor(Y_history_raw_np, dtype=DTYPE, device=DEVICE)
             )
             current_pareto_count = int(pareto_mask_current.sum().item())
@@ -578,27 +554,11 @@ def run_bo_experiment(
 
         X_pool = torch.tensor(X_pool_np, dtype=DTYPE, device=DEVICE)
 
-        # For BOAgent: let the LLM choose beta before allocations are computed
-        if isinstance(strategy, BOAgent):
-            chosen_beta = strategy.select_beta(
-                iteration=iteration,
-                budget_remaining=budget_remaining,
-                time_remaining=time_remaining,
-                cost_per_point=current_cost_per_point,
-                time_per_point=time_per_iteration,
-                X_history=X_torch.cpu().numpy(),
-                Y_history=Y_history_raw_np,
-                score_fn=score_fn,
-                pareto_front_info=pareto_front_info,
-            )
-            acq_manager.exploration_beta = chosen_beta
-            print(f"[Strategy] LLM selected beta={chosen_beta:.2f} for qUCB this iteration")
-
         # Compute allocation options
         strategy_name = type(strategy).__name__
 
         if strategy_name == "BOAgent":
-            print("[Strategy] LLM Agent - Computing all 6 allocation options")
+            print("[Strategy] LLM Agent - Computing all allocation options")
             allocation_results = acq_manager.compute_all_allocations(
                 model=model,
                 mc_samples=mc_samples,
@@ -642,6 +602,16 @@ def run_bo_experiment(
 
         # Strategy selection
         selected_idx = None
+        strategy.context = {
+            "model": model,
+            "gp_manager": gp_manager,
+            "acq_manager": acq_manager,
+            "X_pool": X_pool,
+            "X_history": X_history_np,
+            "pareto_Y_norm": pareto_Y,
+            "ref_point_norm": ref_point,
+            "mc_samples": mc_samples,
+        }
 
         if isinstance(strategy, BOAgent):
             selected_idx, reasoning, selected_point_arrays = strategy.select_resource_allocation(
@@ -661,31 +631,32 @@ def run_bo_experiment(
                 X_new_np = np.vstack(selected_point_arrays)
             else:
                 print("[Warning] Agent selected no points; using balanced fallback")
-                selected_idx = 2
-                balanced_option = allocation_results.options[2]
+                selected_idx = len(allocation_results.options) // 2
+                balanced_option = allocation_results.options[selected_idx]
                 parts = []
                 if balanced_option.exploitation_points.size > 0:
                     parts.append(balanced_option.exploitation_points)
                 if balanced_option.exploration_points.size > 0:
                     parts.append(balanced_option.exploration_points)
                 X_new_np = np.vstack(parts) if parts else design_space.sample(1, method="random")
-            extra_info = {
+            extra_info.update({
                 "agent_selected_option": selected_idx,
                 "agent_reasoning": reasoning[:200] + "..." if len(reasoning) > 200 else reasoning,
-            }
+            })
         else:
             X_new_np, reasoning = strategy.select_points(allocation_results)
             strategy_name = type(strategy).__name__
             if "Exploit" in strategy_name or strategy_name == "PureExploitation":
                 selected_idx = 0
             elif "Explor" in strategy_name or strategy_name == "PureExploration":
-                selected_idx = 5 if len(allocation_results.options) > 1 else 0
+                selected_idx = len(allocation_results.options) - 1
             else:
                 selected_idx = 0
-            extra_info = {
+            extra_info.update({
                 "policy": type(strategy).__name__,
                 "reasoning": reasoning,
-            }
+            })
+        extra_info["selected_idx"] = selected_idx
 
         # Extract metrics from selected option
         if selected_idx is not None and 0 <= selected_idx < len(allocation_results.options):
@@ -694,11 +665,15 @@ def run_bo_experiment(
             extra_info["information_gain"] = float(selected_option.information_gain)
             extra_info["n_optimization"] = selected_option.num_exploitation
             extra_info["n_exploration"] = selected_option.num_exploration
+            for k in range(n_obj):
+                extra_info[f"information_gain_obj{k}"] = float(selected_option.information_gain_per_objective[k])
         else:
             extra_info["hypervolume_improvement"] = None
             extra_info["information_gain"] = None
             extra_info["n_optimization"] = None
             extra_info["n_exploration"] = None
+            for k in range(n_obj):
+                extra_info[f"information_gain_obj{k}"] = None
 
         # All values below are exactly what the agent saw when making its decision
         for k, unc in enumerate(uncertainties):
@@ -706,7 +681,7 @@ def run_bo_experiment(
         extra_info["hypervolume"] = current_hv
         extra_info["budget_remaining"] = budget_remaining
         extra_info["time_remaining"] = time_remaining
-        pareto_mask_now = is_non_dominated(torch.tensor(Y_history_raw_np, dtype=DTYPE, device=DEVICE))
+        pareto_mask_now = pareto_mask(torch.tensor(Y_history_raw_np, dtype=DTYPE, device=DEVICE))
         extra_info["pareto_size"] = int(pareto_mask_now.sum().item())
 
         if event_msgs:
@@ -730,7 +705,7 @@ def run_bo_experiment(
             scores_after = score_fn(Y_history_raw_np)
             best_score_after = float(np.max(scores_after))
 
-            pareto_mask_after = is_non_dominated(
+            pareto_mask_after = pareto_mask(
                 torch.tensor(Y_history_raw_np, dtype=DTYPE, device=DEVICE)
             )
             pareto_count_after = int(pareto_mask_after.sum().item())
@@ -812,10 +787,8 @@ def run_bo_experiment(
     # Create final visualizations
     if vis_manager is not None:
         vis_manager.create_hypervolume_plot(logger, score_name)
-        from botorch.utils.multi_objective.pareto import is_non_dominated as _is_nd
-        import torch as _torch
-        _Y_t = _torch.tensor(Y_history_raw_np, dtype=DTYPE)
-        _pareto_mask = _is_nd(_Y_t)
+        _Y_t = torch.tensor(Y_history_raw_np, dtype=DTYPE)
+        _pareto_mask = pareto_mask(_Y_t)
         _Y_pareto = Y_history_raw_np[_pareto_mask.cpu().numpy()]
         vis_manager.create_pareto_front_plot(
             Y_pareto=_Y_pareto,
@@ -847,17 +820,3 @@ def run_bo_experiment(
     print(f"  Final hypervolume: {final_hv:.4f}")
 
     return X_final, Y_final, logger
-
-def compute_total_uncertainty(
-    model,
-    gp_manager: GPModelManager,
-    design_space: DesignSpace,
-) -> List[float]:
-    """
-    Compute total uncertainty (sum of posterior std) across the entire design space.
-    Returns a list of floats, one per objective.
-    """
-    X_full = design_space.space
-    X_full_torch = torch.tensor(X_full, dtype=DTYPE, device=DEVICE)
-    _, std = gp_manager.predict(model, X_full_torch)   # (n, n_obj) numpy
-    return [float(std[:, k].sum()) for k in range(std.shape[1])]

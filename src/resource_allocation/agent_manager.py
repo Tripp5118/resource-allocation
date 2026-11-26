@@ -129,11 +129,11 @@ class BOAgent:
         self._initial_time: Optional[float] = None
         self._pareto_appended_iter: Optional[int] = None   # tracks which iter already appended to pareto_history
         self._iter_history_appended_iter: Optional[int] = None  # tracks which iter already appended to iteration_history
-        self._current_beta: float = 2.0                    # beta chosen by LLM this iteration
+        self.context: Optional[Dict] = None  # set by the runner before each decision
 
         # Store previous beliefs for LLM continuity
         self.previous_beliefs: Optional[Dict] = None
-        
+
         # Store last decision for completing outcome record
         self._last_decision: Optional[Dict] = None
         self._last_pareto_before: Optional[Dict] = None
@@ -165,80 +165,6 @@ class BOAgent:
         # NEW: Store messages so they can be passed to DecisionState
         self._recent_event_messages = messages
         return budget, time, cost_per_point, messages
-
-    # ===== BETA SELECTION =====
-
-    def select_beta(
-        self,
-        iteration: int,
-        budget_remaining: float,
-        time_remaining: float,
-        cost_per_point: float,
-        time_per_point: float,
-        X_history: np.ndarray,
-        Y_history: np.ndarray,
-        score_fn: Optional[Callable] = None,
-        pareto_front_info: Optional[Dict] = None,
-    ) -> float:
-        """
-        Run LLM Stages 1+2+2b to choose qUCB beta.
-        Call this BEFORE compute_all_allocations each iteration.
-        The result is cached so select_resource_allocation only needs Stage 3.
-        """
-        if self._initial_budget is None:
-            self._initial_budget = budget_remaining
-        if self._initial_time is None:
-            self._initial_time = time_remaining
-
-        if score_fn is None:
-            score_fn = lambda Y: Y[:, 1]
-
-        if len(Y_history) > 0:
-            scores = score_fn(Y_history)
-            best_score = float(np.max(scores))
-        else:
-            best_score = 0.0
-
-        # Append to iteration_history (guarded against double-append)
-        if self._iter_history_appended_iter != iteration:
-            self.iteration_history.append({
-                'iteration': iteration,
-                'best_score': best_score,
-                'points_evaluated': len(Y_history),
-            })
-            self._iter_history_appended_iter = iteration
-
-        # Build pareto status (guarded against double-append by _pareto_appended_iter)
-        pareto_status = self._build_pareto_status(pareto_info=pareto_front_info, iteration=iteration)
-
-        upcoming = self.event_manager.get_events_for_iteration(iteration + 1)
-        upcoming_events = [e.description for e in upcoming]
-
-        pareto_comps = pareto_front_info.get("pareto_X") if pareto_front_info else None
-
-        partial_state = DecisionState(
-            iteration=iteration,
-            budget_remaining=budget_remaining,
-            time_remaining=time_remaining,
-            cost_per_point=cost_per_point,
-            time_per_point=time_per_point,
-            strategy_outcomes=self.outcome_history[-8:],
-            strategy_effectiveness=self._build_strategy_effectiveness(),
-            pareto_status=pareto_status,
-            progress_velocity=self._build_progress_velocity(),
-            best_score=best_score,
-            allocation_options=None,
-            objective_names=self.objective_names,
-            upcoming_events=upcoming_events,
-            recent_events=self._recent_event_messages,
-            initial_budget=self._initial_budget,
-            initial_time=self._initial_time,
-            pareto_compositions=pareto_comps,
-        )
-
-        beta = self.decision_maker.select_beta(partial_state)
-        self._current_beta = beta
-        return beta
 
     # ===== CORE DECISION METHOD (refactored) =====
 
@@ -370,7 +296,7 @@ class BOAgent:
             best_objectives = []
             best_coords = "N/A"
         
-        # Append to iteration_history (guarded against double-append from select_beta)
+        # Append to iteration_history (guarded against double-append)
         if self._iter_history_appended_iter != iteration:
             self.iteration_history.append({
                 'iteration': iteration,
@@ -394,7 +320,14 @@ class BOAgent:
         # Check for upcoming events
         upcoming = self.event_manager.get_events_for_iteration(iteration + 1)
         upcoming_events = [e.description for e in upcoming]
-        
+        announced_budget = None
+        announced_time = None
+        for event in upcoming:
+            if event.event_type == "budget_change":
+                announced_budget = event.modifier(budget_remaining)
+            elif event.event_type == "time_change":
+                announced_time = event.modifier(time_remaining)
+
         pareto_comps = pareto_front_info.get("pareto_X") if pareto_front_info else None
 
         return DecisionState(
@@ -420,6 +353,9 @@ class BOAgent:
             initial_budget=self._initial_budget,
             initial_time=self._initial_time,
             pareto_compositions=pareto_comps,
+            announced_budget_remaining=announced_budget,
+            announced_time_remaining=announced_time,
+            context=self.context,
         )
 
     def _build_pareto_status(self, pareto_info: Optional[Dict], iteration: int) -> Optional[ParetoStatus]:
@@ -555,7 +491,6 @@ class BOAgent:
             'n_explore': state.allocation_options.options[0].total_batch_size - selected_batch.num_exploitation,
             'score_before': state.best_score,
             'expected_improvement': selected_batch.hypervolume_improvement,
-            'beta_used': self._current_beta,
         }
 
     def record_iteration_outcome(self, score_after: float, pareto_after: Dict):
@@ -579,7 +514,6 @@ class BOAgent:
             pareto_before=self._last_pareto_before,
             pareto_after=pareto_after,
             expected_improvement=self._last_decision['expected_improvement'],
-            beta_selected=self._last_decision.get('beta_used', 2.0),
         )
         
         self.outcome_history.append(outcome)

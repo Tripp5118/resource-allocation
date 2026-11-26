@@ -290,6 +290,9 @@ class LoggingManager:
             row_data["information_gain"] = extra_info.get("information_gain", None)
             row_data["pareto_size"] = extra_info.get("pareto_size", None)
             row_data["n_clusters_discovered"] = extra_info.get("n_clusters_discovered", None)
+            for key, val in extra_info.items():
+                if key.startswith(("metric_", "information_gain_obj")):
+                    row_data[key] = val
         else:
             row_data["selected_n_opt"] = None
             row_data["selected_n_exp"] = None
@@ -307,24 +310,23 @@ class LoggingManager:
         for j, val in enumerate(best_x):
             row_data[f"best_x_{j}"] = val
 
+        # Rewrite with the union of columns: metric columns first appear after iteration 0
         df_row = pd.DataFrame([row_data])
-        if not os.path.exists(self.convergence_path):
-            df_row.to_csv(self.convergence_path, index=False, mode='w')
-        else:
-            df_row.to_csv(self.convergence_path, index=False, mode='a', header=False)
+        if os.path.exists(self.convergence_path):
+            df_row = pd.concat([pd.read_csv(self.convergence_path), df_row], ignore_index=True)
+        df_row.to_csv(self.convergence_path, index=False, mode='w')
 
         print(f"[Logger] Logged convergence for iteration {iteration}")
 
     def _log_options(self, iteration: int, acquisition_data, extra_info: Optional[Dict[str, Any]]):
         """Log allocation options with their points and acquisition metrics."""
-        selected_n_opt = extra_info.get("n_optimization", None) if extra_info else None
-        selected_n_exp = extra_info.get("n_exploration", None) if extra_info else None
+        selected_idx = extra_info.get("selected_idx", None) if extra_info else None
 
         rows = []
         for option_num, batch in enumerate(acquisition_data.options, start=1):
             n_opt = batch.num_exploitation
             n_exp = batch.total_batch_size - batch.num_exploitation if hasattr(batch, "total_batch_size") else None
-            is_selected = (selected_n_opt == n_opt and selected_n_exp == n_exp)
+            is_selected = (option_num - 1 == selected_idx)
 
             base_row = {
                 "iteration": iteration,
@@ -332,6 +334,7 @@ class LoggingManager:
                 "n_opt": n_opt,
                 "n_exp": n_exp,
                 "selected": is_selected,
+                "is_custom": batch.is_custom,
                 "full_qehvi": batch.hypervolume_improvement,
                 "full_entropy": batch.information_gain,
             }
@@ -344,7 +347,7 @@ class LoggingManager:
                 all_sources.append("qEHVI")
             for point in batch.exploration_points:
                 all_points.append(point)
-                all_sources.append("qUCB")
+                all_sources.append("JES")
 
             for point_idx, (point, source) in enumerate(zip(all_points, all_sources)):
                 row = base_row.copy()

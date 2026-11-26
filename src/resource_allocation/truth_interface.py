@@ -9,6 +9,16 @@ class EvaluationResult:
     """Container for objective evaluations."""
     y: np.ndarray  # (n, m) array of m objectives
 
+class PerPropertyModel:
+    """One fitted regressor per output, stacked into (n, m) predictions."""
+
+    def __init__(self, paths: Sequence[str]):
+        self.models = [joblib.load(p) for p in paths]
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return np.column_stack([m.predict(X) for m in self.models])
+
+
 class TruthModelEvaluator:
     """
     Generic RandomForest-based truth model evaluator.
@@ -29,7 +39,7 @@ class TruthModelEvaluator:
                  normalization_params: Optional[Dict[str, np.ndarray]] = None):
         """
         Args:
-            model_path: Path to trained sklearn model.
+            model_path: Path to trained sklearn model, or the model object itself (anything with predict).
             x_scaler_path: Path to X scaler (StandardScaler or similar).
             y_scaler_path: Path to y scaler.
             postprocess_outputs: Function f(pred_raw) -> y_used_in_BO.
@@ -38,8 +48,11 @@ class TruthModelEvaluator:
             normalization_params: Dict with 'mean' and 'std' arrays. If None and
                                   normalize_outputs=True, will be computed from first batch.
         """
-        print(f"[TruthEvaluator] Loading model from {model_path}")
-        self.model = joblib.load(model_path)
+        if isinstance(model_path, str):
+            print(f"[TruthEvaluator] Loading model from {model_path}")
+            self.model = joblib.load(model_path)
+        else:
+            self.model = model_path
 
         self.x_scaler = joblib.load(x_scaler_path) if x_scaler_path else None
         self.y_scaler = joblib.load(y_scaler_path) if y_scaler_path else None

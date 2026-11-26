@@ -1,0 +1,74 @@
+{
+  "hv_from_ys_grouped_cv": {
+    "measured_only": {
+      "mae_log10hv": 0.1679133190817224,
+      "n_test_rows": 175
+    },
+    "tabor_fixed": {
+      "mae_log10hv": 0.1270769332873675,
+      "n_test_rows": 175
+    },
+    "proportional_fit": {
+      "mae_log10hv": 0.12006330420018865,
+      "n_test_rows": 175
+    },
+    "linear_fit": {
+      "mae_log10hv": 0.1299366547219795,
+      "n_test_rows": 175
+    },
+    "conversion_fit_on_all_89_rows": {
+      "tabor_fixed": {
+        "mae_hv": 41.17820881347597
+      },
+      "proportional_fit": {
+        "mae_hv": 35.3043242494824
+      },
+      "linear_fit": {
+        "mae_hv": 27.16522730425835
+      },
+      "proportional_slope": 0.3443891309224653
+    }
+  },
+  "reference_point": {
+    "original_oracle": {
+      "min_minus_0.1 (current)": {
+        "ref_point": [
+          0.268,
+          -3.579,
+          1.92
+        ],
+        "random_200_hv_ratio_mean": 0.8508033398739514,
+        "random_200_hv_ratio_min": 0.8108665442353719
+      },
+      "front_nadir_minus_0.05_of_front_range": {
+        "ref_point": [
+          0.325,
+          -3.626,
+          2.02
+        ],
+        "random_200_hv_ratio_mean": 0.8527756679038607,
+        "random_200_hv_ratio_min": 0.8110046117035233
+      }
+    },
+    "per_property_oracle": {
+      "min_minus_0.1 (current)": {
+        "ref_point": [
+          0.285,
+          -3.595,
+          1.914
+        ],
+        "random_200_hv_ratio_mean": 0.8402313427700463,
+        "random_200_hv_ratio_min": 0.7608908676977525
+      },
+      "front_nadir_minus_0.05_of_front_range": {
+        "ref_point": [
+          0.714,
+          -3.478,
+          1.984
+        ],
+        "random_200_hv_ratio_mean": 0.8282550626372662,
+        "random_200_hv_ratio_min": 0.7416075659280212
+      }
+    }
+  }
+}

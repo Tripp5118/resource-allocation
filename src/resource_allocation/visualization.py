@@ -12,7 +12,7 @@ from PIL import Image
 import imageio
 
 import torch
-from botorch.utils.transforms import normalize
+from resource_allocation.gp_models import GPModelManager
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 DTYPE = torch.double
@@ -300,7 +300,7 @@ class VisualizationManager:
         score_fn: Callable[[np.ndarray], np.ndarray],
     ) -> np.ndarray:
         """
-        Predict scalar scores on the design space using a MultiTaskGP model.
+        Predict scalar scores on the design space using a ModelListGP model.
 
         This function handles normalization automatically.
         - GP predictions are in NORMALIZED space
@@ -308,51 +308,14 @@ class VisualizationManager:
         - score_fn receives ORIGINAL SCALE outputs
 
         Args:
-            model: fitted MultiTaskGP model
+            model: fitted ModelListGP
             bounds: (2,d) tensor
             score_fn: maps predicted objectives Y_pred (N,2) in ORIGINAL scale -> scores (N,)
 
         Returns:
             scores: (N,) scalar scores
         """
-        vis_space_gpu = self.vis_space_cpu.to(device=DEVICE)
-        bounds_gpu = bounds.to(device=DEVICE)
-        X_norm = normalize(vis_space_gpu, bounds_gpu)
-        del vis_space_gpu, bounds_gpu
-        n = X_norm.shape[0]
-        n_obj = model.num_outputs
-
-        # Chunked prediction: same pattern as gp_models.predict to cap GPU memory.
-        # Without chunking, X_all would be (n*n_obj, d+1) = ~994K rows for this design space,
-        # which triggers a full posterior computation that can exceed GPU memory.
-        CHUNK = 2000
-        mean_chunks = []
-        for start in range(0, n, CHUNK):
-            end = min(start + CHUNK, n)
-            c = end - start
-            X_chunk = X_norm[start:end]
-            task_X_list = []
-            for k in range(n_obj):
-                task_idx = torch.full((c, 1), float(k), dtype=DTYPE, device=DEVICE)
-                task_X_list.append(torch.cat([X_chunk, task_idx], dim=-1))
-            X_all = torch.cat(task_X_list, dim=0)
-            del task_X_list
-
-            with torch.no_grad():
-                post = model.posterior(X_all)
-                mean_flat = post.mean.squeeze(-1)  # (c*n_obj,)
-
-            chunk_means = torch.stack(
-                [mean_flat[k * c:(k + 1) * c] for k in range(n_obj)], dim=-1
-            ).cpu()
-            mean_chunks.append(chunk_means)
-            del X_all, post, mean_flat, chunk_means
-
-        del X_norm
-        Y_pred_normalized = torch.cat(mean_chunks, dim=0).numpy()
-        del mean_chunks
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+        Y_pred_normalized, _ = GPModelManager(bounds).predict(model, self.vis_space_cpu)
 
         # Denormalize GP predictions to original scale
         Y_pred_raw = self.denormalize_outputs(Y_pred_normalized)
@@ -370,50 +333,8 @@ class VisualizationManager:
         Predict per-objective means on the full design space using the GP posterior.
 
         Returns (n_ds, n_obj) array in ORIGINAL scale (denormalized).
-        Same chunking pattern as _predict_scores_from_gp to keep GPU memory bounded.
-        Uses the model's own device to avoid CPU/GPU mismatch.
         """
-        try:
-            target_device = next(model.parameters()).device
-        except StopIteration:
-            target_device = DEVICE
-
-        vis_space_t = self.vis_space_cpu.to(device=target_device)
-        bounds_t = bounds.to(device=target_device)
-        X_norm = normalize(vis_space_t, bounds_t)
-        del vis_space_t, bounds_t
-        n = X_norm.shape[0]
-        n_obj = model.num_outputs
-
-        CHUNK = 2000
-        mean_chunks = []
-        for start in range(0, n, CHUNK):
-            end = min(start + CHUNK, n)
-            c = end - start
-            X_chunk = X_norm[start:end]
-            task_X_list = []
-            for k in range(n_obj):
-                task_idx = torch.full((c, 1), float(k), dtype=DTYPE, device=target_device)
-                task_X_list.append(torch.cat([X_chunk, task_idx], dim=-1))
-            X_all = torch.cat(task_X_list, dim=0)
-            del task_X_list
-
-            with torch.no_grad():
-                post = model.posterior(X_all)
-                mean_flat = post.mean.squeeze(-1)  # (c*n_obj,)
-
-            chunk_means = torch.stack(
-                [mean_flat[k * c:(k + 1) * c] for k in range(n_obj)], dim=-1
-            ).cpu()
-            mean_chunks.append(chunk_means)
-            del X_all, post, mean_flat, chunk_means
-
-        del X_norm
-        Y_pred_normalized = torch.cat(mean_chunks, dim=0).numpy()
-        del mean_chunks
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-
+        Y_pred_normalized, _ = GPModelManager(bounds).predict(model, self.vis_space_cpu)
         return self.denormalize_outputs(Y_pred_normalized)
 
     # ------------------------------------------------------------------ #
@@ -575,7 +496,7 @@ class VisualizationManager:
         Args:
             X_history, Y_history: all evaluated points and objectives (raw postprocessed space)
             X_new: newly evaluated points this iteration
-            model: trained MultiTaskGP (if None, only evaluated points are shown)
+            model: trained ModelListGP (if None, only evaluated points are shown)
             bounds: (2,d) tensor
             selection_info: metadata for title/legend
             score_fn: maps Y (n,n_obj) -> scalar HVI scores for coloring
@@ -924,17 +845,15 @@ class VisualizationManager:
 def plot_strategy_decisions(
     logger: LoggingManager,
     seed: int,
-    beta_explore: float,
     event_iteration: int = None,
     save_dir: str = None
 ):
     """
     Plot the exploitation vs exploration decisions over iterations.
-    
+
     Args:
         logger: LoggingManager with convergence data
         seed: Random seed used
-        beta_explore: Exploration beta value
         event_iteration: Iteration where event occurred (optional)
         save_dir: Directory to save plot (default: logger.log_dir)
     """
@@ -971,7 +890,7 @@ def plot_strategy_decisions(
     ax.set_xlabel('Iteration', fontsize=12, fontweight='bold')
     ax.set_ylabel('Number of Points Selected', fontsize=12, fontweight='bold')
     
-    title = f'Strategy Decisions: {logger.experiment_name}\n(Seed: {seed}, β_explore: {beta_explore}'
+    title = f'Strategy Decisions: {logger.experiment_name}\n(Seed: {seed}'
     if event_iteration is not None:
         title += f', Event: Iter {event_iteration})'
     else:
@@ -994,18 +913,16 @@ def plot_strategy_decisions(
 def plot_convergence_comparison(
     loggers: List[LoggingManager],
     seed: int,
-    beta_explore: float,
     score_name: str = "Score",
     event_iteration: int = None,
     save_dir: str = None
 ):
     """
     Plot convergence comparison across strategies.
-    
+
     Args:
         loggers: List of LoggingManager objects (in order: exploit, explore, agent)
         seed: Random seed used
-        beta_explore: Exploration beta value
         score_name: Name of the score metric
         event_iteration: Iteration where event occurred (optional)
         save_dir: Directory to save plot (default: parent of first logger)

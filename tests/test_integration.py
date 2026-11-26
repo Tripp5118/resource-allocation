@@ -38,12 +38,12 @@ def _make_design_space():
     return DesignSpace(components, step=0.25, seed=0)
 
 
-def test_full_bo_loop_3_objectives(mock_llm, tmp_path):
+def test_full_bo_loop_3_objectives(tmp_path):
     from resource_allocation.design_space import DesignSpace
     from resource_allocation.gp_models import GPModelManager
     from resource_allocation.acq_ucb import AcquisitionFunctionManager
     from resource_allocation.agent_manager import BOAgent
-    from resource_allocation.llm_decision_maker import MultiStageLLMDecisionMaker
+    from resource_allocation.fixed_policy import FixedExploitPolicy
 
     ds = _make_design_space()
     bounds = torch.stack([torch.zeros(D, dtype=DTYPE), torch.ones(D, dtype=DTYPE)])
@@ -59,12 +59,7 @@ def test_full_bo_loop_3_objectives(mock_llm, tmp_path):
     objective_names = ["Obj0", "Obj1", "Obj2"]
     score_fn = lambda Y: Y.sum(axis=1)
 
-    decision_maker = MultiStageLLMDecisionMaker(
-        llm=mock_llm,
-        problem_description="Synthetic 3-objective test",
-        objective_names=objective_names,
-        min_seconds_between_calls=0.0,
-    )
+    decision_maker = FixedExploitPolicy()
     agent = BOAgent(
         decision_maker=decision_maker,
         log_dir=str(tmp_path / "agent_logs"),
@@ -72,13 +67,8 @@ def test_full_bo_loop_3_objectives(mock_llm, tmp_path):
         objective_names=objective_names,
     )
 
-    afm = AcquisitionFunctionManager(
-        bounds,
-        n_objectives=N_OBJ,
-        use_discrete=True,
-        design_space=ds,
-        exploration_beta=2.0,
-    )
+    afm = AcquisitionFunctionManager(bounds, n_objectives=N_OBJ)
+    pool = torch.tensor(ds.space, dtype=DTYPE)
 
     X_hist = X0.copy()
     Y_hist = Y0_norm.copy()
@@ -96,6 +86,7 @@ def test_full_bo_loop_3_objectives(mock_llm, tmp_path):
             reference_point=ref_point,
             mc_samples=MC_SAMPLES_FAST,
             total_batch_size=BATCH_SIZE,
+            acq_choices=pool,
         )
 
         selected_idx, reasoning, selected_points = agent.select_resource_allocation(
@@ -129,7 +120,7 @@ def test_full_bo_loop_3_objectives(mock_llm, tmp_path):
     assert not np.isnan(Y_hist).any(), "NaN values in objective history"
 
 
-def test_run_bo_experiment_objective_names_reach_logger(mock_llm, tmp_path):
+def test_run_bo_experiment_objective_names_reach_logger(tmp_path):
     """
     Smoke test: run_bo_experiment must complete 1 iteration without NameError.
     Previously crashed because obj1_name/obj2_name were passed to logger
@@ -197,7 +188,6 @@ def test_run_bo_experiment_objective_names_reach_logger(mock_llm, tmp_path):
             Y0_init_raw=Y0_raw,
             Y0_init_normalized=Y0_norm,
             normalization_params=norm_params,
-            exploration_beta=2.0,
             n_iterations=1,
             mc_samples=16,
             total_batch_size=2,
@@ -209,7 +199,6 @@ def test_run_bo_experiment_objective_names_reach_logger(mock_llm, tmp_path):
             objective_names=objective_names,
             score_name="Score",
             seed=0,
-            use_discrete=True,
             create_visualization=False,
             create_gif=False,
             events=None,
@@ -219,67 +208,10 @@ def test_run_bo_experiment_objective_names_reach_logger(mock_llm, tmp_path):
     assert Y_res.shape[1] == _N_OBJ
 
 
-def test_llm_decision_maker_select_beta_returns_valid_float():
-    from resource_allocation.llm_decision_maker import MultiStageLLMDecisionMaker
-    from resource_allocation.decision_state import DecisionState
-
-    responses = iter([
-        "EXPLORATION_EFFECTIVENESS: MEDIUM (confidence: 0.6)\nEXPLOITATION_EFFECTIVENESS: HIGH (confidence: 0.7)\nPROBLEM_STRUCTURE: Good landscape\nPARETO_FRONT_SATURATING: NO (confidence: 0.5)",
-        "BETA: 7\nREASONING: moderate exploration needed",
-    ])
-
-    class MockLLM:
-        def invoke(self, prompt):
-            class R:
-                content = next(responses)
-            return R()
-
-    dm = MultiStageLLMDecisionMaker(llm=MockLLM(), log_dir=None, min_seconds_between_calls=0)
-    state = DecisionState(
-        iteration=1,
-        budget_remaining=100.0,
-        time_remaining=5.0,
-        cost_per_point=1.0,
-        time_per_point=0.1,
-        strategy_outcomes=[],
-        objective_names=["Ms", "NegLogHc", "LogHv"],
-        initial_budget=100.0,
-        initial_time=5.0,
-    )
-    beta = dm.select_beta(state)
-    assert isinstance(beta, float)
-    assert 1.0 <= beta <= 100.0
-    assert beta == 7.0
-
-
-def test_agent_select_beta_returns_float():
-    """BOAgent.select_beta should return a float from the decision maker."""
-    from resource_allocation.agent_manager import BOAgent
-    from resource_allocation.decision_maker import BalancedPolicyDecisionMaker
-
-    agent = BOAgent(decision_maker=BalancedPolicyDecisionMaker(), log_dir=None)
-    X = np.zeros((5, 3))
-    Y = np.ones((5, 3))
-    beta = agent.select_beta(
-        iteration=1,
-        budget_remaining=100.0,
-        time_remaining=5.0,
-        cost_per_point=1.0,
-        time_per_point=0.1,
-        X_history=X,
-        Y_history=Y,
-        score_fn=lambda Y: Y[:, 0],
-        pareto_front_info={"num_points": 3, "hypervolume": 1.2, "points_added": 1, "points_improved": 0},
-    )
-    assert isinstance(beta, float)
-    assert 1.0 <= beta <= 100.0
-    assert beta == 2.0  # BalancedPolicyDecisionMaker returns default 2.0
-
-
-def test_pareto_history_not_doubled_when_select_beta_called_before_select_resource():
+def test_pareto_history_not_doubled_when_pareto_status_built_twice():
     """
-    When select_beta is called before select_resource_allocation for the same iteration,
-    pareto_history should only have one new entry (not two).
+    _build_pareto_status is called once per iteration before a decision; a second call for the
+    same iteration must not append again to pareto_history.
     """
     from resource_allocation.agent_manager import BOAgent
     from resource_allocation.decision_maker import BalancedPolicyDecisionMaker
@@ -291,21 +223,15 @@ def test_pareto_history_not_doubled_when_select_beta_called_before_select_resour
     pareto_info = {"num_points": 3, "hypervolume": 1.2, "points_added": 1, "points_improved": 0}
 
     initial_len = len(agent.pareto_history)
-
-    # Simulate what batched_runs.py will do: select_beta first, then select_resource_allocation
-    agent.select_beta(
-        iteration=1,
-        budget_remaining=100.0,
-        time_remaining=5.0,
-        cost_per_point=1.0,
-        time_per_point=0.1,
-        X_history=X,
-        Y_history=Y,
-        pareto_front_info=pareto_info,
-    )
+    agent._build_pareto_status(pareto_info, 1)
 
     dummy_pts = np.zeros((0, 3))
-    opts = [AllocationOption(i, 5-i, dummy_pts, dummy_pts, 0.0, 0.0, 5) for i in range(6)]
+    opts = [
+        AllocationOption(num_exploitation=i, num_exploration=5 - i, exploitation_points=dummy_pts,
+                         exploration_points=dummy_pts, hypervolume_improvement=0.0,
+                         information_gain=0.0, total_batch_size=5)
+        for i in range(6)
+    ]
     alloc = AllocationResults(options=opts)
 
     agent.select_resource_allocation(
@@ -324,56 +250,3 @@ def test_pareto_history_not_doubled_when_select_beta_called_before_select_resour
 
     # pareto_history should have exactly 1 new entry, not 2
     assert len(agent.pareto_history) == initial_len + 1
-
-
-def test_llm_decision_maker_make_decision_uses_cached_stages():
-    from resource_allocation.llm_decision_maker import MultiStageLLMDecisionMaker
-    from resource_allocation.decision_state import DecisionState
-    from unittest.mock import MagicMock
-
-    call_count = [0]
-    # Responses: Stage 2 (belief update), Stage 2b (beta), Stage 3 (decision)
-    staged_responses = [
-        "EXPLORATION_EFFECTIVENESS: MEDIUM (confidence: 0.6)\nEXPLOITATION_EFFECTIVENESS: HIGH (confidence: 0.7)\nPROBLEM_STRUCTURE: Good\nPARETO_FRONT_SATURATING: NO (confidence: 0.5)",
-        "BETA: 3\nREASONING: conservative",
-        "SELECTED_OPTION: 1\nREASONING: exploitation looks good",
-    ]
-    resp_iter = iter(staged_responses)
-
-    class MockLLM:
-        def invoke(self, prompt):
-            call_count[0] += 1
-            class R:
-                content = next(resp_iter)
-            return R()
-
-    dm = MultiStageLLMDecisionMaker(llm=MockLLM(), log_dir=None, min_seconds_between_calls=0)
-
-    # Build a minimal AllocationResults with 6 options for make_decision
-    from resource_allocation.acq_ucb import AllocationOption, AllocationResults
-    import numpy as np
-    dummy_pts = np.zeros((0, 3))
-    opts = [AllocationOption(i, 5-i, dummy_pts, dummy_pts, 0.0, 0.0, 5) for i in range(6)]
-    alloc = AllocationResults(options=opts)
-
-    state = DecisionState(
-        iteration=2,
-        budget_remaining=80.0,
-        time_remaining=4.0,
-        cost_per_point=1.0,
-        time_per_point=0.1,
-        strategy_outcomes=[],  # no reflection
-        allocation_options=alloc,
-        objective_names=["Ms", "NegLogHc", "LogHv"],
-        initial_budget=100.0,
-        initial_time=5.0,
-    )
-
-    dm.select_beta(state)            # runs Stage 2 + Stage 2b = 2 LLM calls
-    calls_after_beta = call_count[0]
-
-    dm.make_decision(state)          # should only run Stage 3 = 1 more call
-    assert call_count[0] == calls_after_beta + 1, (
-        f"Expected {calls_after_beta + 1} total calls, got {call_count[0]}. "
-        "make_decision should skip Stages 1+2 when cached."
-    )

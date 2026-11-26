@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 """
-Runs one experiment: every seed in the hardcoded list, every strategy.
+Runs one experiment: every seed in the hardcoded list, every strategy (or the ones named with --strategies).
 
-The four strategies are fixed (see STRATEGY_CONFIGS below): two LLM-driven
-(Rule-Swap, Adaptive-Beta) and two baselines (Fixed-Mixed, qEHVI). Results go to
-<output-dir>/<experiment>/seed_<N>/<strategy>/.
+The strategies are fixed (see STRATEGY_CONFIGS below). Two use an LLM (Rule-Swap, Agent) and
+the rest are non-LLM policies. Results go to <output-dir>/<experiment>/seed_<N>/<strategy>/.
 
-A seed x strategy is skipped if its convergence CSV already holds every expected
-row, so an interrupted campaign can be restarted without losing work. CUDA errors
-are retried up to MAX_RETRIES times before the strategy is recorded as failed.
+A seed x strategy is skipped if its metadata JSON has "status": "completed", so an interrupted
+campaign can be restarted without losing work. CUDA errors are retried up to MAX_RETRIES times
+before the strategy is recorded as failed.
 
-To run the whole campaign across all eight experiments, use replicate.sh rather
-than calling this module directly.
+To run the whole campaign across all experiments, use replicate.sh rather than calling this
+module directly.
 
 Usage:
     python -m resource_allocation.experiments.run_campaign \\
         --experiment Magnets-MAIN --output-dir results_magnets_v3
     python -m resource_allocation.experiments.run_campaign \\
-        --experiment Magnets-TIME --seeds 2489 9596 --output-dir results_magnets_v3
+        --experiment Magnets-DUAL --seeds 11228 13596 --strategies qEHVI Random --output-dir results_magnets_v3
     python -m resource_allocation.experiments.run_campaign \\
         --experiment MP-D_MAIN --output-dir results_mpd_v3 --dry-run
 """
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -33,6 +33,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+from resource_allocation.llm_client import from_env as llm_from_env
+
 from resource_allocation.design_space import DesignSpace
 from resource_allocation.batched_runs import (
     run_bo_experiment,
@@ -41,21 +43,33 @@ from resource_allocation.batched_runs import (
     cleanup_memory,
 )
 from resource_allocation.agent_manager import BOAgent, ResourceEvent
+from resource_allocation.agent_policy import AgentDecisionMaker
 from resource_allocation.qehvi_first_policy import QEHVIFirstDecisionMaker
-from resource_allocation.adaptive_scout_policy import AdaptiveScoutDecisionMaker
-from resource_allocation.fixed_policy import FixedMixedPolicy, FixedExploitPolicy
+from resource_allocation.fixed_policy import (
+    FixedExploitPolicy,
+    FixedMixedPolicy,
+    GPHedgePolicy,
+    JESOnlyPolicy,
+    RandomPolicy,
+    RuleBasedPolicy,
+)
+from resource_allocation.oracle_metrics import OracleMetrics
 from resource_allocation.truth_interface import TruthModelEvaluator
 
 DTYPE       = torch.double
 MAX_RETRIES = 3
 
-# Paper-named strategies only — no UCB variants
 STRATEGY_CONFIGS = [
-    {"type": "qehvi_first",    "name": "Rule-Swap"},
-    {"type": "adaptive_scout", "name": "Adaptive-Beta"},
-    {"type": "fixed_mixed",    "name": "Fixed-Mixed"},
-    {"type": "qEHVI",          "name": "qEHVI"},
+    {"type": "qEHVI",              "name": "qEHVI"},
+    {"type": "jes_only",           "name": "JES-only"},
+    {"type": "fixed_mixed",        "name": "Fixed-Mixed"},
+    {"type": "rule_based",         "name": "Rule-Based"},
+    {"type": "random",             "name": "Random"},
+    {"type": "gp_hedge",           "name": "GP-Hedge"},
+    {"type": "qehvi_first",        "name": "Rule-Swap"},
+    {"type": "agent",              "name": "Agent"},
 ]
+LLM_TYPES = {"qehvi_first", "agent"}
 
 # Canonical seeds per experiment — same values as the original runs, hardcoded here
 # so there is no implicit dependency on results_original/ or any prior results directory.
@@ -63,9 +77,6 @@ SEEDS = {
     "Magnets-MAIN":   [282, 1089, 4029, 6485, 7447, 10274, 14745, 14987, 15659, 16295,
                        17003, 30712, 38731, 39199, 40379, 40512, 41444, 47385, 52926, 55595,
                        66301, 66535, 83276, 90511, 93171],
-    "Magnets-TIME":   [2489, 9596, 12501, 12814, 25323, 38200, 39630, 40547, 41330, 47225,
-                       53387, 59789, 62022, 63261, 69862, 70661, 75745, 77666, 78314, 81098,
-                       83744, 85818, 86978, 89924, 98971],
     "Magnets-BUDGET": [341, 6484, 12552, 16706, 22071, 22329, 22980, 23560, 24851, 33709,
                        33924, 41739, 49429, 53758, 54662, 58215, 62407, 65210, 70141, 71862,
                        83179, 86834, 94128, 98219, 99972],
@@ -75,15 +86,15 @@ SEEDS = {
     "MP-D_MAIN":      [2024, 3741, 6788, 7138, 10918, 19495, 22328, 29842, 31179, 31634,
                        35317, 44221, 47582, 51962, 55083, 57729, 63124, 63801, 74270, 83073,
                        87404, 89217, 92298, 93411, 98635],
-    "MP-D_TIME":      [1066, 2183, 7743, 36835, 39324, 42435, 43317, 44984, 56101, 57514,
-                       60423, 65958, 65965, 68788, 72050, 73479, 74430, 74859, 78333, 78841,
-                       90150, 92508, 96757, 98179, 98380],
     "MP-D_BUDGET":    [3935, 4951, 5124, 7706, 7760, 16281, 16867, 18716, 25109, 29644,
                        31035, 38267, 42605, 46766, 63916, 63993, 64702, 70278, 73119, 74704,
                        76627, 78243, 81034, 83316, 87031],
     "MP-D_DUAL":      [3918, 6754, 12119, 12650, 21497, 25748, 30733, 35415, 36628, 43818,
                        44243, 49262, 56772, 60129, 65239, 74080, 79073, 79834, 79898, 81820,
                        86638, 87347, 89730, 94847, 97032],
+    "SYN-EASY_MAIN":  list(range(101, 126)),
+    "SYN-HARD_MAIN":  list(range(201, 226)),
+    "SYN-HARD_BUDGET": list(range(301, 326)),
 }
 
 
@@ -114,61 +125,48 @@ def is_cuda_error(exc: Exception) -> bool:
     )
 
 
-def is_strategy_complete(seed_dir: str, sname: str, n_iters: int) -> bool:
-    """Return True if this seed×strategy already has a complete convergence CSV.
-
-    A complete run logs: 1 header row + 1 init row (iter 0) + n_iters BO rows.
-    We require at least n_iters + 1 rows so a run killed after the last iteration
-    but before cleanup still counts as done.
-    """
-    conv_path = os.path.join(seed_dir, sname, f"{sname}_convergence.csv")
-    if not os.path.exists(conv_path):
+def is_strategy_complete(seed_dir: str, sname: str) -> bool:
+    """Return True if this seed×strategy's metadata JSON records a completed run."""
+    meta_path = os.path.join(seed_dir, sname, f"{sname}_metadata.json")
+    if not os.path.exists(meta_path):
         return False
-    with open(conv_path) as f:
-        row_count = sum(1 for line in f if line.strip())
-    return row_count >= n_iters + 1
+    with open(meta_path) as f:
+        return json.load(f).get("status") == "completed"
 
 
 # ============================================================================
 # Strategy factory
 # ============================================================================
 
-def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str):
+def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: int):
     stype = strategy_config["type"]
-    openai_api_key = os.getenv("OPENAI_API_KEY")
 
     if stype == "qehvi_first":
-        from langchain_openai import ChatOpenAI
-        llm = ChatOpenAI(
-            model=cfg["agent_model"],
-            temperature=cfg["agent_temperature"],
-            api_key=openai_api_key,
-        )
         dm = QEHVIFirstDecisionMaker(
-            llm=llm,
+            llm=llm_from_env(log_path=os.path.join(agent_log_dir, "llm_provider.jsonl")),
             problem_description=cfg["problem_description"],
             objective_names=cfg["objective_names"],
             log_dir=agent_log_dir,
         )
-    elif stype == "adaptive_scout":
-        from langchain_openai import ChatOpenAI
-        llm = ChatOpenAI(
-            model=cfg["agent_model"],
-            temperature=cfg["agent_temperature"],
-            api_key=openai_api_key,
-        )
-        dm = AdaptiveScoutDecisionMaker(
-            llm=llm,
+    elif stype == "agent":
+        dm = AgentDecisionMaker(
+            client=llm_from_env(log_path=os.path.join(agent_log_dir, "llm_provider.jsonl")),
+            log_dir=agent_log_dir,
             problem_description=cfg["problem_description"],
             objective_names=cfg["objective_names"],
-            log_dir=agent_log_dir,
-            major_elements=cfg.get("major_elements"),
-            all_elements=cfg.get("all_elements"),
         )
     elif stype == "fixed_mixed":
-        dm = FixedMixedPolicy(beta=2.0)
+        dm = FixedMixedPolicy()
+    elif stype == "rule_based":
+        dm = RuleBasedPolicy()
+    elif stype == "random":
+        dm = RandomPolicy(seed=seed)
+    elif stype == "gp_hedge":
+        dm = GPHedgePolicy(seed=seed)
+    elif stype == "jes_only":
+        dm = JESOnlyPolicy()
     elif stype == "qEHVI":
-        dm = FixedExploitPolicy(beta=2.0)
+        dm = FixedExploitPolicy()
     else:
         raise ValueError(f"Unknown strategy type: {stype}")
 
@@ -185,11 +183,11 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str):
 # Main runner
 # ============================================================================
 
-def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filter=None):
+def run_experiment(cfg: dict, output_base: str, strategies: list, dry_run: bool = False, seed_filter=None):
     exp_name   = cfg["name"]
     output_dir = os.path.join(output_base, exp_name)
 
-    if not dry_run and os.getenv("OPENAI_API_KEY") is None:
+    if not dry_run and any(s["type"] in LLM_TYPES for s in strategies) and os.getenv("OPENAI_API_KEY") is None:
         raise ValueError("OPENAI_API_KEY environment variable not set")
 
     if exp_name not in SEEDS:
@@ -210,7 +208,8 @@ def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filt
     print(f"EXPERIMENT: {exp_name}")
     print(f"Device:     {torch.device('cuda' if torch.cuda.is_available() else 'cpu')}")
     print(f"Seeds ({len(seeds)}): {seeds}")
-    print(f"Strategies: {[s['name'] for s in STRATEGY_CONFIGS]}")
+    print(f"Strategies: {[s['name'] for s in strategies]}")
+    print(f"Iterations: {cfg['iters']}")
     print(f"Output:     {output_dir}")
     print(f"{'='*70}")
 
@@ -250,10 +249,19 @@ def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filt
         normalize_outputs=False,
     )
     Y_full = ev.evaluate(design_space.space).y
-    ev.cleanup()
-    del ev
     fixed_ref = np.min(Y_full, axis=0) - cfg["ref_point_margin"]
     print(f"[RefPoint] {fixed_ref}")
+
+    # ---- Oracle test set (full space if small, otherwise a Sobol sample) ----
+    X_test = design_space.space if len(design_space.space) <= 20000 else design_space.sample(5000, method="sobol", seed=cfg["setup_seed"])
+    if X_test is design_space.space:
+        Y_test_raw = Y_full
+    else:
+        Y_test_raw = ev.evaluate(X_test).y
+    ev.cleanup()
+    del ev
+    Y_test_norm = (Y_test_raw - normalization_params["mean"]) / normalization_params["std"]
+    oracle = OracleMetrics(X_test, Y_test_raw, Y_test_norm, fixed_ref)
 
     # ---- Per-seed loop ------------------------------------------------------
     failed_log = []
@@ -278,11 +286,11 @@ def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filt
         )
         events = cfg["events_fn"](cfg) if cfg["events_fn"] is not None else None
 
-        for strategy_config in STRATEGY_CONFIGS:
+        for strategy_config in strategies:
             sname = strategy_config["name"]
 
-            if is_strategy_complete(seed_dir, sname, cfg["iters"]):
-                print(f"\n  [skip] {sname} — convergence CSV already complete")
+            if is_strategy_complete(seed_dir, sname):
+                print(f"\n  [skip] {sname} — metadata already marked completed")
                 sys.stdout.flush()
                 continue
 
@@ -298,7 +306,7 @@ def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filt
             for attempt in range(MAX_RETRIES + 1):
                 agent, dm = None, None
                 try:
-                    agent, dm, stype = build_strategy(strategy_config, cfg, agent_log_dir)
+                    agent, dm, stype = build_strategy(strategy_config, cfg, agent_log_dir, seed)
 
                     run_bo_experiment(
                         experiment_name=sname,
@@ -315,7 +323,6 @@ def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filt
                         Y0_init_raw=Y0_raw,
                         Y0_init_normalized=Y0_norm,
                         normalization_params=normalization_params,
-                        exploration_beta=cfg["beta_explore"],
                         n_iterations=cfg["iters"],
                         mc_samples=cfg["mc_samples"],
                         total_batch_size=cfg["total_batch_size"],
@@ -328,12 +335,12 @@ def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filt
                         objective_display_names=cfg["objective_display"],
                         score_name=cfg["score_name"],
                         seed=seed,
-                        use_discrete=cfg["use_discrete"],
                         create_visualization=False,
                         create_gif=False,
                         events=events,
                         pass_uncertainty_to_agent=False,
                         fixed_reference_point=fixed_ref,
+                        oracle_metrics=oracle,
                     )
 
                     success = True
@@ -392,6 +399,7 @@ def run_experiment(cfg: dict, output_base: str, dry_run: bool = False, seed_filt
         print(f"\n!! {len(failed_log)} failure(s) logged to {log_path}")
         for m in failed_log:
             print(f"   {m}")
+        raise SystemExit(1)
     else:
         print("\nNo failures.")
 
@@ -435,9 +443,26 @@ if __name__ == "__main__":
         metavar="SEED",
         help="Run only these specific seeds (must be in the hardcoded list for this experiment)",
     )
+    parser.add_argument(
+        "--strategies",
+        nargs="+",
+        metavar="NAME",
+        choices=[s["name"] for s in STRATEGY_CONFIGS],
+        help="Run only these strategies (default: all)",
+    )
+    parser.add_argument(
+        "--iters",
+        type=int,
+        metavar="N",
+        help="Override the number of BO iterations (default: the experiment's iters)",
+    )
     cli = parser.parse_args()
 
     output_base = os.path.abspath(cli.output_dir)
 
     cfg = dict(EXPERIMENTS[cli.experiment])
-    run_experiment(cfg, output_base=output_base, dry_run=cli.dry_run, seed_filter=cli.seeds)
+    if cli.iters is not None:
+        cfg["iters"] = cli.iters
+    strategies = [s for s in STRATEGY_CONFIGS if cli.strategies is None or s["name"] in cli.strategies]
+    run_experiment(cfg, output_base=output_base, strategies=strategies,
+                   dry_run=cli.dry_run, seed_filter=cli.seeds)

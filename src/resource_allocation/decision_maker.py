@@ -26,14 +26,6 @@ class DecisionMaker(ABC):
         """
         pass
 
-    def select_beta(self, state: DecisionState) -> float:
-        """
-        Select qUCB beta before computing allocation options.
-        Default: return 2.0 (no-op for fixed-policy baselines).
-        Override in LLM decision makers.
-        """
-        return 2.0
-
     def cleanup(self):
         """Optional cleanup (e.g., save logs for LLM agents)."""
         pass
@@ -51,7 +43,7 @@ class FixedPolicyDecisionMaker(DecisionMaker):
         if policy_type == "pure_exploit":
             self.reasoning_template = "Fixed policy: Pure exploitation (qEHVI only)"
         elif policy_type == "pure_explore":
-            self.reasoning_template = "Fixed policy: Pure exploration (qUCB only)"
+            self.reasoning_template = "Fixed policy: Pure exploration (JES only)"
         else:
             raise ValueError(f"Unknown policy type: {policy_type}")
     
