@@ -281,10 +281,18 @@ class DepletionQEHVIPolicy(DecisionMaker):
         acq = acq_m._qlogehvi(ctx["model"], ctx["pareto_Y_norm"], ctx["ref_point_norm"], ctx["mc_samples"])
 
         def log_ehvi(picked):
+            """log of the EHVI each candidate adds on top of the points already picked (so cost prices only x's
+            own gain): log(EHVI(picked + x) - EHVI(picked)); -inf where x adds nothing."""
             acq.set_X_pending(pool_norm[picked] if picked else None)
             with torch.no_grad():
-                return torch.cat([acq(pool_norm[s : s + 512].unsqueeze(1))
-                                  for s in range(0, len(pool_norm), 512)]).cpu().numpy()
+                lj = torch.cat([acq(pool_norm[s : s + 512].unsqueeze(1))
+                                for s in range(0, len(pool_norm), 512)])
+                if not picked:
+                    return lj.cpu().numpy()
+                acq.set_X_pending(None)
+                lp = acq(pool_norm[picked].unsqueeze(0))
+                d = (lp - lj).clamp_max(0.0)
+                return torch.where(lj > lp, lj + torch.log1p(-torch.exp(d)), torch.full_like(lj, -torch.inf)).cpu().numpy()
 
         opts = state.allocation_options.options
         q = opts[0].total_batch_size
