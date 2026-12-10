@@ -1,0 +1,55 @@
+Which campaign-observable features, if any, say when an IVR point pays? LASSO on the v4 random-share runs.
+
+Data: every decision in Random-25/50/75 runs (the IVR count k_t is random, so its effect is unconfounded).
+Features at decision t (all observable before deciding; standardized within problem):
+  the signal_v4 signals at t, t-1 and t-2; the measured HV gain and front points added in each of the last 3
+  batches; the IVR counts of the last 2 batches; Rule-Based's stall flag (last two all-qEHVI batches added no
+  front points); the share of IVR points so far.
+Outcomes: change in HV ratio and in pool NLPD over the next 3 and 8 iterations, and to the end of the run.
+Model: outcome ~ k + k x features + features, everything demeaned within run (run fixed effects), fitted by
+LASSO with the penalty chosen by 5-fold cross-validation grouped by run. A feature tells the agent something
+only if its k x feature term survives. We also report the out-of-run R^2 gained by the k x feature terms over a
+model with k alone, which is the honest measure of how much a policy could exploit them.
+Writes figures/v4/lasso_v4.txt.
+Magnets-MAIN    dHV_3     n= 2432 kept k*feature terms:  3  out-of-run R2 gain from them: +0.0059  pareto_size +0.0016, loo_cov90_lag1 -0.0008, vr_gain_lag1 +0.0005
+Magnets-MAIN    dHV_8     n= 2057 kept k*feature terms:  6  out-of-run R2 gain from them: -0.0049  loo_cov90_lag1 -0.0014, hv_gain_lag2 -0.0014, hit_exploit_lag2 -0.0011, front_added_lag3 +0.0008, vr_gain_lag1 +0.0006
+Magnets-MAIN    dHV_end   n= 2657 kept k*feature terms: 23  out-of-run R2 gain from them: -0.0003  hit_exploit_lag2 -0.0038, hit_explore_lag1 +0.0032, front_added_lag3 +0.0022, loo_cov90_lag1 -0.0016, k_lag2 +0.0013
+Magnets-MAIN    dNLPD_3   n= 2432 kept k*feature terms:  5  out-of-run R2 gain from them: +0.0062  surprise_prev_lag1 +0.0074, front_added_lag2 +0.0049, hit_exploit_lag2 -0.0046, p_improve -0.0037, hv_gain_lag3 +0.0010
+Magnets-MAIN    dNLPD_8   n= 2057 kept k*feature terms:  0  out-of-run R2 gain from them: +0.0000  
+Magnets-MAIN    dNLPD_end n= 2657 kept k*feature terms:  9  out-of-run R2 gain from them: +0.0002  pareto_size_lag2 +0.0147, iteration +0.0070, share_so_far +0.0066, loo_cov90 +0.0042, noise_lag1 +0.0038
+Magnets-BUDGET  dHV_3     n= 1303 kept k*feature terms: 14  out-of-run R2 gain from them: -0.0169  vr_gain_lag1 +0.0028, loo_cov90 +0.0016, noise +0.0015, front_added_lag2 -0.0015, lengthscale_lag2 -0.0014
+Magnets-BUDGET  dHV_8     n=  928 kept k*feature terms:  9  out-of-run R2 gain from them: +0.0078  pareto_size_lag1 +0.0048, surprise_prev +0.0028, vr_gain_lag2 +0.0023, vr_gain +0.0011, vr_gain_lag1 +0.0011
+Magnets-BUDGET  dHV_end   n= 1528 kept k*feature terms: 14  out-of-run R2 gain from them: -0.0011  pareto_size_lag1 +0.0030, vr_gain_lag1 +0.0019, surprise_prev +0.0012, hit_exploit +0.0008, noise +0.0007
+Magnets-BUDGET  dNLPD_3   n= 1303 kept k*feature terms:  1  out-of-run R2 gain from them: +0.0026  loo_cov90 +0.0017
+Magnets-BUDGET  dNLPD_8   n=  928 kept k*feature terms: 11  out-of-run R2 gain from them: +0.0226  iteration -0.0551, loo_cov90_lag1 +0.0142, pareto_size_lag1 -0.0130, vr_gain -0.0123, p_improve_lag2 +0.0080
+Magnets-BUDGET  dNLPD_end n= 1528 kept k*feature terms:  3  out-of-run R2 gain from them: +0.0043  loo_cov90 +0.0192, surprise_prev_lag1 +0.0071, lengthscale +0.0051
+Magnets-DUAL    dHV_3     n= 1188 kept k*feature terms:  7  out-of-run R2 gain from them: +0.0010  rule_stall +0.0014, hit_explore_lag2 -0.0011, surprise_prev_lag1 -0.0011, noise_lag1 +0.0009, front_added_lag2 -0.0006
+Magnets-DUAL    dHV_8     n=  813 kept k*feature terms:  5  out-of-run R2 gain from them: -0.0018  lengthscale +0.0024, noise_lag2 +0.0009, noise_lag1 +0.0008, surprise_prev -0.0005, front_added_lag2 -0.0004
+Magnets-DUAL    dHV_end   n= 1413 kept k*feature terms: 11  out-of-run R2 gain from them: -0.0008  lengthscale +0.0013, rule_stall +0.0009, hv_gain_lag1 -0.0008, surprise_prev -0.0006, noise_lag2 +0.0006
+Magnets-DUAL    dNLPD_3   n= 1188 kept k*feature terms:  0  out-of-run R2 gain from them: +0.0000  
+Magnets-DUAL    dNLPD_8   n=  813 kept k*feature terms:  4  out-of-run R2 gain from them: +0.0225  lengthscale_lag2 +0.0253, hit_exploit_lag1 -0.0221, hv_gain_lag1 +0.0076, surprise_prev +0.0034
+Magnets-DUAL    dNLPD_end n= 1413 kept k*feature terms:  7  out-of-run R2 gain from them: +0.0055  hit_exploit_lag1 -0.0208, hv_gain_lag1 +0.0153, hit_exploit -0.0120, rule_stall -0.0113, lengthscale_lag2 +0.0078
+SYN-PEAKS_MAIN  dHV_3     n= 2405 kept k*feature terms: 11  out-of-run R2 gain from them: -0.0016  hit_explore_lag1 -0.0011, noise_lag1 -0.0007, lengthscale +0.0006, rule_stall +0.0006, hit_exploit -0.0005
+SYN-PEAKS_MAIN  dHV_8     n= 2030 kept k*feature terms:  8  out-of-run R2 gain from them: +0.0023  hit_exploit_lag1 -0.0026, noise -0.0020, pareto_size_lag2 +0.0016, p_improve_lag1 +0.0013, rule_stall +0.0005
+SYN-PEAKS_MAIN  dHV_end   n= 2630 kept k*feature terms: 28  out-of-run R2 gain from them: +0.0068  pareto_size_lag2 +0.0036, lengthscale_lag1 -0.0029, hit_exploit_lag1 -0.0026, p_improve +0.0023, surprise_prev -0.0020
+SYN-PEAKS_MAIN  dNLPD_3   n= 2405 kept k*feature terms:  0  out-of-run R2 gain from them: +0.0000  
+SYN-PEAKS_MAIN  dNLPD_8   n= 2030 kept k*feature terms:  8  out-of-run R2 gain from them: +0.0042  p_improve_lag2 +0.0403, k_lag2 +0.0357, share_so_far +0.0273, hit_explore_lag1 -0.0262, vr_gain_lag2 +0.0079
+SYN-PEAKS_MAIN  dNLPD_end n= 2630 kept k*feature terms: 16  out-of-run R2 gain from them: +0.0036  hit_exploit +0.0871, hit_explore -0.0406, k_lag2 +0.0383, surprise_prev_lag2 -0.0372, p_improve_lag1 +0.0283
+MP-D_MAIN       dHV_3     n= 2399 kept k*feature terms: 11  out-of-run R2 gain from them: +0.0004  hv_gain_lag2 -0.0024, lengthscale_lag1 -0.0015, share_so_far -0.0014, vr_gain_lag1 +0.0013, loo_cov90_lag2 -0.0007
+MP-D_MAIN       dHV_8     n= 2024 kept k*feature terms: 17  out-of-run R2 gain from them: -0.0093  hit_explore +0.0033, hit_exploit_lag2 -0.0017, lengthscale_lag2 -0.0016, hit_exploit -0.0015, vr_gain_lag1 +0.0014
+MP-D_MAIN       dHV_end   n= 2624 kept k*feature terms: 18  out-of-run R2 gain from them: -0.0020  hit_explore +0.0075, iteration +0.0051, share_so_far -0.0040, pareto_size_lag2 -0.0039, hv_gain_lag2 -0.0027
+MP-D_MAIN       dNLPD_3   n= 2399 kept k*feature terms:  4  out-of-run R2 gain from them: +0.0120  front_added_lag2 +0.0048, front_added_lag3 +0.0037, vr_gain_lag2 -0.0015, noise -0.0014
+MP-D_MAIN       dNLPD_8   n= 2024 kept k*feature terms:  8  out-of-run R2 gain from them: +0.0011  front_added_lag2 +0.0099, front_added_lag1 +0.0053, hit_explore +0.0042, noise -0.0035, vr_gain_lag2 -0.0030
+MP-D_MAIN       dNLPD_end n= 2624 kept k*feature terms: 11  out-of-run R2 gain from them: +0.0007  front_added_lag2 +0.0067, lengthscale_lag2 +0.0036, loo_cov90_lag2 +0.0033, pareto_size +0.0027, hit_explore +0.0025
+MP-D_BUDGET     dHV_3     n= 1317 kept k*feature terms: 16  out-of-run R2 gain from them: +0.0045  share_so_far -0.0065, hit_explore +0.0022, hit_exploit +0.0022, p_improve -0.0015, hv_gain_lag3 -0.0014
+MP-D_BUDGET     dHV_8     n=  942 kept k*feature terms: 29  out-of-run R2 gain from them: -0.0020  hit_explore +0.0096, iteration +0.0092, share_so_far -0.0088, lengthscale_lag2 +0.0045, lengthscale -0.0043
+MP-D_BUDGET     dHV_end   n= 1542 kept k*feature terms: 30  out-of-run R2 gain from them: +0.0011  share_so_far -0.0093, hit_explore +0.0080, pareto_size_lag1 -0.0060, iteration +0.0057, hv_gain_lag3 -0.0039
+MP-D_BUDGET     dNLPD_3   n= 1317 kept k*feature terms:  2  out-of-run R2 gain from them: +0.0050  hit_exploit_lag2 -0.0111, hv_gain_lag3 -0.0009
+MP-D_BUDGET     dNLPD_8   n=  942 kept k*feature terms:  2  out-of-run R2 gain from them: +0.0007  hit_exploit_lag2 -0.0035, p_improve_lag2 +0.0014
+MP-D_BUDGET     dNLPD_end n= 1542 kept k*feature terms:  8  out-of-run R2 gain from them: +0.0020  hit_exploit_lag2 -0.0066, loo_cov90 -0.0036, hv_gain_lag3 -0.0029, hit_explore_lag1 +0.0026, vr_gain -0.0020
+MP-D_DUAL       dHV_3     n= 1219 kept k*feature terms: 23  out-of-run R2 gain from them: +0.0057  iteration +0.0072, share_so_far -0.0070, hit_explore_lag2 +0.0057, pareto_size -0.0051, hv_gain_lag3 -0.0051
+MP-D_DUAL       dHV_8     n=  844 kept k*feature terms: 12  out-of-run R2 gain from them: +0.0020  hv_gain_lag1 -0.0040, surprise_prev_lag2 -0.0029, loo_cov90_lag2 -0.0021, hv_gain_lag3 -0.0012, lengthscale +0.0011
+MP-D_DUAL       dHV_end   n= 1444 kept k*feature terms: 17  out-of-run R2 gain from them: -0.0040  hv_gain_lag1 -0.0053, hv_gain_lag2 -0.0028, lengthscale_lag2 +0.0015, hit_explore_lag2 +0.0015, hit_explore +0.0013
+MP-D_DUAL       dNLPD_3   n= 1219 kept k*feature terms:  4  out-of-run R2 gain from them: -0.0054  hit_exploit_lag2 -0.0034, surprise_prev_lag1 +0.0020, k_lag1 +0.0019, lengthscale_lag2 +0.0001
+MP-D_DUAL       dNLPD_8   n=  844 kept k*feature terms:  5  out-of-run R2 gain from them: -0.0017  hv_gain_lag1 +0.0063, p_improve_lag2 -0.0032, hit_exploit_lag2 -0.0028, hit_explore_lag2 +0.0016, front_added_lag2 +0.0005
+MP-D_DUAL       dNLPD_end n= 1444 kept k*feature terms:  0  out-of-run R2 gain from them: +0.0000  
