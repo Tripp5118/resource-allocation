@@ -394,12 +394,16 @@ class AgentDecisionMaker(DecisionMaker):
         names = self.objective_names or [f"obj{j}" for j in range(n_obj)]
         with (self.workdir / "pool.csv").open("w", newline="") as f:
             w = csv.writer(f)
+            rem, labels = ctx.get("stock_remaining"), ctx.get("stock_labels")
+            G = grams(X, labels)[:, [labels.index(e) for e in rem]] if rem is not None else np.empty((len(X), 0))
             w.writerow(["id"] + [f"x{j}" for j in range(d)] + [f"gp_mean_{n}" for n in names]
-                       + [f"gp_std_{n}" for n in names] + ["dist_to_evaluated", "qehvi", "var_red"])
+                       + [f"gp_std_{n}" for n in names] + ["dist_to_evaluated", "qehvi", "var_red"]
+                       + [f"grams_{e}" for e in (rem or {})])
             for i in range(len(X)):
                 w.writerow([i] + [round(float(v), 4) for v in X[i]] + [round(float(v), 5) for v in mu_pool[i]]
                            + [round(float(v), 5) for v in sd_pool[i]] + [round(float(dist[i]), 4),
-                                                                          round(float(ehvi[i]), 6), round(float(jes[i]), 6)])
+                                                                          round(float(ehvi[i]), 6), round(float(jes[i]), 6)]
+                           + [round(float(v), 3) for v in G[i]])
         Y_hist = np.asarray(ctx.get("Y_history"))
         mask = ctx.get("pareto_mask")
         loo = np.column_stack([menu_metrics.loo_z(gp).cpu().numpy() for gp in ctx["model"].models])
@@ -467,9 +471,15 @@ class AgentDecisionMaker(DecisionMaker):
         if err:
             return {"error": err}
         self._calls["score_batch"] += 1
-        _, ehvi, mi, mi_obj = self._score_points(point_ids)
-        return {"point_ids": point_ids, "ehvi": ehvi, "ehvi_pct_of_hv": _pct(ehvi, self._hv_norm), "var_red": self._last_vr,
-                "var_red_pct_of_pool_var": _pct(self._last_vr, self._pool_var), "mi": mi, "mi_per_objective": mi_obj}
+        pts, ehvi, mi, mi_obj = self._score_points(point_ids)
+        out = {"point_ids": point_ids, "ehvi": ehvi, "ehvi_pct_of_hv": _pct(ehvi, self._hv_norm), "var_red": self._last_vr,
+               "var_red_pct_of_pool_var": _pct(self._last_vr, self._pool_var), "mi": mi, "mi_per_objective": mi_obj}
+        rem, labels = self._state.context.get("stock_remaining"), self._state.context.get("stock_labels")
+        if rem is not None:
+            g = grams(pts, labels).sum(axis=0)
+            out["grams_used_and_remaining_after"] = {e: [round(float(g[labels.index(e)]), 2),
+                                                         round(float(r - g[labels.index(e)]), 2)] for e, r in rem.items()}
+        return out
 
     def _run_python(self, code=None) -> dict:
         if self._calls["run_python"] >= MAX_PYTHON_CALLS:
