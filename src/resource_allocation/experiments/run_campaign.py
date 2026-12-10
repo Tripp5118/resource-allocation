@@ -276,7 +276,7 @@ def run_experiment(cfg: dict, output_base: str, strategies: list, dry_run: bool 
 
     stocks = None
     if cfg.get("stock_level") is not None:
-        base = config.EXPERIMENTS[exp_name]  # the problem's own iteration count, not an --iters override
+        base = config.EXPERIMENTS.get(exp_name, config._SYN_BASE)  # the problem's own iteration count, not an --iters override
         n_total = base["init_n"] + base["iters"] * base["total_batch_size"]
         stocks = initial_stocks(design_space.space, design_space.labels, cfg["stock_level"], n_total)
         print(f"Stocks (level {cfg['stock_level']}, {n_total} samples of 10 g): " + ", ".join(f"{e} {v:.1f} g" for e, v in stocks.items()))
@@ -477,8 +477,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--experiment",
         required=True,
-        choices=list(EXPERIMENTS.keys()),
-        help="Which experiment to run",
+        help="Which experiment to run: " + ", ".join(EXPERIMENTS) + ", or BENCH-<draw> (held-out benchmark)",
     )
     parser.add_argument(
         "--output-dir",
@@ -535,7 +534,15 @@ if __name__ == "__main__":
 
     output_base = os.path.abspath(cli.output_dir)
 
-    cfg = dict(EXPERIMENTS[cli.experiment])
+    if cli.experiment.startswith("BENCH-"):  # held-out benchmark draw, see resource_allocation/bench.py
+        from resource_allocation.bench import bench_config
+        from resource_allocation.experiments.config import _SYN_BASE
+        cfg = bench_config(int(cli.experiment.split("-", 1)[1]), _SYN_BASE)
+        SEEDS[cfg["name"]] = [cfg["init_seed"]]
+        if cli.stock_level is None:
+            cli.stock_level = cfg["bench_stock"]
+    else:
+        cfg = dict(EXPERIMENTS[cli.experiment])
     if cli.iters is not None:
         cfg["iters"] = cli.iters
     cfg["explore_acq"] = cli.explore_acq
