@@ -50,6 +50,17 @@ class AllocationResults:
     metadata: Optional[dict] = None
 
 
+# Exploration arms selectable with --explore-acq: the name the agent sees and what the arm does. The agent's
+# system prompt is filled from here, so an arm with no entry cannot be run.
+EXPLORE_ARMS = {
+    "jes": ("JES", "joint entropy search: points that most reduce the GP's uncertainty about where the Pareto front lies"),
+    "maxvar": ("MaxVar", "maximum variance: the pool points with the largest GP posterior variance, summed over objectives; ignores the front"),
+    "varred": ("IVR", "integrated variance reduction: points whose measurement most reduces GP variance averaged over a 1000-point subsample of the whole candidate pool; ignores the front and the measured values"),
+    "farpoint": ("FarPoint", "farthest-point sampling: each point is the candidate farthest from every evaluated point and every point already in the batch; ignores the GP"),
+    "ucb": ("UCB", "scalarized upper confidence bound: each point maximizes mean + beta * std under random weights over the objectives"),
+}
+
+
 class _SafeJES(qLowerBoundMultiObjectiveJointEntropySearch):
     def forward(self, X):
         return torch.nan_to_num(super().forward(X), nan=float("-inf"))
@@ -68,8 +79,8 @@ class AcquisitionFunctionManager:
     ):
         if bounds.shape[0] != 2:
             raise ValueError(f"bounds must have shape (2, d), got {bounds.shape}")
-        if explore_acq not in ("jes", "maxvar", "varred", "farpoint", "ucb"):
-            raise ValueError(f"explore_acq must be one of jes, maxvar, varred, farpoint, ucb; got {explore_acq!r}")
+        if explore_acq not in EXPLORE_ARMS:
+            raise ValueError(f"explore_acq must be one of {', '.join(EXPLORE_ARMS)}; got {explore_acq!r}")
 
         self.explore_acq = explore_acq
         self.ucb_beta = ucb_beta
@@ -394,6 +405,24 @@ class AcquisitionFunctionManager:
                 Cbb, Cpb = C[:q, :q], C[q:, :q]
                 r = (Cpb @ torch.linalg.solve(Cbb + 1e-6 * torch.eye(q, dtype=C.dtype, device=C.device), Cpb.T)).diagonal()
                 total += float(r.mean() / gp.train_targets.var().clamp_min(1e-9))
+        return total / len(model.models)
+
+    def batch_nlpd_change(self, model: ModelListGP, points: np.ndarray, n_sub: int = 1000) -> float:
+        """Predicted change in the GP's mean Gaussian NLPD (with observation noise, as the final score uses) over the
+        same pool subset as batch_variance_reduction, if the GP is right and its hyperparameters do not change:
+        mean of 0.5*log((s2 - r + noise) / (s2 + noise)), averaged over objectives. Never positive; in nats, so it does
+        not depend on how the objectives are scaled. Conditions on noisy observations of the batch."""
+        pts = normalize(torch.as_tensor(points, dtype=DTYPE, device=DEVICE), self.bounds)
+        sub = self._reference()[:n_sub]
+        q = pts.shape[0]
+        total = 0.0
+        with torch.no_grad():
+            for gp in model.models:
+                C = gp.posterior(torch.cat([pts, sub])).mvn.covariance_matrix
+                n2 = gp.likelihood.noise.reshape(-1)[0]
+                Cbb, Cpb, s2 = C[:q, :q], C[q:, :q], C[q:, q:].diagonal()
+                r = (Cpb @ torch.linalg.solve(Cbb + n2 * torch.eye(q, dtype=C.dtype, device=C.device), Cpb.T)).diagonal()
+                total += float((0.5 * torch.log((s2 - r + n2).clamp_min(1e-12) / (s2 + n2))).mean())
         return total / len(model.models)
 
     def pool_mean_variance(self, model: ModelListGP, n_sub: int = 1000) -> float:

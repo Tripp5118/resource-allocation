@@ -44,6 +44,7 @@ from resource_allocation.batched_runs import (
     cleanup_memory,
 )
 from resource_allocation.agent_manager import BOAgent, ResourceEvent
+from resource_allocation.acq_ucb import EXPLORE_ARMS
 from resource_allocation.agent_policy import AgentDecisionMaker
 from resource_allocation.qehvi_first_policy import QEHVIFirstDecisionMaker
 from resource_allocation.fixed_policy import (
@@ -166,10 +167,14 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
         dm = AgentDecisionMaker(
             client=llm_from_env(log_path=os.path.join(agent_log_dir, "llm_provider.jsonl")),
             log_dir=agent_log_dir,
-            problem_description=cfg["problem_description"],
+            problem_description=cfg["problem_text"] if cfg.get("agent_mode") == "split" else cfg["problem_description"],
             objective_names=cfg["objective_names"],
-            prompt_file="agent_plan_system.md" if stype == "agent_plan" else cfg.get("agent_prompt") or "agent_system.md",
+            prompt_file="agent_plan_system.md" if stype == "agent_plan" else cfg.get("agent_prompt") or (
+                "agent_split.md" if cfg.get("agent_mode") == "split" else "agent_system.md"),
             plan_mode=(stype == "agent_plan"),
+            mode=cfg.get("agent_mode", "menu"),
+            explore_acq=cfg.get("explore_acq", "jes"),
+            seed=seed,
         )
     elif stype == "fixed_mixed":
         dm = FixedMixedPolicy()
@@ -494,12 +499,16 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--explore-acq",
-        choices=["jes", "maxvar", "varred", "farpoint", "ucb"],
+        choices=list(EXPLORE_ARMS),
         default="jes",
         help="Exploration arm: jes (default), maxvar, varred (integrated variance reduction), farpoint (maximin) or ucb (scalarized UCB)",
     )
     parser.add_argument("--ucb-beta", type=float, default=2.0, help="sigma multiplier for the ucb arm")
     parser.add_argument("--agent-prompt", metavar="FILE", help="system prompt file for Agentic-RA (name inside prompts/ or a path), default agent_system.md")
+    parser.add_argument("--agent-mode", choices=["menu", "split"], default="menu",
+                        help="Agentic-RA prompt and commit format: menu (numbered option rows, free note; the format of all "
+                             "runs before 2026-12-09) or split (rows by number of exploration points in random order, predicted "
+                             "HV gain and pool NLPD change per row, commit n_explore, stored prediction instead of the note)")
     parser.add_argument(
         "--resume",
         action="store_true",
@@ -517,6 +526,7 @@ if __name__ == "__main__":
     cfg["explore_acq"] = cli.explore_acq
     cfg["ucb_beta"] = cli.ucb_beta
     cfg["agent_prompt"] = cli.agent_prompt
+    cfg["agent_mode"] = cli.agent_mode
     cfg["resume"] = cli.resume
     cfg["stock_level"] = cli.stock_level
     strategies = [s for s in STRATEGY_CONFIGS if cli.strategies is None or s["name"] in cli.strategies]

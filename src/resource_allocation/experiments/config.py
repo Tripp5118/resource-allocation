@@ -101,6 +101,13 @@ _MPD_BASE = dict(
         "search, which scores how much a point would reduce uncertainty about the Pareto front) "
         "acquisition values for each option to best reach the goal within budget and time constraints."
     ),
+    # Problem text for Agentic-RA --agent-mode split: no acquisition names (the arm in use is filled in from code)
+    # and no goal line (the system prompt states how the campaign is scored)
+    problem_text = (
+        "Refractory High Entropy Alloy (RHEA) compositions.\n\n"
+        "Objectives:\n- Minimize Density\n- Maximize Melting Point\n\n"
+        "Input space: 7D compositions, [Ti, V, Nb, Mo, Hf, Ta, W]"
+    ),
     # Visualization
     create_vis = True,
     create_gif = True,
@@ -162,6 +169,13 @@ _MAGNETS_BASE = dict(
         "a point would reduce uncertainty about the Pareto front) to find productive territory "
         "qEHVI has not yet been directed toward."
     ),
+    problem_text = (
+        "Permanent magnet alloy compositions.\n\n"
+        "Objectives:\n"
+        "- Maximize Ms (saturation magnetization)\n"
+        "- Maximize NegLogHc (minimize coercivity, i.e. maximize -LogHc)\n"
+        "- Maximize LogHv (hardness)"
+    ),
     # Visualization
     create_vis = False,
     create_gif = False,
@@ -195,6 +209,10 @@ _SYN_BASE = {
         "You should balance exploration and optimization given the qEHVI and JES (joint entropy "
         "search, which scores how much a point would reduce uncertainty about the Pareto front) "
         "acquisition values for each option to best reach the goal within budget and time constraints."
+    ),
+    "problem_text": (
+        "Two competing objectives over 7-component compositions.\n\n"
+        "Objectives:\n- Maximize Objective A\n- Maximize Objective B"
     ),
 }
 

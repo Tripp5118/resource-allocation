@@ -19,7 +19,7 @@ import torch
 from botorch.utils.multi_objective.hypervolume import Hypervolume
 
 from resource_allocation import menu_metrics
-from resource_allocation.acq_ucb import AllocationOption
+from resource_allocation.acq_ucb import EXPLORE_ARMS, AllocationOption
 from resource_allocation.decision_maker import DecisionMaker
 from resource_allocation.decision_state import DecisionState
 from resource_allocation.pareto import pareto_mask
@@ -64,6 +64,25 @@ SET_PLAN_TOOL = _fn("set_plan", "Set or revise your plan for the rest of the cam
 FORCED_COMMIT = {"type": "function", "function": {"name": "commit"}}
 
 
+def split_tools(arm: str) -> list:
+    """Tools for mode="split": the commit names a number of exploration points, not a row, and carries a prediction
+    that code stores in place of the free-text note."""
+    return [
+        _fn("score_batch", f"Predicted HV gain (EHVI), predicted change in pool NLPD and pool variance reduction of any batch of exactly q pool ids, as the splits are scored. At most {MAX_SCORE_CALLS} calls per iteration.",
+            {"point_ids": {"type": "array", "items": {"type": "integer"}}}, ["point_ids"]),
+        TOOLS[1],
+        _fn("commit", "Commit this iteration's batch. Give exactly one of n_explore or point_ids (any pool ids, exactly q).", {
+            "n_explore": {"type": ["integer", "null"], "description": f"k: how many of the q points come from {arm}; the rest come from qEHVI."},
+            "point_ids": {"type": ["array", "null"], "items": {"type": "integer"}},
+            "rationale": {"type": "string", "description": "Which score this batch serves and why, from the numbers shown."},
+            "prediction": {"type": "object", "description": "HV after this batch, and mean pool GP std per objective after the refit.",
+                           "properties": {"hv_after": {"type": "number"},
+                                          "mean_pool_std": {"type": "array", "items": {"type": "number"}}},
+                           "required": ["hv_after", "mean_pool_std"]},
+        }, ["n_explore", "point_ids", "rationale", "prediction"]),
+    ]
+
+
 def _usage(resp) -> Dict[str, int]:
     u = getattr(resp, "usage", None)
     if u is None:
@@ -89,7 +108,24 @@ class AgentDecisionMaker(DecisionMaker):
 
     def __init__(self, client, log_dir: Optional[str] = None, problem_description: str = "",
                  objective_names: Optional[list] = None, max_round_trips: int = 6, shortlist_k: int = 8,
-                 prompt_file: str = "agent_system.md", plan_mode: bool = False):
+                 prompt_file: str = "agent_system.md", plan_mode: bool = False, mode: str = "menu",
+                 explore_acq: str = "varred", seed: int = 0):
+        """mode="menu": numbered option rows in fixed order, commit option_index, free-text note (every run before
+        2026-12-09). mode="split": rows named by k (exploration points) in random order with predicted HV gain and pool
+        NLPD change, no shortlists in the prompt, commit n_explore, a stored prediction instead of the note. The
+        exploration arm's name and description come from acq_ucb.EXPLORE_ARMS and fill {arm} and {arm_text} in the
+        split prompt file."""
+        if mode not in ("menu", "split"):
+            raise ValueError(f"mode must be menu or split, got {mode!r}")
+        self.mode = mode
+        self.explore_acq = explore_acq
+        self.arm = EXPLORE_ARMS[explore_acq][0] if mode == "split" else "IVR"
+        self._rng = np.random.default_rng(seed)
+        self._shown_order: list = []
+        self._prediction: Optional[dict] = None
+        self._option_nlpd: dict = {}
+        self._last_nlpd: Optional[float] = None
+        self._loo: Optional[np.ndarray] = None
         self.client = client
         self.log_dir = Path(log_dir) if log_dir else None
         if self.log_dir:
@@ -98,6 +134,9 @@ class AgentDecisionMaker(DecisionMaker):
         self.shortlist_k = shortlist_k
         self.objective_names = list(objective_names or [])
         system = (Path(prompt_file) if os.path.isabs(prompt_file) else PROMPT_DIR / prompt_file).read_text()
+        if mode == "split":
+            name, text = EXPLORE_ARMS[explore_acq]
+            system = system.format(arm=name, arm_text=text)
         self.plan_mode = plan_mode
         self.plan: Optional[dict] = None
         self.plan_revisions = 0
@@ -132,6 +171,9 @@ class AgentDecisionMaker(DecisionMaker):
 
         rule_based_choice = RuleBasedPolicy().make_decision(state)[0]
         self._state = state
+        if self.mode == "split" and state.context["acq_manager"].explore_acq != self.explore_acq:
+            raise ValueError(f"agent was built for explore_acq={self.explore_acq!r} but the campaign runs "
+                             f"{state.context['acq_manager'].explore_acq!r}; the prompt would name the wrong arm")
         self._q = state.allocation_options.options[0].total_batch_size
         self._committed = None
         self._pool_scores = None
@@ -143,7 +185,7 @@ class AgentDecisionMaker(DecisionMaker):
         for trip in range(1, self.max_round_trips + 1):
             tool_choice = FORCED_COMMIT if trip == self.max_round_trips else "auto"
             t0 = time.time()
-            tools = TOOLS + [SET_PLAN_TOOL] if self.plan_mode else TOOLS
+            tools = split_tools(self.arm) if self.mode == "split" else TOOLS + [SET_PLAN_TOOL] if self.plan_mode else TOOLS
             resp = self.client.create(messages=messages, tools=tools, tool_choice=tool_choice)
             msg = resp.choices[0].message
             calls = getattr(msg, "tool_calls", None) or []
@@ -176,6 +218,8 @@ class AgentDecisionMaker(DecisionMaker):
             left_menu = ";".join(str(i) for i in c["point_ids"])
             reason_code = c["reason_code"]
             self.note = c["note"]
+            if self.mode == "split":
+                self._prediction = {"iteration": state.iteration, "n_explore": n_explore, **c["prediction"]}
             if self.plan_mode and self.plan is not None:
                 self._explore_taken += n_explore
                 self._full_explore_taken += int(n_explore == self._q)
@@ -194,12 +238,13 @@ class AgentDecisionMaker(DecisionMaker):
                 "rationale": reasoning, "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens, "fallback": fallback,
                 "rule_based_choice": rule_based_choice,
+                **({"shown_order": ";".join(map(str, self._shown_order))} if self.mode == "split" else {}),
             })
         return index, reasoning, None
 
     def _dispatch(self, name: str, raw_args: str) -> dict:
-        handlers = {"score_batch": self._score_batch, "run_python": self._run_python, "commit": self._commit,
-                    "set_plan": self._set_plan}
+        handlers = {"score_batch": self._score_batch, "run_python": self._run_python,
+                    "commit": self._commit_split if self.mode == "split" else self._commit, "set_plan": self._set_plan}
         if name not in handlers:
             return {"error": f"unknown tool {name}"}
         try:
@@ -264,9 +309,18 @@ class AgentDecisionMaker(DecisionMaker):
         self._prev_cov = cov_now
         lines.append(f"Pool coverage, distance from pool points to the nearest evaluated point: median {cov_now[0]:.3f}, 90th percentile {cov_now[1]:.3f}{cov_trend}")
 
-        lines += ["", "HISTORY (oldest first; HV gain = HV after minus HV before; MI = mutual information of the chosen batch; "
-                  "surprise = how far the batch's measured values fell from the GP's prediction, in NLPD: near 0 or below means the GP already knew, above ~1 means it was wrong there)",
-                  "iter | qEHVI pts | IVR pts | HV before -> after | HV gain | Pareto pts added | EHVI of batch | var. reduction | MI | cum. MI | surprise"]
+        split = self.mode == "split"
+        if split:
+            lines.append("Leave-one-out 90% interval coverage at evaluated points, per objective: "
+                         + ", ".join(_f(float((np.abs(self._loo[:, j]) <= 1.645).mean()), 2) for j in range(self._loo.shape[1]))
+                         + " (score (2) uses 90% coverage over the whole pool at the end; this is the only coverage measured before then)")
+            lines += ["", "HISTORY (oldest first; HV gain = HV after minus HV before; "
+                      "surprise = how far the batch's measured values fell from the GP's prediction, in NLPD: near 0 or below means the GP already knew, above ~1 means it was wrong there)",
+                      f"iter | qEHVI pts | {self.arm} pts | HV before -> after | HV gain | Pareto pts added | EHVI of batch | var. reduction | surprise"]
+        else:
+            lines += ["", "HISTORY (oldest first; HV gain = HV after minus HV before; MI = mutual information of the chosen batch; "
+                      "surprise = how far the batch's measured values fell from the GP's prediction, in NLPD: near 0 or below means the GP already knew, above ~1 means it was wrong there)",
+                      "iter | qEHVI pts | IVR pts | HV before -> after | HV gain | Pareto pts added | EHVI of batch | var. reduction | MI | cum. MI | surprise"]
         for o in s.strategy_outcomes:
             self._outcomes[o.iteration] = o
         cum_mi = 0.0
@@ -276,21 +330,22 @@ class AgentDecisionMaker(DecisionMaker):
             d = self._decisions.get(o.iteration, {})
             mi = d.get("mi")
             cum_mi += mi or 0.0
+            mid = "" if split else f"{_f(mi, 3)} | {_f(cum_mi, 2)} | "
             lines.append(f"{o.iteration} | {o.n_exploit} | {o.n_explore} | {_f(o.hv_before, 4)} -> {_f(o.hv_after, 4)} | "
-                         f"{_f(o.actual_improvement, 4)} | {o.pareto_points_added} | {_f(d.get('qehvi'), 4)} | {_f(d.get('vr'), 4)} | {_f(mi, 3)} | {_f(cum_mi, 2)} | {_f(o.surprise, 2)}")
+                         f"{_f(o.actual_improvement, 4)} | {o.pareto_points_added} | {_f(d.get('qehvi'), 4)} | {_f(d.get('vr'), 4)} | {mid}{_f(o.surprise, 2)}")
 
         if self._outcomes:
             lines += ["", "REALIZED SO FAR, BY ARM AND BY BATCH TYPE"]
             src = np.asarray(ctx.get("sources") or [], dtype=object)
             pm = ctx.get("pareto_mask")
             if len(src) == len(X_hist) and pm is not None:
-                for arm, label in (("qEHVI", "qEHVI points"), ("explore", "IVR points"), ("agent", "points you composed")):
+                for arm, label in (("qEHVI", "qEHVI points"), ("explore", f"{self.arm} points"), ("agent", "points you composed")):
                     m = src == arm
                     if m.any():
                         lines.append(f"{label}: {int(m.sum())} evaluated, {int(pm[m].sum())} now on the Pareto front")
             groups = {"all-qEHVI batches": [o for o in self._outcomes.values() if o.n_explore == 0],
                       "mixed batches": [o for o in self._outcomes.values() if 0 < o.n_explore < self._q],
-                      "all-IVR batches": [o for o in self._outcomes.values() if o.n_explore == self._q]}
+                      f"all-{self.arm} batches": [o for o in self._outcomes.values() if o.n_explore == self._q]}
             for label, os_ in groups.items():
                 if os_:
                     sur = [o.surprise for o in os_ if o.surprise is not None]
@@ -298,6 +353,8 @@ class AgentDecisionMaker(DecisionMaker):
                                  f"Pareto pts added in total {sum(o.pareto_points_added for o in os_)}, "
                                  f"mean surprise {_f(np.mean(sur), 2) if sur else 'n/a'}")
 
+        if split:
+            return "\n".join(lines + self._split_lines(X_pool, mean_std))
         lines += ["", "PREPARED OPTIONS (commit with option_index)"]
         for i, opt in enumerate(opts):
             mi_obj = ", ".join(_f(v, 3) for v in (opt.information_gain_per_objective or []))
@@ -330,6 +387,49 @@ class AgentDecisionMaker(DecisionMaker):
                   "YOUR NOTE FROM LAST ITERATION", self.note or "(none)", "",
                   "Decide this batch and call commit."]
         return "\n".join(lines)
+
+    def _grams_line(self, pts) -> str:
+        ctx = self._state.context
+        rem, labels = ctx["stock_remaining"], ctx["stock_labels"]
+        g = grams(pts, labels).sum(axis=0)
+        return ("    grams this batch uses (remaining after it): "
+                + ", ".join(f"{e} {g[labels.index(e)]:.2f} ({r - g[labels.index(e)]:.2f})" for e, r in rem.items()))
+
+    def _split_lines(self, X_pool, mean_std) -> list:
+        """mode="split" tail of the prompt: last stored prediction against what was measured, then the batch splits
+        by k in an order drawn per call."""
+        s = self._state
+        lines = ["", "YOUR LAST PREDICTION (stored by code)"]
+        pr = self._prediction
+        if pr is None:
+            lines.append("(none yet)")
+        else:
+            hv_now = s.pareto_status.hypervolume if s.pareto_status is not None else None
+            lines.append(f"At iteration {pr['iteration']} you committed k = {pr['n_explore']} and predicted HV after {_f(pr['hv_after'], 4)}, "
+                         f"mean pool std [{', '.join(_f(v, 4) for v in pr['mean_pool_std'])}]. "
+                         f"Measured: HV {_f(hv_now, 4)}, mean pool std [{', '.join(_f(v, 4) for v in mean_std)}].")
+        opts = s.allocation_options.options
+        prepared = [i for i, o in enumerate(opts) if not o.is_custom]
+        order = [prepared[j] for j in self._rng.permutation(len(prepared))]
+        self._shown_order = [opts[i].num_exploration for i in order]
+        lines += ["", f"BATCH SPLITS (k = points from {self.arm}, q - k from qEHVI; commit with n_explore = k; random order)"]
+        rem = s.context.get("stock_remaining")
+        for i in order:
+            opt = opts[i]
+            lines.append(f"k = {opt.num_exploration}: {opt.num_exploitation} qEHVI + {opt.num_exploration} {self.arm} | "
+                         f"predicted HV gain {_f(opt.hypervolume_improvement, 4)} ({_f(_pct(opt.hypervolume_improvement, self._hv_norm), 2)}% of current HV) | "
+                         f"predicted change in pool NLPD {_f(self._option_nlpd.get(i), 4)} nats | "
+                         f"pool variance reduction {_f(self._option_vr.get(i), 4)} ({_f(_pct(self._option_vr.get(i), self._pool_var), 2)}% of pool variance)")
+            for row in self._point_rows(opt.all_points):
+                lines.append("    " + self._fmt_row(row))
+            if rem is not None:
+                lines.append(self._grams_line(opt.all_points))
+        lines += ["", f"WORKING DIRECTORY FILES: pool.csv ({len(X_pool)} rows: id, composition, GP mean and std per objective, "
+                  f"distance to nearest evaluated point, qEHVI score, {self.arm} score"
+                  + (", grams per stocked element" if rem is not None else "") + "), history.csv (every evaluated point: composition, "
+                  "raw objective values, is_pareto, loo_z per objective), options.json (the splits with their numbers).",
+                  "", "Decide this batch and call commit."]
+        return lines
 
     def _plan_lines(self) -> list:
         if not self.plan_mode:
@@ -386,6 +486,9 @@ class AgentDecisionMaker(DecisionMaker):
         self._option_vr = {i: acq.batch_variance_reduction(ctx["model"], opt.all_points)
                            for i, opt in enumerate(self._state.allocation_options.options)}
         self._pool_var = acq.pool_mean_variance(ctx["model"])
+        if self.mode == "split":
+            self._option_nlpd = {i: acq.batch_nlpd_change(ctx["model"], opt.all_points)
+                                 for i, opt in enumerate(self._state.allocation_options.options)}
         Yp = ctx["pareto_Y_norm"]
         self._hv_norm = Hypervolume(ref_point=ctx["ref_point_norm"]).compute(Yp[pareto_mask(Yp)])
 
@@ -397,7 +500,7 @@ class AgentDecisionMaker(DecisionMaker):
             rem, labels = ctx.get("stock_remaining"), ctx.get("stock_labels")
             G = grams(X, labels)[:, [labels.index(e) for e in rem]] if rem is not None else np.empty((len(X), 0))
             w.writerow(["id"] + [f"x{j}" for j in range(d)] + [f"gp_mean_{n}" for n in names]
-                       + [f"gp_std_{n}" for n in names] + ["dist_to_evaluated", "qehvi", "var_red"]
+                       + [f"gp_std_{n}" for n in names] + ["dist_to_evaluated", "qehvi", f"{self.arm}_score" if self.mode == "split" else "var_red"]
                        + [f"grams_{e}" for e in (rem or {})])
             for i in range(len(X)):
                 w.writerow([i] + [round(float(v), 4) for v in X[i]] + [round(float(v), 5) for v in mu_pool[i]]
@@ -406,7 +509,7 @@ class AgentDecisionMaker(DecisionMaker):
                            + [round(float(v), 3) for v in G[i]])
         Y_hist = np.asarray(ctx.get("Y_history"))
         mask = ctx.get("pareto_mask")
-        loo = np.column_stack([menu_metrics.loo_z(gp).cpu().numpy() for gp in ctx["model"].models])
+        loo = self._loo = np.column_stack([menu_metrics.loo_z(gp).cpu().numpy() for gp in ctx["model"].models])
         with (self.workdir / "history.csv").open("w", newline="") as f:
             w = csv.writer(f)
             w.writerow([f"x{j}" for j in range(d)] + list(names) + ["is_pareto"] + [f"loo_z_{n}" for n in names])
@@ -418,6 +521,7 @@ class AgentDecisionMaker(DecisionMaker):
         for i, opt in enumerate(self._state.allocation_options.options):
             opts.append({"index": i, "n_qehvi": opt.num_exploitation, "n_ivr": opt.num_exploration,
                          "ehvi": opt.hypervolume_improvement, "var_red": self._option_vr.get(i), "mi": opt.information_gain,
+                         **({"nlpd_change": self._option_nlpd.get(i)} if self.mode == "split" else {}),
                          "points": [[round(float(v), 4) for v in p] for p in opt.all_points]})
         (self.workdir / "options.json").write_text(json.dumps(opts))
 
@@ -462,6 +566,8 @@ class AgentDecisionMaker(DecisionMaker):
             reference_point=ctx["ref_point_norm"], mc_samples=ctx["mc_samples"])
         mi, mi_obj = acq._evaluate_mutual_information(model=ctx["model"], points=pts)
         self._last_vr = acq.batch_variance_reduction(ctx["model"], pts)
+        if self.mode == "split":
+            self._last_nlpd = acq.batch_nlpd_change(ctx["model"], pts)
         return pts, float(ehvi), float(mi), [float(v) for v in mi_obj]
 
     def _score_batch(self, point_ids=None) -> dict:
@@ -472,8 +578,13 @@ class AgentDecisionMaker(DecisionMaker):
             return {"error": err}
         self._calls["score_batch"] += 1
         pts, ehvi, mi, mi_obj = self._score_points(point_ids)
-        out = {"point_ids": point_ids, "ehvi": ehvi, "ehvi_pct_of_hv": _pct(ehvi, self._hv_norm), "var_red": self._last_vr,
-               "var_red_pct_of_pool_var": _pct(self._last_vr, self._pool_var), "mi": mi, "mi_per_objective": mi_obj}
+        if self.mode == "split":
+            out = {"point_ids": point_ids, "predicted_hv_gain": ehvi, "pct_of_hv": _pct(ehvi, self._hv_norm),
+                   "predicted_pool_nlpd_change": self._last_nlpd, "var_red": self._last_vr,
+                   "var_red_pct_of_pool_var": _pct(self._last_vr, self._pool_var)}
+        else:
+            out = {"point_ids": point_ids, "ehvi": ehvi, "ehvi_pct_of_hv": _pct(ehvi, self._hv_norm), "var_red": self._last_vr,
+                   "var_red_pct_of_pool_var": _pct(self._last_vr, self._pool_var), "mi": mi, "mi_per_objective": mi_obj}
         rem, labels = self._state.context.get("stock_remaining"), self._state.context.get("stock_labels")
         if rem is not None:
             g = grams(pts, labels).sum(axis=0)
@@ -519,6 +630,17 @@ class AgentDecisionMaker(DecisionMaker):
         err = self._check_ids(point_ids)
         if err:
             return {"error": err}
+        index, n_exploit, n_explore = self._add_custom(point_ids)
+        ehvi, mi = opts[index].hypervolume_improvement, opts[index].information_gain
+        self._committed = {"index": index, "rationale": rationale, "reason_code": reason_code, "note": note,
+                           "point_ids": point_ids, "n_exploit": n_exploit, "n_explore": n_explore}
+        return {"ok": True, "option_index": index, "ehvi": ehvi, "ehvi_pct_of_hv": _pct(ehvi, self._hv_norm),
+                "var_red": self._last_vr, "var_red_pct_of_pool_var": _pct(self._last_vr, self._pool_var), "mi": mi}
+
+    def _add_custom(self, point_ids):
+        """Append the composed batch as a custom option; returns (index, n_exploit, n_explore). A point counts as
+        exploitation when it is in the qEHVI shortlist."""
+        opts = self._state.allocation_options.options
         pts, ehvi, mi, mi_obj = self._score_points(point_ids)
         exploit = [i for i in point_ids if i in self._qehvi_top]
         explore = [i for i in point_ids if i not in self._qehvi_top]
@@ -532,10 +654,39 @@ class AgentDecisionMaker(DecisionMaker):
         opts.append(option)
         index = len(opts) - 1
         self._option_vr[index] = self._last_vr
-        self._committed = {"index": index, "rationale": rationale, "reason_code": reason_code, "note": note,
-                           "point_ids": point_ids, "n_exploit": len(exploit), "n_explore": len(explore)}
-        return {"ok": True, "option_index": index, "ehvi": ehvi, "ehvi_pct_of_hv": _pct(ehvi, self._hv_norm),
-                "var_red": self._last_vr, "var_red_pct_of_pool_var": _pct(self._last_vr, self._pool_var), "mi": mi}
+        self._option_nlpd[index] = self._last_nlpd
+        return index, len(exploit), len(explore)
+
+    def _commit_split(self, n_explore=None, point_ids=None, rationale: str = "", prediction=None) -> dict:
+        if self._committed is not None:
+            return {"error": "already committed this iteration"}
+        if (n_explore is None) == (point_ids is None):
+            return {"error": "give exactly one of n_explore or point_ids"}
+        n_obj = len(self._state.context["model"].models)
+        try:
+            pred = {"hv_after": float(prediction["hv_after"]),
+                    "mean_pool_std": [float(v) for v in prediction["mean_pool_std"]]}
+        except (TypeError, KeyError, ValueError):
+            return {"error": "prediction must be {hv_after: number, mean_pool_std: [number per objective]}"}
+        if len(pred["mean_pool_std"]) != n_obj:
+            return {"error": f"mean_pool_std needs {n_obj} entries"}
+        opts = self._state.allocation_options.options
+        if n_explore is not None:
+            match = [i for i, o in enumerate(opts) if not o.is_custom and o.num_exploration == n_explore]
+            if isinstance(n_explore, bool) or not match:
+                return {"error": f"n_explore must be one of {sorted(o.num_exploration for o in opts if not o.is_custom)}"}
+            index, ids = match[0], []
+            n_exploit = opts[index].num_exploitation
+        else:
+            err = self._check_ids(point_ids)
+            if err:
+                return {"error": err}
+            index, n_exploit, n_explore = self._add_custom(point_ids)
+            ids = point_ids
+        self._committed = {"index": index, "rationale": str(rationale or ""), "reason_code": "", "note": "",
+                           "point_ids": ids, "n_exploit": n_exploit, "n_explore": n_explore, "prediction": pred}
+        return {"ok": True, "n_explore": n_explore, "predicted_hv_gain": opts[index].hypervolume_improvement,
+                "predicted_pool_nlpd_change": self._option_nlpd.get(index)}
 
     # ------------------------------------------------------------------
     # Logging
@@ -562,7 +713,7 @@ class AgentDecisionMaker(DecisionMaker):
         path = self.log_dir / "agent_trace.csv"
         new = not path.exists()
         with path.open("a", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=TRACE_COLUMNS)
+            w = csv.DictWriter(f, fieldnames=TRACE_COLUMNS + (["shown_order"] if self.mode == "split" else []))
             if new:
                 w.writeheader()
             w.writerow(row)
