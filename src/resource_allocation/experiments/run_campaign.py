@@ -58,6 +58,7 @@ from resource_allocation.fixed_policy import (
 )
 from resource_allocation.oracle_metrics import OracleMetrics
 from resource_allocation.truth_interface import TruthModelEvaluator
+from resource_allocation.stock import initial_stocks
 
 DTYPE       = torch.double
 MAX_RETRIES = 3
@@ -249,6 +250,13 @@ def run_experiment(cfg: dict, output_base: str, strategies: list, dry_run: bool 
     bounds_t = torch.tensor(design_space.get_bounds(), dtype=DTYPE)
     print(f"\nDesign space: {len(design_space.space)} compositions")
 
+    stocks = None
+    if cfg.get("stock_level") is not None:
+        base = config.EXPERIMENTS[exp_name]  # the problem's own iteration count, not an --iters override
+        n_total = base["init_n"] + base["iters"] * base["total_batch_size"]
+        stocks = initial_stocks(design_space.space, design_space.labels, cfg["stock_level"], n_total)
+        print(f"Stocks (level {cfg['stock_level']}, {n_total} samples of 10 g): " + ", ".join(f"{e} {v:.1f} g" for e, v in stocks.items()))
+
     normalization_params = compute_normalization_params(
         design_space=design_space,
         model_path=cfg["model_path"],
@@ -363,6 +371,8 @@ def run_experiment(cfg: dict, output_base: str, strategies: list, dry_run: bool 
                         explore_acq=cfg.get("explore_acq", "jes"),
                         ucb_beta=cfg.get("ucb_beta", 2.0),
                         resume=cfg.get("resume", False),
+                        stocks=stocks,
+                        stock_level=cfg.get("stock_level"),
                     )
 
                     success = True
@@ -491,6 +501,8 @@ if __name__ == "__main__":
         action="store_true",
         help="Continue an interrupted seed x strategy from its partial evaluations.csv instead of starting over",
     )
+    parser.add_argument("--stock-level", type=float, default=None, metavar="X",
+                        help="finite element stocks: stock_e = X * (init_n + iters * q) * pool-mean grams of e per 10 g sample (default: no stocks)")
     cli = parser.parse_args()
 
     output_base = os.path.abspath(cli.output_dir)
@@ -502,6 +514,7 @@ if __name__ == "__main__":
     cfg["ucb_beta"] = cli.ucb_beta
     cfg["agent_prompt"] = cli.agent_prompt
     cfg["resume"] = cli.resume
+    cfg["stock_level"] = cli.stock_level
     strategies = [s for s in STRATEGY_CONFIGS if cli.strategies is None or s["name"] in cli.strategies]
     by_name = {s["name"]: s for s in STRATEGY_CONFIGS}
     for name in cli.strategies or []:

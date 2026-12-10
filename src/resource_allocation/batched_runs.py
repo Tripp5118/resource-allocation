@@ -20,6 +20,7 @@ from resource_allocation.visualization import VisualizationManager
 from resource_allocation.pareto import pareto_mask
 from resource_allocation.oracle_metrics import OracleMetrics
 from resource_allocation import menu_metrics
+from resource_allocation.stock import grams
 # Import for hypervolume calculation
 from botorch.utils.multi_objective.hypervolume import Hypervolume
 
@@ -331,6 +332,8 @@ def run_bo_experiment(
     explore_acq: str = "jes",
     ucb_beta: float = 2.0,
     resume: bool = False,
+    stocks: Optional[Dict[str, float]] = None,
+    stock_level: Optional[float] = None,
 
 ) -> Tuple[np.ndarray, np.ndarray, LoggingManager]:
     """
@@ -457,6 +460,15 @@ def run_bo_experiment(
         Y_torch_normalized = torch.tensor(Y_history_normalized_np, dtype=DTYPE, device=DEVICE)
         print(f"[Resume] {len(X_history_np)} points, {done_iters} iterations done; continuing from iteration {done_iters + 1}")
 
+    # Finite element stocks: what is left after every point evaluated so far (init, plus resumed iterations)
+    stock_remaining = None
+    if stocks:
+        labels = design_space.labels
+        used = grams(X_history_np, labels).sum(axis=0)
+        stock_remaining = {e: s - used[labels.index(e)] for e, s in stocks.items()}
+        logger.metadata.update(stock_level=stock_level, initial_stocks=stocks)
+        print(f"[Stock] level {stock_level}; remaining after evaluated points: " + ", ".join(f"{e} {r:.1f} g" for e, r in stock_remaining.items()))
+
     scores = score_fn(Y_history_raw_np)
     best_score = float(np.max(scores))
     print(f"[Init] Best {score_name}: {best_score:.4f}")
@@ -579,6 +591,8 @@ def run_bo_experiment(
             break
 
         extra_info = {}
+        if stock_remaining is not None:
+            extra_info.update({f"stock_{e}": r for e, r in stock_remaining.items()})
         if oracle_metrics is not None:
             extra_info.update(oracle_metrics.compute(model, gp_manager, X_history_np, current_hv))
 
@@ -787,6 +801,9 @@ def run_bo_experiment(
         except Exception as e:
             print(f"[Menu] surprise failed: {type(e).__name__}: {e}")
         sources.extend(new_sources)
+        if stock_remaining is not None:
+            used = grams(X_new_np, labels).sum(axis=0)
+            stock_remaining = {e: r - used[labels.index(e)] for e, r in stock_remaining.items()}
 
         # Update history
         X_history_np = np.vstack([X_history_np, X_new_np])
