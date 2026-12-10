@@ -47,6 +47,7 @@ from resource_allocation.agent_manager import BOAgent, ResourceEvent
 from resource_allocation.agent_policy import AgentDecisionMaker
 from resource_allocation.qehvi_first_policy import QEHVIFirstDecisionMaker
 from resource_allocation.fixed_policy import (
+    DepletionQEHVIPolicy,
     FixedExploitPolicy,
     FixedMixedPolicy,
     ForcedAtPolicy,
@@ -79,6 +80,7 @@ STRATEGY_CONFIGS = [
     {"type": "qehvi_first",        "name": "Rule-Swap"},
     {"type": "agent",              "name": "Agentic-RA"},
     {"type": "agent_plan",         "name": "Agentic-RA-Plan"},
+    {"type": "qehvi_depletion",    "name": "qEHVI-depletion"},  # needs --stock-level
 ]
 LLM_TYPES = {"qehvi_first", "agent", "agent_plan"}
 
@@ -185,6 +187,8 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
         dm = JESOnlyPolicy()
     elif stype == "qEHVI":
         dm = FixedExploitPolicy()
+    elif stype == "qehvi_depletion":
+        dm = DepletionQEHVIPolicy()
     else:
         raise ValueError(f"Unknown strategy type: {stype}")
     if "force" in strategy_config:
@@ -516,6 +520,8 @@ if __name__ == "__main__":
     cfg["resume"] = cli.resume
     cfg["stock_level"] = cli.stock_level
     strategies = [s for s in STRATEGY_CONFIGS if cli.strategies is None or s["name"] in cli.strategies]
+    if cli.strategies is None and cli.stock_level is None:
+        strategies = [s for s in strategies if s["type"] != "qehvi_depletion"]
     by_name = {s["name"]: s for s in STRATEGY_CONFIGS}
     for name in cli.strategies or []:
         m = re.fullmatch(r"(.+)_t(\d+)_opt(\d+)", name)

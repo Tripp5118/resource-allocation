@@ -23,6 +23,14 @@ def test_no_stock_leaves_pool():
     assert feasible(X, LAB, {}, 2).all()
 
 
+def test_depletion_prefers_cheaper_at_equal_ehvi():
+    from resource_allocation.fixed_policy import depletion_pick
+    G = np.array([[6.0, 4.0], [2.0, 8.0]])      # grams of two stocked elements per candidate
+    R = np.array([100.0, 200.0])                # c = 0.08 and 0.06
+    assert depletion_pick(lambda picked: np.zeros(2), G, R, 1) == [1]
+    assert depletion_pick(lambda picked: np.zeros(2), G, R, 2) == [1, 0]  # second pick never repeats the first
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

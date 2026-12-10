@@ -8,17 +8,21 @@ Non-LLM decision policies for BO comparison baselines.
 - RuleBasedPolicy: fixed rules over recent outcomes.
 - RandomPolicy: uniform random option per call.
 - GPHedgePolicy: GP-Hedge bandit over options.
+- DepletionQEHVIPolicy: all-qEHVI batches, points chosen by EHVI per unit of remaining stock used.
 - PureExploitation / PureExploration: legacy helpers still imported by batched_runs.
 """
 
 import numpy as np
 import torch
 from botorch.utils.multi_objective.hypervolume import Hypervolume
+from botorch.utils.transforms import normalize
 from typing import List, Optional, Tuple
 
 from resource_allocation.decision_maker import DecisionMaker
 from resource_allocation.decision_state import DecisionState
 from resource_allocation.pareto import pareto_mask
+from resource_allocation.acq_ucb import AllocationOption
+from resource_allocation.stock import grams
 
 
 def _effective_resources(state: DecisionState) -> Tuple[float, float, int]:
@@ -244,6 +248,56 @@ class GPHedgePolicy(DecisionMaker):
         option = int(self._rng.choice(len(p), p=p))
         self._prev_points = option_points
         return option
+
+
+def depletion_pick(log_ehvi, G: np.ndarray, R: np.ndarray, q: int) -> List[int]:
+    """Greedy q picks, each the argmax of log_ehvi(picked) - log c(x), with c(x) = sum_e G[x, e] / R_e and
+    R_e the remaining stock minus the grams of points already picked. log_ehvi(picked) returns one value per candidate."""
+    picked: List[int] = []
+    for _ in range(q):
+        R_left = R - G[picked].sum(axis=0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            c = np.where(G > 0, G / np.maximum(R_left, 1e-12), 0.0).sum(axis=1)
+        score = np.asarray(log_ehvi(picked), dtype=float) - np.log(np.maximum(c, 1e-12))
+        score[picked] = -np.inf
+        picked.append(int(np.argmax(score)))
+    return picked
+
+
+class DepletionQEHVIPolicy(DecisionMaker):
+    """All-qEHVI batches whose points are picked by expected improvement per unit cost (Snoek, Larochelle and
+    Adams 2012), with EHVI in place of EI and cost c(x) = sum over stocked elements of grams used / grams remaining,
+    so an element gets dearer as its stock runs down. Needs --stock-level."""
+
+    def make_decision(self, state: DecisionState) -> Tuple[int, str, Optional[dict]]:
+        ctx = state.context
+        if ctx.get("stock_remaining") is None:
+            raise ValueError("qEHVI-depletion prices points by remaining stock; run it with --stock-level")
+        acq_m, X_pool, labels, rem = ctx["acq_manager"], ctx["X_pool"], ctx["stock_labels"], ctx["stock_remaining"]
+        X = X_pool.cpu().numpy()
+        G = grams(X, labels)[:, [labels.index(e) for e in rem]]
+        R = np.array(list(rem.values()), dtype=float)
+        pool_norm = normalize(X_pool, acq_m.bounds)
+        acq = acq_m._qlogehvi(ctx["model"], ctx["pareto_Y_norm"], ctx["ref_point_norm"], ctx["mc_samples"])
+
+        def log_ehvi(picked):
+            acq.set_X_pending(pool_norm[picked] if picked else None)
+            with torch.no_grad():
+                return torch.cat([acq(pool_norm[s : s + 512].unsqueeze(1))
+                                  for s in range(0, len(pool_norm), 512)]).cpu().numpy()
+
+        opts = state.allocation_options.options
+        q = opts[0].total_batch_size
+        pts = X[depletion_pick(log_ehvi, G, R, q)]
+        option = AllocationOption(
+            num_exploitation=q, num_exploration=0, exploitation_points=pts,
+            exploration_points=np.empty((0, X.shape[1])), hypervolume_improvement=0.0, information_gain=0.0,
+            total_batch_size=q, is_custom=True)
+        option.hypervolume_improvement = acq_m._evaluate_hypervolume_improvement(
+            ctx["model"], pts, ctx["pareto_Y_norm"], ctx["ref_point_norm"], ctx["mc_samples"])
+        option.information_gain, option.information_gain_per_objective = acq_m._evaluate_mutual_information(ctx["model"], pts)
+        opts.append(option)
+        return len(opts) - 1, "DepletionQEHVIPolicy: all qEHVI, EHVI per unit of remaining stock", None
 
 
 # ---------------------------------------------------------------------------

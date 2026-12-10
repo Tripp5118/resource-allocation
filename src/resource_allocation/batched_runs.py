@@ -723,6 +723,8 @@ def run_bo_experiment(
             "pareto_Y_norm": pareto_Y,
             "ref_point_norm": ref_point,
             "mc_samples": mc_samples,
+            "stock_remaining": stock_remaining,
+            "stock_labels": design_space.labels,
         }
 
         if isinstance(strategy, BOAgent):
