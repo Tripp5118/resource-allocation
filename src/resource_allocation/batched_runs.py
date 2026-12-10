@@ -461,7 +461,7 @@ def run_bo_experiment(
         print(f"[Resume] {len(X_history_np)} points, {done_iters} iterations done; continuing from iteration {done_iters + 1}")
 
     # Finite element stocks: what is left after every point evaluated so far (init, plus resumed iterations)
-    stock_remaining = None
+    stock_remaining = stock_used_last = None
     if stocks:
         labels = design_space.labels
         used = grams(X_history_np, labels).sum(axis=0)
@@ -725,6 +725,8 @@ def run_bo_experiment(
             "mc_samples": mc_samples,
             "stock_remaining": stock_remaining,
             "stock_labels": design_space.labels,
+            "stock_initial": stocks,
+            "stock_used_last": stock_used_last,
         }
 
         if isinstance(strategy, BOAgent):
@@ -823,7 +825,8 @@ def run_bo_experiment(
         sources.extend(new_sources)
         if stock_remaining is not None:
             used = grams(X_new_np, labels).sum(axis=0)
-            stock_remaining = {e: r - used[labels.index(e)] for e, r in stock_remaining.items()}
+            stock_used_last = {e: used[labels.index(e)] for e in stock_remaining}
+            stock_remaining = {e: r - stock_used_last[e] for e, r in stock_remaining.items()}
 
         # Update history
         X_history_np = np.vstack([X_history_np, X_new_np])

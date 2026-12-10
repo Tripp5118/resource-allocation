@@ -23,6 +23,7 @@ from resource_allocation.acq_ucb import AllocationOption
 from resource_allocation.decision_maker import DecisionMaker
 from resource_allocation.decision_state import DecisionState
 from resource_allocation.pareto import pareto_mask
+from resource_allocation.stock import grams
 
 PROMPT_DIR = Path(__file__).resolve().parents[2] / "prompts"
 REASON_CODES = ["stagnation", "event_response", "endgame", "front_gap", "high_uncertainty", "default"]
@@ -243,6 +244,13 @@ class AgentDecisionMaker(DecisionMaker):
             lines.append("Upcoming events: " + "; ".join(map(str, s.upcoming_events)))
         if s.recent_events:
             lines.append("Recent events: " + "; ".join(map(str, s.recent_events)))
+        rem = ctx.get("stock_remaining")
+        if rem is not None:
+            init, last = ctx["stock_initial"], ctx.get("stock_used_last") or {}
+            lines.append(f"Element stocks in grams (each evaluated composition is a 10 g sample; compositions using more than "
+                         f"remaining/{self._q} g of any stocked element are not in the pool):")
+            for e, r in rem.items():
+                lines.append(f"    {e}: stock at start {init[e]:.2f}, remaining {r:.2f}, used last iteration {_f(last.get(e), 2)}")
         if p is not None:
             lines.append(f"Pareto front: {p.num_points} points, HV {_f(p.hypervolume, 4)}, "
                          f"change last iteration {_f(p.hypervolume_change, 4)} ({_f(p.hypervolume_change_pct, 1)}%)")
@@ -299,6 +307,11 @@ class AgentDecisionMaker(DecisionMaker):
                          f"MI {_f(opt.information_gain, 3)} [{mi_obj}]")
             for row in self._point_rows(opt.all_points):
                 lines.append("    " + self._fmt_row(row))
+            if rem is not None:
+                labels = ctx["stock_labels"]
+                g = grams(opt.all_points, labels).sum(axis=0)
+                lines.append("    grams this batch uses (remaining after it): "
+                             + ", ".join(f"{e} {g[labels.index(e)]:.2f} ({r - g[labels.index(e)]:.2f})" for e, r in rem.items()))
 
         ps = self._pool_scores
         lines += ["", f"CANDIDATE SHORTLISTS (pool ids; the full pool is in pool.csv)"]
