@@ -187,6 +187,9 @@ def generate_shared_initialization(
     np.random.seed(seed)
     torch.manual_seed(seed)
     
+    # DesignSpace.sample draws from its own generator (seeded once with setup_seed), not np.random,
+    # so reseed it here or every seed starts from the same points.
+    design_space.rng = np.random.default_rng(seed)
     X0_shared = design_space.sample(n_init, method="random")
     
     # Raw evaluator
