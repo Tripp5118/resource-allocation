@@ -236,6 +236,7 @@ EXPERIMENTS = {
     "SYN-EASY_MAIN":   {**_SYN_BASE,     "name": "SYN-EASY_MAIN",   "model_path": SimplexBumps("easy", _MPD_GRID), "events_fn": None},
     "SYN-HARD_MAIN":   {**_SYN_BASE,     "name": "SYN-HARD_MAIN",   "model_path": SimplexBumps("hard", _MPD_GRID), "events_fn": None},
     "SYN-HARD_BUDGET": {**_SYN_BASE,     "name": "SYN-HARD_BUDGET", "model_path": SimplexBumps("hard", _MPD_GRID), "events_fn": _budget_events},
+    "SYN-PEAKS_MAIN":  {**_SYN_BASE,     "name": "SYN-PEAKS_MAIN",  "model_path": SimplexBumps("peaks", _MPD_GRID), "events_fn": None},
 }
 
 for _name, _cfg in EXPERIMENTS.items():

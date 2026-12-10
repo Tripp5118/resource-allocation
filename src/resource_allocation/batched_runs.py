@@ -5,6 +5,7 @@ import os
 import gc
 import time
 import numpy as np
+import pandas as pd
 import torch
 from typing import Tuple, Optional, Callable, Dict, Any, List
 
@@ -18,6 +19,7 @@ from resource_allocation.logging_utils import LoggingManager
 from resource_allocation.visualization import VisualizationManager
 from resource_allocation.pareto import pareto_mask
 from resource_allocation.oracle_metrics import OracleMetrics
+from resource_allocation import menu_metrics
 # Import for hypervolume calculation
 from botorch.utils.multi_objective.hypervolume import Hypervolume
 
@@ -225,6 +227,53 @@ def generate_shared_initialization(
     return X0_shared, Y0_shared_raw, Y0_shared_normalized
 
 
+def _load_resume_state(exp_dir, name, objective_names, batch_size):
+    """Read a partial run's logs, drop any half-written iteration, and return the loop state."""
+    ev_path = os.path.join(exp_dir, f"{name}_evaluations.csv")
+    if not os.path.exists(ev_path):
+        return None
+    ev = pd.read_csv(ev_path)
+    counts = ev.groupby("iteration").size()
+    complete = [i for i in sorted(counts.index) if i == 0 or counts[i] == batch_size]
+    done = max(i for i in complete if all(j in complete for j in range(i + 1)))
+    ev = ev[ev.iteration <= done]
+    ev.to_csv(ev_path, index=False)
+    conv = pd.read_csv(os.path.join(exp_dir, f"{name}_convergence.csv"))
+    conv = conv[conv.iteration <= done]
+    conv.to_csv(os.path.join(exp_dir, f"{name}_convergence.csv"), index=False)
+    opt_path = os.path.join(exp_dir, f"{name}_options.csv")
+    opts = pd.read_csv(opt_path)
+    opts[opts.iteration <= done].to_csv(opt_path, index=False)
+    x_cols = sorted([c for c in ev.columns if c.startswith("x_")], key=lambda c: int(c[2:]))
+    first_row = conv[conv.iteration == 1].iloc[0]
+    return ev[x_cols].to_numpy(float), ev[objective_names].to_numpy(float), ev["source"].tolist(), int(done), first_row
+
+
+def _fast_forward_policy(dm, done, batch_size, exp_dir, name, gp_manager, acq_manager, X, Y_norm):
+    """Bring a policy's internal state to where it was after `done` iterations."""
+    from resource_allocation.fixed_policy import FixedExploitPolicy, FixedMixedPolicy, GPHedgePolicy, JESOnlyPolicy
+    if hasattr(dm, "fast_forward"):
+        dm.fast_forward(done, batch_size)
+    elif isinstance(dm, GPHedgePolicy):
+        opts = pd.read_csv(os.path.join(exp_dir, f"{name}_options.csv"))
+        x_cols = sorted([c for c in opts.columns if c.startswith("x_")], key=lambda c: int(c[2:]))
+        n_init = len(X) - done * batch_size
+        for it in range(1, done + 1):
+            n = n_init + (it - 1) * batch_size
+            Xi = torch.tensor(X[:n], dtype=DTYPE, device=DEVICE)
+            Yi = torch.tensor(Y_norm[:n], dtype=DTYPE, device=DEVICE)
+            model = gp_manager.fit_model(Xi, Yi)
+            pareto_Y, ref = acq_manager.compute_pareto_front(Yi)
+            rows = opts[opts.iteration == it]
+            points = [g.sort_values("point_idx")[x_cols].to_numpy(float) for _, g in rows.groupby("option", sort=True)]
+            dm.step({"model": model, "gp_manager": gp_manager, "pareto_Y_norm": pareto_Y, "ref_point_norm": ref}, points)
+            del model
+            cleanup_memory()
+        print(f"[Resume] GP-Hedge gains after replay: {np.round(dm._gains, 3).tolist()}")
+    elif not isinstance(dm, (FixedExploitPolicy, FixedMixedPolicy, JESOnlyPolicy)):
+        raise NotImplementedError(f"resume not supported for {type(dm).__name__}")
+
+
 # ============================================================================
 # MAIN BO EXPERIMENT RUNNER
 # ============================================================================
@@ -279,6 +328,9 @@ def run_bo_experiment(
     visualization_major_indices: Optional[List[int]] = None,
     hv_target: Optional[float] = None,
     oracle_metrics: Optional[OracleMetrics] = None,
+    explore_acq: str = "jes",
+    ucb_beta: float = 2.0,
+    resume: bool = False,
 
 ) -> Tuple[np.ndarray, np.ndarray, LoggingManager]:
     """
@@ -349,12 +401,13 @@ def run_bo_experiment(
     
     # Setup GP and acquisition managers
     gp_manager = GPModelManager(bounds=bounds)
-    acq_manager = AcquisitionFunctionManager(bounds=bounds, n_objectives=n_obj)
+    acq_manager = AcquisitionFunctionManager(bounds=bounds, n_objectives=n_obj, explore_acq=explore_acq, ucb_beta=ucb_beta)
     
     # Setup logging
     exp_dir = os.path.join(output_dir, experiment_name)
     os.makedirs(exp_dir, exist_ok=True)
-    logger = LoggingManager(exp_dir, experiment_name)
+    resume_state = _load_resume_state(exp_dir, experiment_name, objective_names, total_batch_size) if resume else None
+    logger = LoggingManager(exp_dir, experiment_name, clear_existing=resume_state is None)
     
     # Setup visualization
     vis_manager = None
@@ -393,6 +446,16 @@ def run_bo_experiment(
     X_history_np = X0_init.copy()
     Y_history_raw_np = Y0_init_raw.copy()
     Y_history_normalized_np = Y0_init_normalized.copy()
+    sources = ["init"] * len(X0_init)  # which arm picked each evaluated point
+
+    if resume_state is not None:
+        assert not events, "resume only supports runs without resource events"
+        X_history_np, Y_history_raw_np, sources, done_iters, first_row = resume_state
+        assert np.allclose(X_history_np[:len(X0_init)], X0_init), "resumed history does not start with this seed's init points"
+        Y_history_normalized_np = (Y_history_raw_np - normalization_params["mean"]) / normalization_params["std"]
+        X_torch = torch.tensor(X_history_np, dtype=DTYPE, device=DEVICE)
+        Y_torch_normalized = torch.tensor(Y_history_normalized_np, dtype=DTYPE, device=DEVICE)
+        print(f"[Resume] {len(X_history_np)} points, {done_iters} iterations done; continuing from iteration {done_iters + 1}")
 
     scores = score_fn(Y_history_raw_np)
     best_score = float(np.max(scores))
@@ -412,42 +475,52 @@ def run_bo_experiment(
     time_remaining = total_time - time_per_iteration
     current_cost_per_point = cost_per_point
 
-    # Log iteration 0: init points + post-deduction resources.
-    # HV and uncertainty are NOT logged here — they will be logged at the start
-    # of iteration 1 as the values the agent actually sees before its first decision.
-    logger.log_iteration(
-        iteration=0,
-        X_history=X_history_np,
-        Y_history=Y_history_raw_np,
-        n_new_points=len(X0_init),
-        strategy=strategy,
-        timing=0.0,
-        extra_info={
-            "experiment": experiment_name,
-            "shared_init": True,
-            "has_events": events is not None,
-            "budget_remaining": budget_remaining,
-            "time_remaining": time_remaining,
-        },
-        acquisition_data=None,
-        score_fn=score_fn,
-        objective_names=objective_names,
-        hypervolume=None,
-        ref_point=ref_point_raw,
-    )
-    logger.log_evaluations(
-        iteration=0,
-        X_new=X0_init,
-        Y_new=Y0_init_raw,
-        score_fn=score_fn,
-        objective_names=objective_names,
-    )
-
-    print(f"[Init] Budget after init: ${budget_remaining:.2f} | Time after init: {time_remaining:.1f}")
+    if resume_state is None:
+        # Log iteration 0: init points + post-deduction resources.
+        # HV and uncertainty are NOT logged here — they will be logged at the start
+        # of iteration 1 as the values the agent actually sees before its first decision.
+        logger.log_iteration(
+            iteration=0,
+            X_history=X_history_np,
+            Y_history=Y_history_raw_np,
+            n_new_points=len(X0_init),
+            strategy=strategy,
+            timing=0.0,
+            extra_info={
+                "experiment": experiment_name,
+                "shared_init": True,
+                "has_events": events is not None,
+                "budget_remaining": budget_remaining,
+                "time_remaining": time_remaining,
+            },
+            acquisition_data=None,
+            score_fn=score_fn,
+            objective_names=objective_names,
+            hypervolume=None,
+            ref_point=ref_point_raw,
+        )
+        logger.log_evaluations(
+            iteration=0,
+            X_new=X0_init,
+            Y_new=Y0_init_raw,
+            score_fn=score_fn,
+            objective_names=objective_names,
+        )
+        print(f"[Init] Budget after init: ${budget_remaining:.2f} | Time after init: {time_remaining:.1f}")
 
     # Main BO loop
     model = None
     iteration = 0
+
+    if resume_state is not None:
+        budget_remaining -= done_iters * total_batch_size * cost_per_point
+        time_remaining -= done_iters * time_per_iteration
+        iteration = done_iters
+        # The policies read "initial" resources from their first call, which happened at iteration 1.
+        strategy._initial_budget = float(first_row["budget_remaining"])
+        strategy._initial_time = float(first_row["time_remaining"])
+        _fast_forward_policy(strategy.decision_maker, done_iters, total_batch_size, exp_dir, experiment_name,
+                             gp_manager, acq_manager, X_history_np, Y_history_normalized_np)
     while iteration < n_iterations:
         iteration += 1
 
@@ -603,6 +676,12 @@ def run_bo_experiment(
                 acq_choices=X_pool,
             )
 
+        try:
+            extra_info.update(menu_metrics.state_quantities(model, acq_manager, Y_torch_normalized, ref_point, sources, Y_history_raw_np))
+            extra_info.update(menu_metrics.option_quantities(model, acq_manager, allocation_results.options, Y_torch_normalized, ref_point))
+        except Exception as e:  # menu quantities are diagnostics; never let them stop a campaign
+            print(f"[Menu] failed: {type(e).__name__}: {e}")
+
         # Strategy selection
         selected_idx = None
         strategy.context = {
@@ -611,6 +690,9 @@ def run_bo_experiment(
             "acq_manager": acq_manager,
             "X_pool": X_pool,
             "X_history": X_history_np,
+            "Y_history": Y_history_raw_np,
+            "sources": list(sources),
+            "pareto_mask": pareto_mask_np if pareto_front_info is not None else None,
             "pareto_Y_norm": pareto_Y,
             "ref_point_norm": ref_point,
             "mc_samples": mc_samples,
@@ -690,10 +772,21 @@ def run_bo_experiment(
         if event_msgs:
             extra_info["events_triggered"] = "; ".join(event_msgs)
 
+        opt = allocation_results.options[selected_idx] if selected_idx is not None and 0 <= selected_idx < len(allocation_results.options) else None
+        if opt is not None and opt.all_points.shape == X_new_np.shape and np.allclose(opt.all_points, X_new_np):
+            new_sources = ["qEHVI"] * opt.num_exploitation + ["explore"] * opt.num_exploration
+        else:
+            new_sources = ["agent"] * len(X_new_np)
+
         # Evaluate new points
         result_new = evaluator.evaluate(X_new_np)
         Y_new_normalized = result_new.y
         Y_new_raw = evaluator.denormalize(Y_new_normalized)
+        try:
+            extra_info["menu_surprise"] = menu_metrics.realized_surprise(model, acq_manager, X_new_np, Y_new_normalized)
+        except Exception as e:
+            print(f"[Menu] surprise failed: {type(e).__name__}: {e}")
+        sources.extend(new_sources)
 
         # Update history
         X_history_np = np.vstack([X_history_np, X_new_np])
@@ -719,6 +812,7 @@ def run_bo_experiment(
                 "hypervolume": hv_after,
                 "points_added": pareto_count_after - pareto_front_info["num_points"],
                 "points_improved": 0,
+                "surprise": extra_info.get("menu_surprise"),
             }
             strategy.record_iteration_outcome(best_score_after, pareto_after)
 
@@ -743,6 +837,7 @@ def run_bo_experiment(
             iteration=iteration,
             X_new=X_new_np,
             Y_new=Y_new_raw,
+            selection_info={"sources": new_sources},
             score_fn=score_fn,
             objective_names=objective_names,
         )

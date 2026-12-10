@@ -63,10 +63,16 @@ class AcquisitionFunctionManager:
         n_objectives: int = 2,
         mi_num_samples: int = 10,
         pareto_set_size: int = 10,
+        explore_acq: str = "jes",
+        ucb_beta: float = 2.0,
     ):
         if bounds.shape[0] != 2:
             raise ValueError(f"bounds must have shape (2, d), got {bounds.shape}")
+        if explore_acq not in ("jes", "maxvar", "varred", "farpoint", "ucb"):
+            raise ValueError(f"explore_acq must be one of jes, maxvar, varred, farpoint, ucb; got {explore_acq!r}")
 
+        self.explore_acq = explore_acq
+        self.ucb_beta = ucb_beta
         self.bounds = bounds.to(dtype=DTYPE, device=DEVICE)
         self.input_dim = self.bounds.shape[1]
         self.n_objectives = n_objectives
@@ -92,6 +98,9 @@ class AcquisitionFunctionManager:
 
     def _denormalize(self, normalized_points: torch.Tensor, bounds: torch.Tensor) -> torch.Tensor:
         return bounds[0] + normalized_points * (bounds[1] - bounds[0])
+
+    def _normalize_points(self, points: torch.Tensor) -> torch.Tensor:
+        return normalize(points.to(dtype=DTYPE, device=DEVICE), self.bounds)
 
     # ------------------------------------------------------------------
     # Acquisition functions
@@ -122,6 +131,7 @@ class AcquisitionFunctionManager:
         paths = draw_matheron_paths(model, torch.Size([S]))
         with torch.no_grad():
             F = torch.stack(paths(pool_norm), -1)  # (S, n, M)
+        self.pool_F, self.pool_norm = F, pool_norm  # kept for menu_metrics
         sets, fronts = [], []
         for s in range(S):
             idx = pareto_mask(F[s]).nonzero().squeeze(-1)
@@ -157,11 +167,20 @@ class AcquisitionFunctionManager:
             else:
                 choices = pool_norm
                 pending = None
-            with torch.no_grad():
-                explore_norm, _ = optimize_acqf_discrete(
-                    self._jes(model, pending), q=num_exploration, choices=choices,
-                    max_batch_size=512, unique=True,
-                )
+            if self.explore_acq == "maxvar":
+                explore_norm = self._maxvar_points(model, choices, num_exploration)
+            elif self.explore_acq == "varred":
+                explore_norm = self._varred_points(model, choices, num_exploration)
+            elif self.explore_acq == "farpoint":
+                explore_norm = self._farpoint_points(model, choices, num_exploration, pending)
+            elif self.explore_acq == "ucb":
+                explore_norm = self._ucb_points(model, choices, num_exploration)
+            else:
+                with torch.no_grad():
+                    explore_norm, _ = optimize_acqf_discrete(
+                        self._jes(model, pending), q=num_exploration, choices=choices,
+                        max_batch_size=512, unique=True,
+                    )
         else:
             explore_norm = pool_norm[:0]
 
@@ -187,6 +206,85 @@ class AcquisitionFunctionManager:
             model=model, points=option.all_points
         )
         return option
+
+    def _maxvar_points(self, model: ModelListGP, choices: torch.Tensor, q: int) -> torch.Tensor:
+        """Pure exploration arm: the q pool points with the largest posterior variance, summed over
+        objectives after dividing each by the variance of its training targets. No reference to the Pareto front."""
+        with torch.no_grad():
+            score = torch.zeros(choices.shape[0], dtype=DTYPE, device=DEVICE)
+            for gp in model.models:
+                var = torch.cat([gp.posterior(choices[s : s + 2000]).variance.squeeze(-1) for s in range(0, choices.shape[0], 2000)])
+                score += var / gp.train_targets.var().clamp_min(1e-9)
+        return choices[torch.topk(score, q).indices]
+
+    def _varred_points(self, model: ModelListGP, choices: torch.Tensor, q: int, n_sub: int = 1000) -> torch.Tensor:
+        """Integrated variance reduction: greedily pick the q candidates that most reduce the average posterior
+        variance over a pool subsample, summed over objectives (each divided by its training-target variance).
+        Rank-1 posterior updates between picks; noise-free conditioning."""
+        sub = self.pool_norm[:n_sub]
+        n_c = choices.shape[0]
+        picked = []
+        with torch.no_grad():
+            Ks = []
+            for gp in model.models:
+                K = gp.posterior(torch.cat([sub, choices])).mvn.covariance_matrix / gp.train_targets.var().clamp_min(1e-9)
+                Ks.append(K.clone())
+            for _ in range(q):
+                score = torch.zeros(n_c, dtype=DTYPE, device=DEVICE)
+                for K in Ks:
+                    Csc = K[:n_sub, n_sub:]                      # cov(sub, candidates)
+                    var_c = torch.diagonal(K)[n_sub:].clamp_min(1e-9)
+                    score += (Csc ** 2).mean(0) / var_c           # mean variance drop over sub per candidate
+                if picked:
+                    score[picked] = -float("inf")
+                j = int(torch.argmax(score))
+                picked.append(j)
+                for K in Ks:                                      # condition every covariance on candidate j
+                    k_j = K[:, n_sub + j]
+                    K -= torch.outer(k_j, k_j) / k_j[n_sub + j].clamp_min(1e-9)
+        return choices[picked]
+
+    def _ucb_scores(self, model: ModelListGP, choices: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
+        """Weighted sum of per-objective UCBs (mu + beta*sigma on standardized targets); random weights per pick, Paria et al. 2019."""
+        ucb = []
+        with torch.no_grad():
+            for gp in model.models:
+                post = [gp.posterior(choices[s : s + 2000]) for s in range(0, choices.shape[0], 2000)]
+                mu = torch.cat([p.mean.squeeze(-1) for p in post])
+                sd = torch.cat([p.variance.squeeze(-1).clamp_min(0).sqrt() for p in post])
+                scale = gp.train_targets.std().clamp_min(1e-9)
+                ucb.append((mu + self.ucb_beta * sd) / scale)
+            U = torch.stack(ucb, -1)                      # (n, M)
+            return (weights * U).sum(-1)
+
+    def _ucb_points(self, model: ModelListGP, choices: torch.Tensor, q: int) -> torch.Tensor:
+        """Exploration arm: q picks, each the argmax of a scalarized UCB under fresh random simplex weights."""
+        M = len(model.models)
+        picked = []
+        for _ in range(q):
+            w = torch.distributions.Dirichlet(torch.ones(M, dtype=DTYPE, device=DEVICE)).sample()
+            score = self._ucb_scores(model, choices, w)
+            if picked:
+                score[picked] = -float("inf")
+            picked.append(int(torch.argmax(score)))
+        return choices[picked]
+
+    def _farpoint_points(self, model: ModelListGP, choices: torch.Tensor, q: int, pending: Optional[torch.Tensor]) -> torch.Tensor:
+        """Farthest-point (maximin) sampling: each pick is the candidate farthest from every evaluated point
+        and every point already in the batch. Model-free coverage of the design space."""
+        X = model.models[0].train_inputs[0]
+        if pending is not None and pending.shape[0] > 0:
+            X = torch.cat([X, pending])
+        picked = []
+        with torch.no_grad():
+            dmin = torch.cdist(choices, X).min(1).values
+            for _ in range(q):
+                if picked:
+                    dmin[picked] = -1.0
+                j = int(torch.argmax(dmin))
+                picked.append(j)
+                dmin = torch.minimum(dmin, torch.cdist(choices, choices[j : j + 1]).squeeze(1))
+        return choices[picked]
 
     def _qehvi_points(self, model, pareto_front, reference_point, mc_samples, q, pool_norm) -> torch.Tensor:
         with torch.no_grad():
@@ -247,16 +345,56 @@ class AcquisitionFunctionManager:
         reference_point: torch.Tensor,
         mc_samples: int,
     ) -> Tuple[np.ndarray, np.ndarray]:
+        """Per pool point: qEHVI value, and the exploration arm's score (JES value, or for IVR the mean
+        pool-variance reduction from measuring that point alone)."""
         pool_norm = normalize(X_pool.to(dtype=DTYPE, device=DEVICE), self.bounds)
         qehvi = self._qlogehvi(model, pareto_front, reference_point, mc_samples)
-        jes = self._jes(model, None)
-        ehvi_scores, jes_scores = [], []
+        ehvi_scores = []
         with torch.no_grad():
             for start in range(0, pool_norm.shape[0], 1000):
-                X = pool_norm[start : start + 1000].unsqueeze(1)
-                ehvi_scores.append(torch.exp(qehvi(X)))
-                jes_scores.append(jes(X))
-        return torch.cat(ehvi_scores).cpu().numpy(), torch.cat(jes_scores).cpu().numpy()
+                ehvi_scores.append(torch.exp(qehvi(pool_norm[start : start + 1000].unsqueeze(1))))
+            if self.explore_acq == "varred":
+                explore = self._varred_scores(model, pool_norm)
+            elif self.explore_acq == "ucb":
+                explore = self._ucb_scores(model, pool_norm, torch.full((len(model.models),), 1.0 / len(model.models), dtype=DTYPE, device=DEVICE))
+            else:
+                jes = self._jes(model, None)
+                explore = torch.cat([jes(pool_norm[s : s + 1000].unsqueeze(1)) for s in range(0, pool_norm.shape[0], 1000)])
+        return torch.cat(ehvi_scores).cpu().numpy(), explore.cpu().numpy()
+
+    def _varred_scores(self, model: ModelListGP, choices: torch.Tensor, n_sub: int = 1000) -> torch.Tensor:
+        """Mean pool-variance reduction from measuring each candidate alone, summed over objectives (scaled)."""
+        sub = self.pool_norm[:n_sub]
+        score = torch.zeros(choices.shape[0], dtype=DTYPE, device=DEVICE)
+        with torch.no_grad():
+            for gp in model.models:
+                scale = gp.train_targets.var().clamp_min(1e-9)
+                var_c = torch.cat([gp.posterior(choices[s : s + 2000]).variance.squeeze(-1) for s in range(0, choices.shape[0], 2000)])
+                for s in range(0, choices.shape[0], 500):
+                    C = gp.posterior(torch.cat([sub, choices[s : s + 500]])).mvn.covariance_matrix[:n_sub, n_sub:]
+                    score[s : s + 500] += (C ** 2).mean(0) / var_c[s : s + 500].clamp_min(1e-9) / scale
+        return score
+
+    def batch_variance_reduction(self, model: ModelListGP, points: np.ndarray, n_sub: int = 1000) -> float:
+        """Expected mean pool-variance reduction from evaluating the batch, averaged over objectives (scaled)."""
+        pts = normalize(torch.as_tensor(points, dtype=DTYPE, device=DEVICE), self.bounds)
+        sub = self.pool_norm[:n_sub]
+        q = pts.shape[0]
+        total = 0.0
+        with torch.no_grad():
+            for gp in model.models:
+                C = gp.posterior(torch.cat([pts, sub])).mvn.covariance_matrix
+                Cbb, Cpb = C[:q, :q], C[q:, :q]
+                r = (Cpb @ torch.linalg.solve(Cbb + 1e-6 * torch.eye(q, dtype=C.dtype, device=C.device), Cpb.T)).diagonal()
+                total += float(r.mean() / gp.train_targets.var().clamp_min(1e-9))
+        return total / len(model.models)
+
+    def pool_mean_variance(self, model: ModelListGP, n_sub: int = 1000) -> float:
+        """Mean GP variance over the pool, same subset and scaling as batch_variance_reduction."""
+        sub = self.pool_norm[:n_sub]
+        with torch.no_grad():
+            return sum(float(gp.posterior(sub).variance.mean() / gp.train_targets.var().clamp_min(1e-9))
+                       for gp in model.models) / len(model.models)
 
     # ------------------------------------------------------------------
     # Metric evaluation

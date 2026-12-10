@@ -16,7 +16,9 @@ def _keys(X):
 
 
 class OracleMetrics:
-    def __init__(self, X_test, Y_test_raw, Y_test_norm, ref_point_raw):
+    def __init__(self, X_test, Y_test_raw, Y_test_norm, ref_point_raw, X_pool=None, Y_pool=None):
+        """X_test/Y_test: where NLPD and coverage are scored (may be a sample of the pool).
+        X_pool/Y_pool: the full pool, used for the true Pareto set, max HV and recall; defaults to the test set."""
         self.X_test = np.asarray(X_test, dtype=float)
         self.Y_test_raw = np.asarray(Y_test_raw, dtype=float)
         self.Y_test_norm = np.asarray(Y_test_norm, dtype=float)
@@ -25,8 +27,11 @@ class OracleMetrics:
         self.true_pareto = pareto_mask(
             torch.as_tensor(self.Y_test_raw, dtype=DTYPE)
         ).numpy()
-        self.max_hv = self._hv(self.Y_test_raw[self.true_pareto])
-        self.pareto_keys = _keys(self.X_test[self.true_pareto])
+        X_pool = self.X_test if X_pool is None else np.asarray(X_pool, dtype=float)
+        Y_pool = self.Y_test_raw if Y_pool is None else np.asarray(Y_pool, dtype=float)
+        pool_pareto = pareto_mask(torch.as_tensor(Y_pool, dtype=DTYPE)).numpy()
+        self.max_hv = self._hv(Y_pool[pool_pareto])
+        self.pareto_keys = _keys(X_pool[pool_pareto])
 
     def _hv(self, Y):
         return float(Hypervolume(ref_point=self.ref).compute(torch.as_tensor(Y, dtype=DTYPE)))

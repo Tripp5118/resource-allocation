@@ -291,7 +291,7 @@ class LoggingManager:
             row_data["pareto_size"] = extra_info.get("pareto_size", None)
             row_data["n_clusters_discovered"] = extra_info.get("n_clusters_discovered", None)
             for key, val in extra_info.items():
-                if key.startswith(("metric_", "information_gain_obj")):
+                if key.startswith(("metric_", "menu_", "information_gain_obj")):
                     row_data[key] = val
         else:
             row_data["selected_n_opt"] = None

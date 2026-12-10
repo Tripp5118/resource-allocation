@@ -24,6 +24,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
@@ -48,8 +49,10 @@ from resource_allocation.qehvi_first_policy import QEHVIFirstDecisionMaker
 from resource_allocation.fixed_policy import (
     FixedExploitPolicy,
     FixedMixedPolicy,
+    ForcedAtPolicy,
     GPHedgePolicy,
     JESOnlyPolicy,
+    Random75Policy,
     RandomPolicy,
     RuleBasedPolicy,
 )
@@ -62,14 +65,21 @@ MAX_RETRIES = 3
 STRATEGY_CONFIGS = [
     {"type": "qEHVI",              "name": "qEHVI"},
     {"type": "jes_only",           "name": "JES-only"},
+    {"type": "jes_only",           "name": "IVR-only"},
+    {"type": "random",             "name": "Random-50pct-IVR"},
+    {"type": "random_75",          "name": "Random-75pct-IVR"},
+    {"type": "random_25",          "name": "Random-25pct-IVR"},
     {"type": "fixed_mixed",        "name": "Fixed-Mixed"},
     {"type": "rule_based",         "name": "Rule-Based"},
     {"type": "random",             "name": "Random"},
+    {"type": "random_75",          "name": "Random-75pct-JES"},
+    {"type": "random_25",          "name": "Random-25pct-JES"},
     {"type": "gp_hedge",           "name": "GP-Hedge"},
     {"type": "qehvi_first",        "name": "Rule-Swap"},
-    {"type": "agent",              "name": "Agent"},
+    {"type": "agent",              "name": "Agentic-RA"},
+    {"type": "agent_plan",         "name": "Agentic-RA-Plan"},
 ]
-LLM_TYPES = {"qehvi_first", "agent"}
+LLM_TYPES = {"qehvi_first", "agent", "agent_plan"}
 
 # Canonical seeds per experiment — same values as the original runs, hardcoded here
 # so there is no implicit dependency on results_original/ or any prior results directory.
@@ -94,7 +104,8 @@ SEEDS = {
                        86638, 87347, 89730, 94847, 97032],
     "SYN-EASY_MAIN":  list(range(101, 126)),
     "SYN-HARD_MAIN":  list(range(201, 226)),
-    "SYN-HARD_BUDGET": list(range(301, 326)),
+    "SYN-HARD_BUDGET": list(range(301, 326)) + [391, 392, 393],  # 39x: prompt-development seeds
+    "SYN-PEAKS_MAIN":  list(range(401, 426)),
 }
 
 
@@ -148,12 +159,14 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
             objective_names=cfg["objective_names"],
             log_dir=agent_log_dir,
         )
-    elif stype == "agent":
+    elif stype in ("agent", "agent_plan"):
         dm = AgentDecisionMaker(
             client=llm_from_env(log_path=os.path.join(agent_log_dir, "llm_provider.jsonl")),
             log_dir=agent_log_dir,
             problem_description=cfg["problem_description"],
             objective_names=cfg["objective_names"],
+            prompt_file="agent_plan_system.md" if stype == "agent_plan" else cfg.get("agent_prompt") or "agent_system.md",
+            plan_mode=(stype == "agent_plan"),
         )
     elif stype == "fixed_mixed":
         dm = FixedMixedPolicy()
@@ -161,6 +174,10 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
         dm = RuleBasedPolicy()
     elif stype == "random":
         dm = RandomPolicy(seed=seed)
+    elif stype == "random_75":
+        dm = Random75Policy(seed=seed)
+    elif stype == "random_25":
+        dm = Random75Policy(seed=seed, p_explore=0.25)
     elif stype == "gp_hedge":
         dm = GPHedgePolicy(seed=seed)
     elif stype == "jes_only":
@@ -169,6 +186,8 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
         dm = FixedExploitPolicy()
     else:
         raise ValueError(f"Unknown strategy type: {stype}")
+    if "force" in strategy_config:
+        dm = ForcedAtPolicy(dm, *strategy_config["force"])
 
     agent = BOAgent(
         decision_maker=dm,
@@ -261,7 +280,7 @@ def run_experiment(cfg: dict, output_base: str, strategies: list, dry_run: bool 
     ev.cleanup()
     del ev
     Y_test_norm = (Y_test_raw - normalization_params["mean"]) / normalization_params["std"]
-    oracle = OracleMetrics(X_test, Y_test_raw, Y_test_norm, fixed_ref)
+    oracle = OracleMetrics(X_test, Y_test_raw, Y_test_norm, fixed_ref, X_pool=design_space.space, Y_pool=Y_full)
 
     # ---- Per-seed loop ------------------------------------------------------
     failed_log = []
@@ -341,6 +360,9 @@ def run_experiment(cfg: dict, output_base: str, strategies: list, dry_run: bool 
                         pass_uncertainty_to_agent=False,
                         fixed_reference_point=fixed_ref,
                         oracle_metrics=oracle,
+                        explore_acq=cfg.get("explore_acq", "jes"),
+                        ucb_beta=cfg.get("ucb_beta", 2.0),
+                        resume=cfg.get("resume", False),
                     )
 
                     success = True
@@ -447,7 +469,7 @@ if __name__ == "__main__":
         "--strategies",
         nargs="+",
         metavar="NAME",
-        choices=[s["name"] for s in STRATEGY_CONFIGS],
+        # also accepts "<name>_t<iteration>_opt<option>": that strategy with the option forced at one iteration
         help="Run only these strategies (default: all)",
     )
     parser.add_argument(
@@ -456,6 +478,19 @@ if __name__ == "__main__":
         metavar="N",
         help="Override the number of BO iterations (default: the experiment's iters)",
     )
+    parser.add_argument(
+        "--explore-acq",
+        choices=["jes", "maxvar", "varred", "farpoint", "ucb"],
+        default="jes",
+        help="Exploration arm: jes (default), maxvar, varred (integrated variance reduction), farpoint (maximin) or ucb (scalarized UCB)",
+    )
+    parser.add_argument("--ucb-beta", type=float, default=2.0, help="sigma multiplier for the ucb arm")
+    parser.add_argument("--agent-prompt", metavar="FILE", help="system prompt file for Agentic-RA (name inside prompts/ or a path), default agent_system.md")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue an interrupted seed x strategy from its partial evaluations.csv instead of starting over",
+    )
     cli = parser.parse_args()
 
     output_base = os.path.abspath(cli.output_dir)
@@ -463,6 +498,17 @@ if __name__ == "__main__":
     cfg = dict(EXPERIMENTS[cli.experiment])
     if cli.iters is not None:
         cfg["iters"] = cli.iters
+    cfg["explore_acq"] = cli.explore_acq
+    cfg["ucb_beta"] = cli.ucb_beta
+    cfg["agent_prompt"] = cli.agent_prompt
+    cfg["resume"] = cli.resume
     strategies = [s for s in STRATEGY_CONFIGS if cli.strategies is None or s["name"] in cli.strategies]
+    by_name = {s["name"]: s for s in STRATEGY_CONFIGS}
+    for name in cli.strategies or []:
+        m = re.fullmatch(r"(.+)_t(\d+)_opt(\d+)", name)
+        if m and m.group(1) in by_name:
+            strategies.append({**by_name[m.group(1)], "name": name, "force": (int(m.group(2)), int(m.group(3)))})
+        elif name not in by_name:
+            raise SystemExit(f"unknown strategy {name}")
     run_experiment(cfg, output_base=output_base, strategies=strategies,
                    dry_run=cli.dry_run, seed_filter=cli.seeds)

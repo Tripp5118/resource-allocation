@@ -21,6 +21,7 @@ class StrategyOutcome:
     actual_improvement: float    # HV change (hv_after - hv_before)
     hv_before: float = 0.0       # Absolute HV before evaluation
     hv_after: float = 0.0        # Absolute HV after evaluation
+    surprise: Optional[float] = None  # mean NLPD of the batch's results under the GP that chose it
 
 
 @dataclass
@@ -138,6 +139,7 @@ def build_strategy_outcome(
         actual_improvement=actual_improvement,
         hv_before=hv_before,
         hv_after=hv_after_val,
+        surprise=pareto_after.get('surprise'),
     )
 
 

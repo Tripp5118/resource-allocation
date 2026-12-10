@@ -14,7 +14,7 @@ Non-LLM decision policies for BO comparison baselines.
 import numpy as np
 import torch
 from botorch.utils.multi_objective.hypervolume import Hypervolume
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 from resource_allocation.decision_maker import DecisionMaker
 from resource_allocation.decision_state import DecisionState
@@ -47,6 +47,7 @@ class FixedMixedPolicy(DecisionMaker):
     The base starts at state.initial_budget / state.initial_time and is reset to the
     current budget/time on any iteration with recent_events or an announced
     budget/time value, so the schedule re-plans over what is left after a cut.
+    The phase never moves backward, so a cut cannot restart exploration.
     """
 
     def __init__(
@@ -82,17 +83,17 @@ class FixedMixedPolicy(DecisionMaker):
         frac = self._resource_fraction(state, b, t)
 
         if frac is not None and frac <= self.endgame_fraction:
-            option = 0
-            phase  = "endgame"
+            rank = 3
         elif frac is None or frac > self.explore_threshold:
-            option = num_options - 1          # all JES
-            phase  = "explore"
+            rank = 0
         elif frac > self.exploit_threshold:
-            option = (num_options - 1) // 2   # balanced (lower-middle)
-            phase  = "balanced"
+            rank = 1
         else:
-            option = 0                        # all qEHVI
-            phase  = "exploit"
+            rank = 2
+        # Phases only move forward: rebasing after a cut must not send the schedule back to explore.
+        self._rank = max(rank, getattr(self, "_rank", 0))
+        phase = ("explore", "balanced", "exploit", "endgame")[self._rank]
+        option = {0: num_options - 1, 1: (num_options - 1) // 2}.get(self._rank, 0)
 
         return option, f"FixedMixedPolicy ({phase}): option {option}", None
 
@@ -149,6 +150,38 @@ class RuleBasedPolicy(DecisionMaker):
         return 0, "default: selecting option 0", None
 
 
+class Random75Policy(DecisionMaker):
+    """Each of the q points is exploratory with probability p (0.75): the number of JES points is
+    Binomial(q, p), so every option, including all-qEHVI, stays possible."""
+
+    def __init__(self, seed: int, p_explore: float = 0.75):
+        self._rng = np.random.default_rng(seed)
+        self.p = p_explore
+
+    def make_decision(self, state: DecisionState) -> Tuple[int, str, Optional[dict]]:
+        opts = state.allocation_options.options
+        n_jes = int(self._rng.binomial(opts[0].total_batch_size, self.p))
+        option = next(i for i, o in enumerate(opts) if o.num_exploration == n_jes)
+        return option, f"Random75Policy: {n_jes} JES points, option {option}", None
+
+    def fast_forward(self, n_calls: int, batch_size: int):
+        self._rng.binomial(batch_size, self.p, size=n_calls)
+
+
+class ForcedAtPolicy(DecisionMaker):
+    """Wraps a policy and overrides its choice at one iteration. The wrapped policy is still called
+    there, so a seeded random policy draws the same numbers afterwards in every branch."""
+
+    def __init__(self, base: DecisionMaker, iteration: int, option: int):
+        self.base, self.iteration, self.option = base, iteration, option
+
+    def make_decision(self, state: DecisionState) -> Tuple[int, str, Optional[dict]]:
+        idx, reason, extra = self.base.make_decision(state)
+        if state.iteration == self.iteration:
+            return self.option, f"forced option {self.option} at iteration {self.iteration}", extra
+        return idx, reason, extra
+
+
 class RandomPolicy(DecisionMaker):
     """Uniform random option on every call, from a seeded generator."""
 
@@ -160,6 +193,10 @@ class RandomPolicy(DecisionMaker):
     ) -> Tuple[int, str, Optional[dict]]:
         option = int(self._rng.integers(len(state.allocation_options.options)))
         return option, f"RandomPolicy: option {option}", None
+
+    def fast_forward(self, n_calls: int, batch_size: int):
+        for _ in range(n_calls):
+            self._rng.integers(batch_size + 1)
 
 
 class GPHedgePolicy(DecisionMaker):
@@ -190,20 +227,23 @@ class GPHedgePolicy(DecisionMaker):
     def make_decision(
         self, state: DecisionState
     ) -> Tuple[int, str, Optional[dict]]:
-        options = state.allocation_options.options
+        option = self.step(state.context, [opt.all_points for opt in state.allocation_options.options])
+        return option, f"GPHedgePolicy: option {option}, probs={np.round(self.probs, 3).tolist()}", None
+
+    def step(self, ctx: dict, option_points: List[np.ndarray]) -> int:
         if self._gains is None:
-            self._gains = np.zeros(len(options))
+            self._gains = np.zeros(len(option_points))
         if self._prev_points is not None:
             for i, points in enumerate(self._prev_points):
-                self._gains[i] += self._reward(state.context, points)
+                self._gains[i] += self._reward(ctx, points)
 
         z = self.eta * self._gains
         p = np.exp(z - z.max())
         p /= p.sum()
         self.probs = p
         option = int(self._rng.choice(len(p), p=p))
-        self._prev_points = [opt.all_points for opt in options]
-        return option, f"GPHedgePolicy: option {option}, probs={np.round(p, 3).tolist()}", None
+        self._prev_points = option_points
+        return option
 
 
 # ---------------------------------------------------------------------------

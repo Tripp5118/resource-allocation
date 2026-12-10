@@ -38,18 +38,18 @@ PROBLEMS = [
 ]
 EVENT_PROBLEMS = [p for p in PROBLEMS if p[2]]
 
-STRATEGIES = ["Agent", "Rule-Swap", "Rule-Based", "GP-Hedge", "Random", "Fixed-Mixed", "qEHVI", "JES-only"]
-ADAPTIVE = ["Agent", "Rule-Swap", "Rule-Based", "GP-Hedge", "Random", "Fixed-Mixed"]
+STRATEGIES = ["Agentic-RA", "Rule-Based", "GP-Hedge", "Random", "Fixed-Mixed", "qEHVI", "JES-only"]
+ADAPTIVE = ["Agentic-RA", "Rule-Based", "GP-Hedge", "Random", "Fixed-Mixed"]
 
 pf.LABELS.update({s: s for s in STRATEGIES})
 pf.COLORS.update({
-    "Agent": "#0072B2", "Rule-Swap": "#CC79A7", "Rule-Based": "#E69F00", "GP-Hedge": "#56B4E9",
+    "Agentic-RA": "#0072B2", "Rule-Based": "#E69F00", "GP-Hedge": "#56B4E9",
     "Random": "#999999", "Fixed-Mixed": "#009E73",
     "qEHVI": "#D55E00", "JES-only": "#F0E442",
 })
-pf.LINESTYLES.update({s: "-" if s in ("Agent", "Rule-Swap") else "--" for s in STRATEGIES})
+pf.LINESTYLES.update({s: "-" if s == "Agentic-RA" else "--" for s in STRATEGIES})
 pf.LINESTYLES.update({"qEHVI": ":", "JES-only": ":", "Random": "-."})
-pf.MARKERS.update({"Agent": "o", "Rule-Swap": "D", "Rule-Based": "s", "GP-Hedge": "v", "Random": "x",
+pf.MARKERS.update({"Agentic-RA": "o", "Rule-Based": "s", "GP-Hedge": "v", "Random": "x",
                    "Fixed-Mixed": "^", "qEHVI": "P", "JES-only": "*"})
 
 
