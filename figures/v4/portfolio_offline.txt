@@ -1,0 +1,15 @@
+Offline check: one lab, one robot, three campaigns (Fe-Co-Ni, MP-D, SYN-PEAKS) sharing a budget of B batches.
+How much does deciding which campaign gets the next batch matter?
+
+qEHVI's choices do not depend on the budget left, so a qEHVI campaign stopped after n batches is the first n rows of
+a full v4 qEHVI run. Seeds are paired by rank across problems (25 portfolios). Score = mean HV ratio of the three.
+Allocators: equal split; best fixed split chosen after the fact over all portfolios; per-portfolio best split after
+the fact (ceiling); greedy adaptive: 5 batches each, then each batch goes to the campaign whose observed hypervolume
+grew most (relatively) over its last 3 batches (observable: the ratio's denominator is a constant).
+Writes figures/v4/portfolio_offline.txt
+Offline check: one lab, one robot, three campaigns (Fe-Co-Ni, MP-D, SYN-PEAKS) sharing a budget of B batches.
+portfolios: 25
+B=30: equal 0.653 | best fixed 0.665 (14, 12, 4) | greedy adaptive 0.655 (avg split [ 8.  13.1  8.9]) | per-portfolio ceiling 0.685
+B=45: equal 0.696 | best fixed 0.708 (19, 15, 11) | greedy adaptive 0.682 (avg split [10. 20. 15.]) | per-portfolio ceiling 0.721
+B=60: equal 0.724 | best fixed 0.728 (24, 25, 11) | greedy adaptive 0.709 (avg split [14.  25.2 20.8]) | per-portfolio ceiling 0.742
+B=90: equal 0.750 | best fixed 0.755 (28, 25, 37) | greedy adaptive 0.742 (avg split [23.9 35.1 31. ]) | per-portfolio ceiling 0.764
