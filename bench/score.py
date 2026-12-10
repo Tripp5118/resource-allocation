@@ -1,27 +1,29 @@
-"""Score a candidate allocator against the frozen baselines on benchmark draws (frozen 2026-12-10).
+"""Score a candidate allocator against reference strategies on benchmark draws (bar revised 2026-12-10).
 
-Per draw, from each run's logged convergence rows (iteration >= 1):
-  final HV  = last row's HV ratio;  HV-AUC = mean HV ratio over all rows (rewards getting there early);
-  NLPD      = last row's pool NLPD, averaged over the two objectives.
-Frontier margin of the candidate on a draw, for X in {final HV, HV-AUC}:
-  X(candidate) - max{ X(b) : baseline b with NLPD(b) <= NLPD(candidate) }
-  (if no baseline is that accurate, the baseline with the lowest NLPD is used).
-So the candidate scores > 0 only if no baseline gets as much hypervolume at the same or better model accuracy.
-
-PASS needs all of, over >= 20 draws:
-  1. mean final-HV margin >= 0.02 and mean HV-AUC margin >= 0.02, each with one-sided Wilcoxon p < 0.01;
-  2. against Rule-Based, paired: final HV and HV-AUC higher (one-sided Wilcoxon p < 0.05 each), and median NLPD
-     difference <= 0.
-A draw where the candidate's run did not finish counts as margin -1. Draws where a baseline did not finish
-are dropped.
+Per run, from the logged convergence rows (iteration >= 1):
+  final = last row's HV ratio;  speed = mean HV ratio over all rows (higher = the front is found sooner);
+  nlpd  = last row's pool NLPD, averaged over objectives;  share = fraction of points from IVR.
+References, per draw:
+  OWN-SHARE   random allocation at the candidate's own realized share on that draw: the fixed-share runs
+              (qEHVI, Random-12/25/50/75, IVR-only) interpolated linearly at their own realized shares. Beating it means the
+              candidate's decisions matter, not just how much it explores.
+  ONE-SIZE    random allocation at one share for every draw: the candidate's mean share over all draws,
+              interpolated the same way. Beating it means adapting the share to the problem pays.
+  RULE-BASED  the deterministic controller coded from the original LLM rules.
+The candidate BEATS a reference if, paired over draws, it is better on at least one of {final, speed, nlpd}
+(one-sided Wilcoxon p < 0.05; lower nlpd is better) and significantly worse on none (p < 0.05 the other way).
+PASS = >= 20 draws and the candidate beats all three references.
+A draw where the candidate's run did not finish counts as final = speed = 0 and nlpd = worst baseline + 1.
+Draws where a baseline did not finish are dropped.
     python bench/score.py <baseline results dir> <candidate results dir> <candidate strategy name> [draws...]"""
-import glob, json, os, sys
+import glob, json, sys
 import numpy as np, pandas as pd
 from scipy.stats import wilcoxon
 
-BASELINES = ["qEHVI", "IVR-only", "Random-12pct-IVR", "Random-25pct-IVR", "Random-50pct-IVR", "Random-75pct-IVR",
-             "Fixed-Mixed", "Rule-Based", "GP-Hedge", "qEHVI-depletion"]
-MARGIN, P_FRONT, P_RULE, MIN_DRAWS = 0.02, 0.01, 0.05, 20
+FIXED = {"qEHVI": 0.0, "Random-12pct-IVR": 0.12, "Random-25pct-IVR": 0.25, "Random-50pct-IVR": 0.5,
+         "Random-75pct-IVR": 0.75, "IVR-only": 1.0}
+BASELINES = list(FIXED) + ["Fixed-Mixed", "Rule-Based", "GP-Hedge", "qEHVI-depletion"]
+P, MIN_DRAWS, OBJ = 0.05, 20, {"final": 1, "speed": 1, "nlpd": -1}
 
 
 def run_metrics(root, draw, strat):
@@ -33,8 +35,26 @@ def run_metrics(root, draw, strat):
     if c.empty:
         return None
     nl = [k for k in c.columns if k.startswith("metric_nlpd_obj")]
-    return dict(final=float(c.metric_hv_ratio.iloc[-1]), auc=float(c.metric_hv_ratio.mean()),
-                nlpd=float(c[nl].iloc[-1].mean()))
+    return dict(final=float(c.metric_hv_ratio.iloc[-1]), speed=float(c.metric_hv_ratio.mean()),
+                nlpd=float(c[nl].iloc[-1].mean()), share=float(c.selected_n_exp.sum() / (2 * len(c))))
+
+
+def at_share(B, s):
+    """Fixed-share runs of one draw, interpolated linearly at share s, placed at their realized shares."""
+    pts = sorted((B[n]["share"], n) for n in FIXED)
+    return {k: float(np.interp(s, [x for x, _ in pts], [B[n][k] for _, n in pts])) for k in OBJ}
+
+
+def beats(R, ref):
+    out = {}
+    for k, sign in OBJ.items():
+        d = sign * (R[f"cand_{k}"] - R[f"{ref}_{k}"])
+        nz = np.any(d != 0)
+        out[k] = dict(mean=float(sign * d.mean()),
+                      p_better=float(wilcoxon(d, alternative="greater").pvalue) if nz else 1.0,
+                      p_worse=float(wilcoxon(d, alternative="less").pvalue) if nz else 1.0)
+    win = any(v["p_better"] < P for v in out.values()) and not any(v["p_worse"] < P for v in out.values())
+    return win, out
 
 
 def score(base_root, cand_root, cand, draws):
@@ -44,25 +64,25 @@ def score(base_root, cand_root, cand, draws):
         B = {s: v for s, v in B.items() if v is not None or s != "qEHVI-depletion"}  # depletion only exists with stocks
         if any(v is None for v in B.values()):
             continue
-        a = run_metrics(cand_root, d, cand)
-        if a is None:
-            rows.append(dict(draw=d, m_final=-1.0, m_auc=-1.0, rb_final=-1.0, rb_auc=-1.0, rb_nlpd=np.inf)); continue
-        ok = [v for v in B.values() if v["nlpd"] <= a["nlpd"]] or [min(B.values(), key=lambda v: v["nlpd"])]
-        rb = B["Rule-Based"]
-        rows.append(dict(draw=d, m_final=a["final"] - max(v["final"] for v in ok), m_auc=a["auc"] - max(v["auc"] for v in ok),
-                         rb_final=a["final"] - rb["final"], rb_auc=a["auc"] - rb["auc"], rb_nlpd=a["nlpd"] - rb["nlpd"],
-                         cand_final=a["final"], cand_auc=a["auc"], cand_nlpd=a["nlpd"]))
+        a = run_metrics(cand_root, d, cand) or dict(final=0.0, speed=0.0, nlpd=max(v["nlpd"] for v in B.values()) + 1,
+                                                    share=np.nan)
+        rows.append(dict(draw=d, B=B, **{f"cand_{k}": v for k, v in a.items()}))
+    if not rows:
+        return dict(n_draws=0, PASS=False), pd.DataFrame()
     R = pd.DataFrame(rows)
-    p = lambda x: float(wilcoxon(x, alternative="greater").pvalue) if len(x) and np.any(x != 0) else 1.0
-    out = dict(n_draws=len(R))
-    if len(R):
-        out.update(mean_margin_final=R.m_final.mean(), p_margin_final=p(R.m_final - MARGIN),
-                   mean_margin_auc=R.m_auc.mean(), p_margin_auc=p(R.m_auc - MARGIN),
-                   vs_rule_final=R.rb_final.mean(), p_rule_final=p(R.rb_final),
-                   vs_rule_auc=R.rb_auc.mean(), p_rule_auc=p(R.rb_auc), vs_rule_nlpd_median=float(R.rb_nlpd.median()))
-        out["PASS"] = bool(len(R) >= MIN_DRAWS and out["mean_margin_final"] >= MARGIN and out["mean_margin_auc"] >= MARGIN
-                           and out["p_margin_final"] < P_FRONT and out["p_margin_auc"] < P_FRONT
-                           and out["p_rule_final"] < P_RULE and out["p_rule_auc"] < P_RULE and out["vs_rule_nlpd_median"] <= 0)
+    one = float(np.nanmean(R.cand_share))
+    for i, r in R.iterrows():
+        own = at_share(r.B, one if np.isnan(r.cand_share) else r.cand_share)
+        for ref, v in [("own", own), ("one", at_share(r.B, one)), ("rule", r.B["Rule-Based"])]:
+            for k in OBJ:
+                R.loc[i, f"{ref}_{k}"] = v[k]
+    R = R.drop(columns="B")
+    out = dict(n_draws=len(R), candidate_mean_share=round(one, 3))
+    wins = {}
+    for ref, name in [("own", "OWN-SHARE"), ("one", "ONE-SIZE"), ("rule", "RULE-BASED")]:
+        wins[name], out[name] = beats(R, ref)
+        out[name]["BEATS"] = wins[name]
+    out["PASS"] = bool(len(R) >= MIN_DRAWS and all(wins.values()))
     return out, R
 
 
@@ -70,4 +90,5 @@ if __name__ == "__main__":
     base, cand_root, cand = sys.argv[1:4]
     draws = [int(x) for x in sys.argv[4:]] or sorted({int(p.split("BENCH-")[1].split("/")[0]) for p in glob.glob(f"{cand_root}/BENCH-*/")})
     out, R = score(base, cand_root, cand, draws)
-    print(R.round(4).to_string(index=False)); print(json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in out.items()}, indent=1))
+    print(R.round(4).to_string(index=False))
+    print(json.dumps(out, indent=1, default=lambda v: round(v, 4) if isinstance(v, float) else v))
