@@ -1,0 +1,85 @@
+349 completed stock runs (logged final row, last batch left out)
+
+=== Magnets-MAIN stock 1.0x
+                  n     HV  HV_se   NLPD   evals  stop_iter  share
+strategy                                                          
+JES-only          6  0.850  0.013  0.700  82.667     38.833  1.000
+Fixed-Mixed       5  0.845  0.004  0.627  80.600     37.800  0.529
+Random-50pct-IVR  5  0.840  0.015  0.542  81.400     38.200  0.501
+Random-25pct-IVR  6  0.827  0.015  0.627  79.000     37.000  0.260
+Rule-Based        6  0.827  0.019  0.855  75.000     35.000  0.117
+qEHVI             6  0.824  0.020  1.106  67.667     31.333  0.000
+qEHVI-depletion   6  0.816  0.018  0.793  81.667     38.333  0.000
+GP-Hedge          6  0.815  0.023  0.859  73.333     34.167  0.086
+Random-75pct-IVR  5  0.806  0.016  0.354  83.000     39.000  0.756
+IVR-only          5  0.785  0.013  0.327  83.000     39.000  1.000
+
+=== Magnets-MAIN stock 1.25x
+                  n     HV  HV_se   NLPD  evals  stop_iter  share
+strategy                                                         
+Fixed-Mixed       5  0.858  0.008  0.630   85.0       40.0  0.500
+JES-only          4  0.858  0.008  0.339   85.0       40.0  1.000
+Rule-Based        5  0.851  0.010  0.706   85.0       40.0  0.120
+Random-50pct-IVR  5  0.846  0.012  0.523   85.0       40.0  0.503
+GP-Hedge          5  0.843  0.017  0.666   85.0       40.0  0.060
+qEHVI             5  0.842  0.026  0.911   83.8       39.4  0.000
+Random-25pct-IVR  6  0.835  0.016  0.596   85.0       40.0  0.271
+Random-75pct-IVR  4  0.824  0.013  0.384   85.0       40.0  0.728
+qEHVI-depletion   6  0.822  0.025  1.137   85.0       40.0  0.000
+IVR-only          5  0.785  0.013  0.461   85.0       40.0  1.000
+
+=== SYN-PEAKS_MAIN stock 1.0x
+                  n     HV  HV_se   NLPD   evals  stop_iter  share
+strategy                                                          
+qEHVI             6  0.623  0.060  2.504  79.667     37.333  0.000
+qEHVI-depletion   6  0.609  0.004  0.835  81.667     38.333  0.000
+GP-Hedge          6  0.585  0.065  4.416  78.333     36.667  0.053
+Fixed-Mixed       7  0.554  0.029  0.161  83.000     39.000  0.513
+Random-25pct-IVR  7  0.548  0.036  0.362  83.000     39.000  0.269
+Random-50pct-IVR  6  0.526  0.026  0.170  83.000     39.000  0.496
+Random-75pct-IVR  7  0.518  0.028  0.347  83.000     39.000  0.731
+Rule-Based        6  0.515  0.038  1.982  79.667     37.333  0.115
+IVR-only          7  0.498  0.024  0.301  83.000     39.000  1.000
+JES-only          6  0.441  0.020  3.206  78.667     36.833  1.000
+
+=== SYN-PEAKS_MAIN stock 1.25x
+                  n     HV  HV_se   NLPD  evals  stop_iter  share
+strategy                                                         
+GP-Hedge          6  0.690  0.080  0.924   85.0       40.0  0.048
+qEHVI-depletion   6  0.610  0.066  2.246   85.0       40.0  0.000
+Rule-Based        5  0.599  0.039  0.623   85.0       40.0  0.110
+Random-25pct-IVR  6  0.595  0.065  0.724   85.0       40.0  0.267
+Fixed-Mixed       6  0.576  0.026  0.252   85.0       40.0  0.500
+JES-only          6  0.552  0.052  3.550   85.0       40.0  1.000
+Random-50pct-IVR  6  0.551  0.030  0.185   85.0       40.0  0.496
+qEHVI             6  0.535  0.060  1.879   85.0       40.0  0.000
+Random-75pct-IVR  6  0.529  0.031  0.020   85.0       40.0  0.733
+IVR-only          6  0.505  0.027  0.178   85.0       40.0  1.000
+
+=== MP-D_MAIN stock 1.0x
+                  n     HV  HV_se   NLPD   evals  stop_iter  share
+strategy                                                          
+qEHVI             6  0.956  0.003  0.446  57.000     26.000  0.000
+qEHVI-depletion   6  0.949  0.004  0.620  57.333     26.167  0.000
+Random-25pct-IVR  6  0.943  0.006  0.167  63.667     29.333  0.292
+Rule-Based        7  0.940  0.012  0.300  59.286     27.143  0.120
+GP-Hedge          6  0.934  0.009  0.354  58.000     26.500  0.059
+Random-50pct-IVR  7  0.927  0.004  0.044  71.571     33.286  0.553
+Fixed-Mixed       6  0.926  0.009  0.024  72.333     33.667  0.594
+Random-75pct-IVR  6  0.921  0.007  0.010  78.667     36.833  0.723
+JES-only          7  0.907  0.004  0.392  64.143     29.571  1.000
+IVR-only          6  0.753  0.014 -0.081  83.000     39.000  1.000
+
+=== MP-D_MAIN stock 1.25x
+                  n     HV  HV_se   NLPD   evals  stop_iter  share
+strategy                                                          
+qEHVI             6  0.968  0.002  0.401  70.000     32.500  0.000
+qEHVI-depletion   5  0.963  0.003  0.423  70.200     32.600  0.000
+Rule-Based        6  0.962  0.002  0.263  71.333     33.167  0.095
+GP-Hedge          6  0.956  0.008  0.307  70.667     32.833  0.048
+Random-25pct-IVR  5  0.951  0.007  0.165  77.800     36.400  0.266
+Fixed-Mixed       6  0.949  0.009  0.003  85.000     40.000  0.500
+Random-50pct-IVR  6  0.938  0.004 -0.049  85.000     40.000  0.581
+Random-75pct-IVR  6  0.932  0.007 -0.025  85.000     40.000  0.725
+JES-only          6  0.919  0.004  0.256  79.000     37.000  1.000
+IVR-only          5  0.747  0.016 -0.090  85.000     40.000  1.000

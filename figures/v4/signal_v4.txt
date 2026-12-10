@@ -1,0 +1,78 @@
+280 tests; |t| > 3.5 survives a Bonferroni-style correction at about 5% over this many.
+
+=== Magnets-MAIN  (runs 75, decisions 2775)
+  average effect of one more IVR point in a batch: dHV_3 -0.0026 (se 0.0012); dHV_8 -0.0016 (se 0.0017); dNLPD_3 -0.0097 (se 0.0085); dNLPD_8 -0.0174 (se 0.0131)
+  strongest signal x exploring interactions (per 1 sd of the signal, per IVR point):
+    outcome      signal  interaction  se_inter  t_inter
+      dHV_8   iteration       0.0054    0.0023   2.3143
+      dHV_8   loo_cov90      -0.0061    0.0027  -2.2522
+      dHV_3 hit_exploit      -0.0036    0.0017  -2.1540
+      dHV_8 hit_exploit      -0.0078    0.0037  -2.0910
+    dNLPD_8   loo_cov90       0.0315    0.0152   2.0672
+      dHV_3   iteration       0.0029    0.0014   2.0648
+
+=== Magnets-BUDGET  (runs 75, decisions 1650)
+  average effect of one more IVR point in a batch: dHV_3 -0.0039 (se 0.0019); dHV_8 -0.0035 (se 0.0028); dNLPD_3 -0.0179 (se 0.0180); dNLPD_8 +0.0052 (se 0.0233)
+  strongest signal x exploring interactions (per 1 sd of the signal, per IVR point):
+    outcome        signal  interaction  se_inter  t_inter
+    dNLPD_8     iteration      -0.0740    0.0264  -2.8074
+    dNLPD_8   pareto_size      -0.0648    0.0255  -2.5367
+    dNLPD_8     loo_cov90       0.0519    0.0233   2.2313
+      dHV_8     iteration       0.0081    0.0038   2.1312
+    dNLPD_3 surprise_prev       0.0256    0.0122   2.1059
+      dHV_8       vr_gain       0.0055    0.0029   1.8877
+
+=== Magnets-DUAL  (runs 75, decisions 1575)
+  average effect of one more IVR point in a batch: dHV_3 -0.0056 (se 0.0020); dHV_8 -0.0030 (se 0.0041); dNLPD_3 +0.0133 (se 0.0194); dNLPD_8 +0.0114 (se 0.0248)
+  strongest signal x exploring interactions (per 1 sd of the signal, per IVR point):
+    outcome        signal  interaction  se_inter  t_inter
+    dNLPD_8 surprise_prev       0.0538    0.0201   2.6779
+      dHV_8 surprise_prev      -0.0055    0.0027  -2.0346
+      dHV_8   lengthscale       0.0085    0.0048   1.7874
+    dNLPD_3   lengthscale      -0.0610    0.0345  -1.7650
+    dNLPD_3   hit_exploit      -0.0333    0.0224  -1.4871
+    dNLPD_8   lengthscale      -0.0446    0.0370  -1.2050
+
+=== SYN-PEAKS_MAIN  (runs 75, decisions 2775)
+  average effect of one more IVR point in a batch: dHV_3 -0.0008 (se 0.0008); dHV_8 -0.0009 (se 0.0014); dNLPD_3 -0.1300 (se 0.0525); dNLPD_8 -0.1756 (se 0.0610)
+  strongest signal x exploring interactions (per 1 sd of the signal, per IVR point):
+    outcome      signal  interaction  se_inter  t_inter
+    dNLPD_8   iteration       0.1497    0.0589   2.5409
+    dNLPD_8   p_improve       0.0863    0.0366   2.3580
+    dNLPD_3   iteration       0.1184    0.0515   2.2985
+    dNLPD_3 hit_exploit      -0.1542    0.0766  -2.0141
+    dNLPD_8 hit_exploit      -0.1074    0.0565  -1.9018
+    dNLPD_3       noise       0.0649    0.0357   1.8195
+
+=== MP-D_MAIN  (runs 75, decisions 2775)
+  average effect of one more IVR point in a batch: dHV_3 -0.0075 (se 0.0017); dHV_8 -0.0028 (se 0.0024); dNLPD_3 -0.0055 (se 0.0078); dNLPD_8 +0.0085 (se 0.0102)
+  strongest signal x exploring interactions (per 1 sd of the signal, per IVR point):
+    outcome        signal  interaction  se_inter  t_inter
+      dHV_3     iteration       0.0082    0.0018   4.5895
+      dHV_3       vr_gain       0.0055    0.0019   2.8338
+      dHV_8   pareto_size      -0.0113    0.0040  -2.8292
+    dNLPD_8   pareto_size       0.0287    0.0122   2.3461
+      dHV_3         noise       0.0041    0.0018   2.2646
+      dHV_3 surprise_prev      -0.0059    0.0029  -2.0587
+
+=== MP-D_BUDGET  (runs 75, decisions 1650)
+  average effect of one more IVR point in a batch: dHV_3 -0.0157 (se 0.0024); dHV_8 -0.0098 (se 0.0037); dNLPD_3 -0.0139 (se 0.0156); dNLPD_8 -0.0173 (se 0.0162)
+  strongest signal x exploring interactions (per 1 sd of the signal, per IVR point):
+    outcome      signal  interaction  se_inter  t_inter
+      dHV_3   iteration       0.0110    0.0026   4.3076
+      dHV_8   iteration       0.0115    0.0037   3.1032
+    dNLPD_8 pareto_size       0.0562    0.0208   2.7059
+    dNLPD_8   p_improve       0.0360    0.0147   2.4538
+      dHV_3   loo_cov90      -0.0085    0.0035  -2.4328
+      dHV_8   p_improve      -0.0138    0.0063  -2.2006
+
+=== MP-D_DUAL  (runs 75, decisions 1575)
+  average effect of one more IVR point in a batch: dHV_3 -0.0144 (se 0.0024); dHV_8 -0.0115 (se 0.0037); dNLPD_3 -0.0076 (se 0.0103); dNLPD_8 -0.0098 (se 0.0136)
+  strongest signal x exploring interactions (per 1 sd of the signal, per IVR point):
+    outcome      signal  interaction  se_inter  t_inter
+      dHV_3   iteration       0.0099    0.0022   4.4721
+      dHV_3 lengthscale       0.0114    0.0035   3.2174
+      dHV_8   iteration       0.0141    0.0046   3.0810
+      dHV_8 lengthscale       0.0187    0.0067   2.8038
+    dNLPD_8   p_improve       0.0212    0.0118   1.7963
+    dNLPD_8 pareto_size       0.0271    0.0168   1.6136

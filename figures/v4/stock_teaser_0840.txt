@@ -1,0 +1,85 @@
+Stock runs completed by 08:40 (logged final row, last batch left out). n = seeds done.
+
+=== Magnets-MAIN stock 1.0x  seeds [np.int64(282), np.int64(1089), np.int64(4029), np.int64(6485), np.int64(7447), np.int64(10274)]
+                  n     HV   NLPD   evals  stop_iter  share
+strategy                                                   
+JES-only          4  0.862  0.610  82.500     38.750  1.000
+Fixed-Mixed       5  0.845  0.627  80.600     37.800  0.529
+Random-50pct-IVR  5  0.840  0.542  81.400     38.200  0.501
+qEHVI             5  0.828  1.179  67.800     31.400  0.000
+Random-25pct-IVR  6  0.827  0.627  79.000     37.000  0.260
+Rule-Based        6  0.827  0.855  75.000     35.000  0.117
+Random-75pct-IVR  4  0.820  0.349  83.000     39.000  0.740
+qEHVI-depletion   6  0.816  0.793  81.667     38.333  0.000
+GP-Hedge          5  0.808  0.955  73.400     34.200  0.068
+IVR-only          5  0.785  0.327  83.000     39.000  1.000
+
+=== Magnets-MAIN stock 1.25x  seeds [np.int64(282), np.int64(1089), np.int64(4029), np.int64(6485), np.int64(7447)]
+                  n     HV   NLPD  evals  stop_iter  share
+strategy                                                  
+JES-only          3  0.865  0.320   85.0      40.00  1.000
+Random-50pct-IVR  4  0.856  0.454   85.0      40.00  0.516
+Rule-Based        5  0.851  0.706   85.0      40.00  0.120
+Fixed-Mixed       4  0.850  0.576   85.0      40.00  0.500
+GP-Hedge          4  0.841  0.646   85.0      40.00  0.066
+qEHVI-depletion   5  0.832  1.171   85.0      40.00  0.000
+qEHVI             4  0.832  0.962   83.5      39.25  0.000
+Random-25pct-IVR  4  0.825  0.619   85.0      40.00  0.272
+Random-75pct-IVR  4  0.824  0.384   85.0      40.00  0.728
+IVR-only          5  0.785  0.461   85.0      40.00  1.000
+
+=== SYN-PEAKS_MAIN stock 1.0x  seeds [np.int64(401), np.int64(402), np.int64(403), np.int64(404), np.int64(405), np.int64(406)]
+                  n     HV   NLPD   evals  stop_iter  share
+strategy                                                   
+qEHVI             5  0.669  1.213  80.600     37.800  0.000
+qEHVI-depletion   6  0.609  0.835  81.667     38.333  0.000
+GP-Hedge          6  0.585  4.416  78.333     36.667  0.053
+Fixed-Mixed       6  0.561  0.218  83.000     39.000  0.513
+Random-25pct-IVR  6  0.546  0.353  83.000     39.000  0.267
+Random-50pct-IVR  5  0.538  0.167  83.000     39.000  0.490
+Rule-Based        5  0.537  0.966  80.600     37.800  0.116
+Random-75pct-IVR  6  0.524 -0.031  83.000     39.000  0.733
+IVR-only          6  0.505  0.176  83.000     39.000  1.000
+JES-only          5  0.445  3.439  78.600     36.800  1.000
+
+=== SYN-PEAKS_MAIN stock 1.25x  seeds [np.int64(401), np.int64(402), np.int64(403), np.int64(404), np.int64(405), np.int64(406)]
+                  n     HV   NLPD  evals  stop_iter  share
+strategy                                                  
+GP-Hedge          6  0.690  0.924   85.0       40.0  0.048
+qEHVI-depletion   5  0.610  1.928   85.0       40.0  0.000
+Rule-Based        5  0.599  0.623   85.0       40.0  0.110
+Fixed-Mixed       6  0.576  0.252   85.0       40.0  0.500
+Random-50pct-IVR  5  0.568  0.183   85.0       40.0  0.490
+Random-25pct-IVR  5  0.559  0.760   85.0       40.0  0.260
+qEHVI             6  0.535  1.879   85.0       40.0  0.000
+Random-75pct-IVR  6  0.529  0.020   85.0       40.0  0.733
+JES-only          5  0.519  4.172   85.0       40.0  1.000
+IVR-only          6  0.505  0.178   85.0       40.0  1.000
+
+=== MP-D_MAIN stock 1.0x  seeds [np.int64(2024), np.int64(3741), np.int64(6788), np.int64(7138), np.int64(10918), np.int64(19495)]
+                  n     HV   NLPD   evals  stop_iter  share
+strategy                                                   
+qEHVI             6  0.956  0.446  57.000     26.000  0.000
+qEHVI-depletion   5  0.949  0.508  57.400     26.200  0.000
+Random-25pct-IVR  5  0.941  0.173  63.400     29.200  0.288
+Rule-Based        6  0.939  0.283  59.333     27.167  0.122
+GP-Hedge          6  0.934  0.354  58.000     26.500  0.059
+Random-50pct-IVR  6  0.928  0.023  72.000     33.500  0.562
+Fixed-Mixed       6  0.926  0.024  72.333     33.667  0.594
+Random-75pct-IVR  6  0.921  0.010  78.667     36.833  0.723
+JES-only          6  0.905  0.419  64.000     29.500  1.000
+IVR-only          5  0.747 -0.062  83.000     39.000  1.000
+
+=== MP-D_MAIN stock 1.25x  seeds [np.int64(2024), np.int64(3741), np.int64(6788), np.int64(7138), np.int64(10918), np.int64(19495)]
+                  n     HV   NLPD   evals  stop_iter  share
+strategy                                                   
+qEHVI             5  0.968  0.415  69.800     32.400  0.000
+qEHVI-depletion   5  0.963  0.423  70.200     32.600  0.000
+Rule-Based        6  0.962  0.263  71.333     33.167  0.095
+GP-Hedge          5  0.956  0.298  70.600     32.800  0.052
+Random-25pct-IVR  5  0.951  0.165  77.800     36.400  0.266
+Fixed-Mixed       5  0.947 -0.009  85.000     40.000  0.500
+Random-50pct-IVR  6  0.938 -0.049  85.000     40.000  0.581
+Random-75pct-IVR  5  0.931 -0.011  85.000     40.000  0.725
+JES-only          6  0.919  0.256  79.000     37.000  1.000
+IVR-only          5  0.747 -0.090  85.000     40.000  1.000
