@@ -196,6 +196,8 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
         dm = Random75Policy(seed=seed)
     elif stype == "random_25":
         dm = Random75Policy(seed=seed, p_explore=strategy_config.get("p", 0.25))
+    elif stype == "seq":
+        dm = ReplayPolicy(strategy_config["seq"], source="fixed sequence")
     elif stype == "replay":
         # Donor: the next canonical seed of this experiment; its saved run of `source` must already exist.
         seeds = SEEDS[cfg["name"]]
@@ -560,6 +562,8 @@ if __name__ == "__main__":
         strategies = [s for s in strategies if s["type"] != "qehvi_depletion"]
     by_name = {s["name"]: s for s in STRATEGY_CONFIGS}
     for name in cli.strategies or []:
+        if re.fullmatch(r"Seq-[0-2]+", name):  # decision-tree branch: these IVR counts, then all qEHVI
+            strategies.append({"type": "seq", "name": name, "seq": [int(c) for c in name[4:]]}); continue
         m = re.fullmatch(r"(.+)_t(\d+)_opt(\d+)", name)
         if m and m.group(1) in by_name:
             strategies.append({**by_name[m.group(1)], "name": name, "force": (int(m.group(2)), int(m.group(3)))})
