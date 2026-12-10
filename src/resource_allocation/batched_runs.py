@@ -645,6 +645,9 @@ def run_bo_experiment(
         # Drop every candidate that would use more than remaining/q of a stocked element (see stock.feasible).
         # Filtering the shared pool covers every acquisition, every option and any pool ids an agent commits.
         if stock_remaining is not None:
+            # IVR measures variance reduction over the whole pool draw (where the model is scored), while
+            # still picking only from the feasible candidates below.
+            acq_manager.ivr_reference = torch.tensor(X_pool_np, dtype=DTYPE, device=DEVICE)
             ok = feasible(X_pool_np, labels, stock_remaining, total_batch_size)
             extra_info["stock_removed"] = int((~ok).sum())
             print(f"[Stock] mask removed {int((~ok).sum())} of {len(ok)} pool candidates")

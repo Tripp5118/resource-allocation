@@ -96,6 +96,11 @@ class AcquisitionFunctionManager:
         reference_point = pareto_front.min(dim=0).values - 0.1 * torch.ones(n_obj, dtype=DTYPE, device=pareto_front.device)
         return pareto_front, reference_point
 
+    def _reference(self) -> torch.Tensor:
+        """Points IVR averages variance over: the unmasked pool draw when stocks mask candidates, else the pool."""
+        ref = getattr(self, "ivr_reference", None)
+        return self.pool_norm if ref is None else normalize(ref, self.bounds)
+
     def _denormalize(self, normalized_points: torch.Tensor, bounds: torch.Tensor) -> torch.Tensor:
         return bounds[0] + normalized_points * (bounds[1] - bounds[0])
 
@@ -221,7 +226,7 @@ class AcquisitionFunctionManager:
         """Integrated variance reduction: greedily pick the q candidates that most reduce the average posterior
         variance over a pool subsample, summed over objectives (each divided by its training-target variance).
         Rank-1 posterior updates between picks; noise-free conditioning."""
-        sub = self.pool_norm[:n_sub]
+        sub = self._reference()[:n_sub]
         n_sub = sub.shape[0]  # a stock-masked pool can hold fewer than n_sub points
         n_c = choices.shape[0]
         picked = []
@@ -365,7 +370,7 @@ class AcquisitionFunctionManager:
 
     def _varred_scores(self, model: ModelListGP, choices: torch.Tensor, n_sub: int = 1000) -> torch.Tensor:
         """Mean pool-variance reduction from measuring each candidate alone, summed over objectives (scaled)."""
-        sub = self.pool_norm[:n_sub]
+        sub = self._reference()[:n_sub]
         n_sub = sub.shape[0]
         score = torch.zeros(choices.shape[0], dtype=DTYPE, device=DEVICE)
         with torch.no_grad():
@@ -380,7 +385,7 @@ class AcquisitionFunctionManager:
     def batch_variance_reduction(self, model: ModelListGP, points: np.ndarray, n_sub: int = 1000) -> float:
         """Expected mean pool-variance reduction from evaluating the batch, averaged over objectives (scaled)."""
         pts = normalize(torch.as_tensor(points, dtype=DTYPE, device=DEVICE), self.bounds)
-        sub = self.pool_norm[:n_sub]
+        sub = self._reference()[:n_sub]
         q = pts.shape[0]
         total = 0.0
         with torch.no_grad():
@@ -393,7 +398,7 @@ class AcquisitionFunctionManager:
 
     def pool_mean_variance(self, model: ModelListGP, n_sub: int = 1000) -> float:
         """Mean GP variance over the pool, same subset and scaling as batch_variance_reduction."""
-        sub = self.pool_norm[:n_sub]
+        sub = self._reference()[:n_sub]
         with torch.no_grad():
             return sum(float(gp.posterior(sub).variance.mean() / gp.train_targets.var().clamp_min(1e-9))
                        for gp in model.models) / len(model.models)
