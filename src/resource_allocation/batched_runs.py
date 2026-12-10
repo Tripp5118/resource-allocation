@@ -652,8 +652,10 @@ def run_bo_experiment(
             extra_info["stock_removed"] = int((~ok).sum())
             print(f"[Stock] mask removed {int((~ok).sum())} of {len(ok)} pool candidates")
             X_pool_np = X_pool_np[ok]
-            if len(X_pool_np) < total_batch_size:
-                msg = f"stocks: {len(X_pool_np)} feasible candidates left at iteration {iteration}, fewer than q={total_batch_size}"
+            # Stop at q or fewer: with exactly q left, building the allocation options failed (argmax over an
+            # empty candidate set), so no finished run ever evaluated such a batch; stopping keeps them all alike.
+            if len(X_pool_np) <= total_batch_size:
+                msg = f"stocks: {len(X_pool_np)} feasible candidates left at iteration {iteration}, not more than q={total_batch_size}"
                 print(f"\n[Stop] {msg}")
                 logger.metadata["stopped_early"] = msg
                 break
