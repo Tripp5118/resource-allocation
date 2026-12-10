@@ -172,6 +172,22 @@ class Random75Policy(DecisionMaker):
         self._rng.binomial(batch_size, self.p, size=n_calls)
 
 
+class ReplayPolicy(DecisionMaker):
+    """Plays back a fixed sequence of exploration counts (one per call), e.g. another seed's Rule-Based run, so
+    the same number and rough timing of exploration points is used without reading this run's state.
+    Calls past the end of the sequence take all qEHVI."""
+
+    def __init__(self, n_explore: List[int], source: str = ""):
+        self.n_explore, self.source, self._i = [int(k) for k in n_explore], source, 0
+
+    def make_decision(self, state: DecisionState) -> Tuple[int, str, Optional[dict]]:
+        k = self.n_explore[self._i] if self._i < len(self.n_explore) else 0
+        self._i += 1
+        opts = state.allocation_options.options
+        option = next(i for i, o in enumerate(opts) if o.num_exploration == k)
+        return option, f"ReplayPolicy: {k} exploration points from {self.source}, option {option}", None
+
+
 class ForcedAtPolicy(DecisionMaker):
     """Wraps a policy and overrides its choice at one iteration. The wrapped policy is still called
     there, so a seeded random policy draws the same numbers afterwards in every branch."""

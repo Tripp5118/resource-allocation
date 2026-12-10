@@ -29,6 +29,7 @@ import sys
 import time
 
 import numpy as np
+import pandas as pd
 import torch
 from dotenv import load_dotenv
 
@@ -55,6 +56,7 @@ from resource_allocation.fixed_policy import (
     GPHedgePolicy,
     JESOnlyPolicy,
     Random75Policy,
+    ReplayPolicy,
     RandomPolicy,
     RuleBasedPolicy,
 )
@@ -82,6 +84,10 @@ STRATEGY_CONFIGS = [
     {"type": "agent",              "name": "Agentic-RA"},
     {"type": "agent_plan",         "name": "Agentic-RA-Plan"},
     {"type": "qehvi_depletion",    "name": "qEHVI-depletion"},  # needs --stock-level
+    # Controls for Rule-Based: the same low exploration share at random times, and Rule-Based's own
+    # schedule taken from the next seed's run (same count and rough timing, not this run's state).
+    {"type": "random_25",          "name": "Random-12pct-IVR", "p": 0.12},
+    {"type": "replay",             "name": "Rule-Based-replay", "source": "Rule-Based"},
 ]
 LLM_TYPES = {"qehvi_first", "agent", "agent_plan"}
 
@@ -185,7 +191,16 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
     elif stype == "random_75":
         dm = Random75Policy(seed=seed)
     elif stype == "random_25":
-        dm = Random75Policy(seed=seed, p_explore=0.25)
+        dm = Random75Policy(seed=seed, p_explore=strategy_config.get("p", 0.25))
+    elif stype == "replay":
+        # Donor: the next canonical seed of this experiment; its saved run of `source` must already exist.
+        seeds = SEEDS[cfg["name"]]
+        donor = seeds[(seeds.index(seed) + 1) % len(seeds)]
+        src = strategy_config["source"]
+        path = os.path.join(os.getenv("REPLAY_ROOT", "results/v4"), cfg["name"], f"seed_{donor}", src, f"{src}_convergence.csv")
+        conv = pd.read_csv(path)
+        dm = ReplayPolicy(conv.loc[conv.iteration >= 1, "selected_n_exp"].dropna().astype(int).tolist(),
+                          source=f"{src} seed {donor}")
     elif stype == "gp_hedge":
         dm = GPHedgePolicy(seed=seed)
     elif stype == "jes_only":
