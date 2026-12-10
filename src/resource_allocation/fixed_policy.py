@@ -102,6 +102,19 @@ class FixedMixedPolicy(DecisionMaker):
         return option, f"FixedMixedPolicy ({phase}): option {option}", None
 
 
+class ExploitFirstPolicy(FixedMixedPolicy):
+    """Fixed-Mixed in reverse, same 50% exploration share: all qEHVI while more than 75% of the budget is left,
+    1 qEHVI + 1 IVR in the middle, all IVR in the last 25%. Tests whether the order of exploring and exploiting
+    matters, against Fixed-Mixed (explore first) and Random-50pct-IVR (random order)."""
+
+    def make_decision(self, state: DecisionState) -> Tuple[int, str, Optional[dict]]:
+        n = len(state.allocation_options.options)
+        super().make_decision(state)  # advances self._rank with the same thresholds and re-planning
+        rank = min(self._rank, 2)
+        option = {0: 0, 1: (n - 1) // 2}.get(rank, n - 1)
+        return option, f"ExploitFirstPolicy ({('exploit', 'balanced', 'explore')[rank]}): option {option}", None
+
+
 class JESOnlyPolicy(DecisionMaker):
     """Always the last option (all JES)."""
 

@@ -57,6 +57,7 @@ from resource_allocation.fixed_policy import (
     JESOnlyPolicy,
     Random75Policy,
     ReplayPolicy,
+    ExploitFirstPolicy,
     RandomPolicy,
     RuleBasedPolicy,
 )
@@ -88,6 +89,7 @@ STRATEGY_CONFIGS = [
     # schedule taken from the next seed's run (same count and rough timing, not this run's state).
     {"type": "random_25",          "name": "Random-12pct-IVR", "p": 0.12},
     {"type": "replay",             "name": "Rule-Based-replay", "source": "Rule-Based"},
+    {"type": "exploit_first",      "name": "Exploit-First"},  # Fixed-Mixed in reverse: does the order matter?
 ]
 LLM_TYPES = {"qehvi_first", "agent", "agent_plan"}
 
@@ -184,6 +186,8 @@ def build_strategy(strategy_config: dict, cfg: dict, agent_log_dir: str, seed: i
         )
     elif stype == "fixed_mixed":
         dm = FixedMixedPolicy()
+    elif stype == "exploit_first":
+        dm = ExploitFirstPolicy()
     elif stype == "rule_based":
         dm = RuleBasedPolicy()
     elif stype == "random":
