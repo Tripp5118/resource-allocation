@@ -20,7 +20,7 @@ from resource_allocation.visualization import VisualizationManager
 from resource_allocation.pareto import pareto_mask
 from resource_allocation.oracle_metrics import OracleMetrics
 from resource_allocation import menu_metrics
-from resource_allocation.stock import grams
+from resource_allocation.stock import feasible, grams
 # Import for hypervolume calculation
 from botorch.utils.multi_objective.hypervolume import Hypervolume
 
@@ -642,6 +642,19 @@ def run_bo_experiment(
             if keep.any():
                 X_pool_np = X_pool_np[keep]
 
+        # Drop every candidate that would use more than remaining/q of a stocked element (see stock.feasible).
+        # Filtering the shared pool covers every acquisition, every option and any pool ids an agent commits.
+        if stock_remaining is not None:
+            ok = feasible(X_pool_np, labels, stock_remaining, total_batch_size)
+            extra_info["stock_removed"] = int((~ok).sum())
+            print(f"[Stock] mask removed {int((~ok).sum())} of {len(ok)} pool candidates")
+            X_pool_np = X_pool_np[ok]
+            if len(X_pool_np) < total_batch_size:
+                msg = f"stocks: {len(X_pool_np)} feasible candidates left at iteration {iteration}, fewer than q={total_batch_size}"
+                print(f"\n[Stop] {msg}")
+                logger.metadata["stopped_early"] = msg
+                break
+
         X_pool = torch.tensor(X_pool_np, dtype=DTYPE, device=DEVICE)
 
         # Compute allocation options
@@ -737,7 +750,12 @@ def run_bo_experiment(
                     parts.append(balanced_option.exploitation_points)
                 if balanced_option.exploration_points.size > 0:
                     parts.append(balanced_option.exploration_points)
-                X_new_np = np.vstack(parts) if parts else design_space.sample(1, method="random")
+                if parts:
+                    X_new_np = np.vstack(parts)
+                elif stock_remaining is not None:
+                    X_new_np = X_pool_np[[design_space.rng.integers(len(X_pool_np))]]
+                else:
+                    X_new_np = design_space.sample(1, method="random")
             extra_info.update({
                 "agent_selected_option": selected_idx,
                 "agent_reasoning": reasoning[:200] + "..." if len(reasoning) > 200 else reasoning,

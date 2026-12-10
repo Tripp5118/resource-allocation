@@ -222,6 +222,7 @@ class AcquisitionFunctionManager:
         variance over a pool subsample, summed over objectives (each divided by its training-target variance).
         Rank-1 posterior updates between picks; noise-free conditioning."""
         sub = self.pool_norm[:n_sub]
+        n_sub = sub.shape[0]  # a stock-masked pool can hold fewer than n_sub points
         n_c = choices.shape[0]
         picked = []
         with torch.no_grad():
@@ -365,6 +366,7 @@ class AcquisitionFunctionManager:
     def _varred_scores(self, model: ModelListGP, choices: torch.Tensor, n_sub: int = 1000) -> torch.Tensor:
         """Mean pool-variance reduction from measuring each candidate alone, summed over objectives (scaled)."""
         sub = self.pool_norm[:n_sub]
+        n_sub = sub.shape[0]
         score = torch.zeros(choices.shape[0], dtype=DTYPE, device=DEVICE)
         with torch.no_grad():
             for gp in model.models:
