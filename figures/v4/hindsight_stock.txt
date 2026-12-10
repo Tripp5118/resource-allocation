@@ -7,13 +7,13 @@ strategy set and seeds match. Logged last rows (they leave out the final batch) 
 Usage: python analysis/hindsight_stock.py  -> figures/v4/hindsight_stock.txt
 === Magnets-MAIN  (9 strategies in all conditions: Fixed-Mixed, GP-Hedge, IVR-only, JES-only, Random-25pct-IVR, Random-50pct-IVR, Random-75pct-IVR, Rule-Based, qEHVI)
   no stock (v4)  seeds 25  best Random-25pct-IVR   0.858  2nd qEHVI              0.857  worst IVR-only           0.767  per-run-choice bound +0.021
-  stock 1.25x    seeds 23  best Fixed-Mixed        0.849  2nd Random-25pct-IVR   0.847  worst IVR-only           0.773  per-run-choice bound +0.027
-  stock 1.0x     seeds 24  best JES-only           0.838  2nd Random-25pct-IVR   0.836  worst IVR-only           0.781  per-run-choice bound +0.035
+  stock 1.25x    seeds 25  best Random-25pct-IVR   0.848  2nd JES-only           0.848  worst IVR-only           0.770  per-run-choice bound +0.028
+  stock 1.0x     seeds 25  best JES-only           0.838  2nd Random-25pct-IVR   0.837  worst IVR-only           0.779  per-run-choice bound +0.034
 === MP-D_MAIN  (9 strategies in all conditions: Fixed-Mixed, GP-Hedge, IVR-only, JES-only, Random-25pct-IVR, Random-50pct-IVR, Random-75pct-IVR, Rule-Based, qEHVI)
   no stock (v4)  seeds 25  best GP-Hedge           0.971  2nd qEHVI              0.971  worst IVR-only           0.746  per-run-choice bound +0.005
-  stock 1.25x    seeds 24  best GP-Hedge           0.963  2nd qEHVI              0.957  worst IVR-only           0.741  per-run-choice bound +0.007
-  stock 1.0x     seeds 24  best GP-Hedge           0.948  2nd qEHVI              0.947  worst IVR-only           0.742  per-run-choice bound +0.011
+  stock 1.25x    seeds 25  best GP-Hedge           0.963  2nd qEHVI              0.958  worst IVR-only           0.740  per-run-choice bound +0.007
+  stock 1.0x     seeds 25  best GP-Hedge           0.949  2nd qEHVI              0.948  worst IVR-only           0.741  per-run-choice bound +0.011
 === SYN-PEAKS_MAIN  (9 strategies in all conditions: Fixed-Mixed, GP-Hedge, IVR-only, JES-only, Random-25pct-IVR, Random-50pct-IVR, Random-75pct-IVR, Rule-Based, qEHVI)
   no stock (v4)  seeds 25  best Rule-Based         0.605  2nd GP-Hedge           0.603  worst IVR-only           0.488  per-run-choice bound +0.128
-  stock 1.25x    seeds 24  best Rule-Based         0.621  2nd GP-Hedge           0.605  worst IVR-only           0.484  per-run-choice bound +0.126
-  stock 1.0x     seeds 24  best qEHVI              0.574  2nd Rule-Based         0.574  worst IVR-only           0.483  per-run-choice bound +0.113
+  stock 1.25x    seeds 25  best Rule-Based         0.622  2nd GP-Hedge           0.605  worst IVR-only           0.484  per-run-choice bound +0.127
+  stock 1.0x     seeds 25  best Rule-Based         0.577  2nd qEHVI              0.570  worst IVR-only           0.480  per-run-choice bound +0.114
