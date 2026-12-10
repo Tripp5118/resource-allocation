@@ -11,7 +11,7 @@ Every split and every scored batch carries these numbers:
 - Predicted HV gain (EHVI): expected hypervolume improvement from the batch, also as a percentage of the current HV. An expectation under the current GP; if the GP is wrong where the batch lands, the realized gain differs.
 - Predicted change in pool NLPD: the change in the GP's mean negative log predictive density over a pool subsample that measuring the batch would give if the GP's current belief and hyperparameters are right. Never positive; more negative is better for score (2). It ignores the refit and any miscalibration: where the GP is wrong (high surprise, large |loo_z|, leave-one-out coverage well below 90%), measuring there corrects the model by more than this number says.
 - Pool variance reduction: the expected drop in mean GP variance over the pool, also as a percentage of the current pool variance. It depends only on where you measure, not on what comes back.
-The HV gain and the NLPD change are in different units and neither converts into the other; deciding the trade between them is your job.
+The HV gain and the NLPD change are in different units and neither converts into the other; deciding the trade between them is your job. Neither score is fixed as more important: judge for yourself, from what the campaign shows you, when one is worth prioritizing over the other.
 
 How the system works:
 - The GP is refit from scratch on all evaluated points every iteration. A point's contribution to the final GP does not depend on when it was measured; the order of measurements matters only through what each GP proposes next.
