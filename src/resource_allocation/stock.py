@@ -12,7 +12,8 @@ AW = dict(Fe=55.845, Co=58.933, Ni=58.693, V=50.942, Mo=95.95, Cr=52.0, Cu=63.54
 
 def grams(X, labels):
     """(n, d) atomic fractions -> (n, d) grams of each element in a 10 g sample."""
-    w = np.atleast_2d(X) * np.array([AW[e] for e in labels])
+    # Synthetic components have no atomic mass: weigh them equally, so grams are composition fraction x 10 g.
+    w = np.atleast_2d(X) * np.array([AW.get(e, 1.0) for e in labels])
     return SAMPLE_G * w / w.sum(axis=1, keepdims=True)
 
 

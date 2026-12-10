@@ -193,6 +193,9 @@ _MAGNETS_BASE = dict(
 
 _MPD_GRID = DesignSpace(components=_MPD_BASE["components"], step=0.05, seed=42).space
 
+_PEAKS_COMPONENTS = [(f"component {i}", 0.0, 1.0) for i in range(1, 6)]
+_PEAKS_GRID = DesignSpace(components=_PEAKS_COMPONENTS, step=0.05, seed=42).space
+
 _SYN_BASE = {
     **_MPD_BASE,
     "x_scaler_path": None,
@@ -254,7 +257,10 @@ EXPERIMENTS = {
     "SYN-EASY_MAIN":   {**_SYN_BASE,     "name": "SYN-EASY_MAIN",   "model_path": SimplexBumps("easy", _MPD_GRID), "events_fn": None},
     "SYN-HARD_MAIN":   {**_SYN_BASE,     "name": "SYN-HARD_MAIN",   "model_path": SimplexBumps("hard", _MPD_GRID), "events_fn": None},
     "SYN-HARD_BUDGET": {**_SYN_BASE,     "name": "SYN-HARD_BUDGET", "model_path": SimplexBumps("hard", _MPD_GRID), "events_fn": _budget_events},
-    "SYN-PEAKS_MAIN":  {**_SYN_BASE,     "name": "SYN-PEAKS_MAIN",  "model_path": SimplexBumps("peaks", _MPD_GRID), "events_fn": None},
+    # Five neutral components over the whole simplex: a different design space from MP-D's bounded slice.
+    "SYN-PEAKS_MAIN":  {**_SYN_BASE,     "name": "SYN-PEAKS_MAIN",  "components": _PEAKS_COMPONENTS,
+                        "model_path": SimplexBumps("peaks", _PEAKS_GRID), "events_fn": None,
+                        "problem_description": _SYN_BASE["problem_description"].replace("7-component", "5-component")},
 }
 
 for _name, _cfg in EXPERIMENTS.items():
