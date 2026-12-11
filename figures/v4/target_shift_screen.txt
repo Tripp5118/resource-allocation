@@ -1,0 +1,85 @@
+Offline screen for a target change: does exploring earlier give a better start on a goal the campaign never aimed at?
+
+=== MP-D_MAIN, start at iteration 20
+                  share  found_HV  model_HV
+strategy                                   
+qEHVI             0.000     0.928     0.885
+GP-Hedge          0.084     0.926     0.891
+Rule-Based        0.109     0.922     0.889
+Random-25pct-IVR  0.248     0.919     0.892
+Random-50pct-IVR  0.490     0.899     0.894
+Fixed-Mixed       0.750     0.891     0.892
+Random-75pct-IVR  0.752     0.897     0.893
+IVR-only          1.000     0.885     0.894
+JES-only          1.000     0.946     0.895
+  Spearman with IVR share over runs: found_HV -0.23, model_HV +0.16
+
+=== MP-D_MAIN, start at iteration 40
+                  share  found_HV  model_HV
+strategy                                   
+qEHVI             0.000     0.960     0.882
+GP-Hedge          0.042     0.965     0.891
+Rule-Based        0.074     0.968     0.892
+Random-25pct-IVR  0.242     0.951     0.894
+Fixed-Mixed       0.500     0.949     0.892
+Random-50pct-IVR  0.500     0.937     0.897
+Random-75pct-IVR  0.758     0.923     0.890
+IVR-only          1.000     0.911     0.895
+JES-only          1.000     0.957     0.891
+  Spearman with IVR share over runs: found_HV -0.46, model_HV +0.15
+
+=== Magnets-MAIN, start at iteration 20
+                  share  found_HV  model_HV
+strategy                                   
+qEHVI             0.000     0.717     0.881
+GP-Hedge          0.116     0.737     0.892
+Rule-Based        0.129     0.751     0.898
+Random-25pct-IVR  0.228     0.761     0.896
+Random-50pct-IVR  0.489     0.766     0.899
+Fixed-Mixed       0.750     0.774     0.915
+Random-75pct-IVR  0.772     0.766     0.915
+IVR-only          1.000     0.760     0.917
+JES-only          1.000     0.782     0.923
+  Spearman with IVR share over runs: found_HV +0.36, model_HV +0.32
+
+=== Magnets-MAIN, start at iteration 40
+                  share  found_HV  model_HV
+strategy                                   
+qEHVI             0.000     0.781     0.907
+GP-Hedge          0.059     0.781     0.902
+Rule-Based        0.096     0.792     0.914
+Random-25pct-IVR  0.242     0.804     0.911
+Random-50pct-IVR  0.481     0.814     0.928
+Fixed-Mixed       0.500     0.813     0.932
+Random-75pct-IVR  0.758     0.822     0.938
+IVR-only          1.000     0.814     0.939
+JES-only          1.000     0.842     0.951
+  Spearman with IVR share over runs: found_HV +0.51, model_HV +0.50
+
+=== SYN-PEAKS_MAIN, start at iteration 20
+                  share  found_HV  model_HV
+strategy                                   
+qEHVI             0.000     0.752     0.810
+GP-Hedge          0.112     0.741     0.813
+Rule-Based        0.153     0.768     0.823
+Random-25pct-IVR  0.268     0.751     0.813
+Random-50pct-IVR  0.524     0.745     0.813
+Random-75pct-IVR  0.732     0.739     0.817
+Fixed-Mixed       0.750     0.729     0.818
+IVR-only          1.000     0.683     0.819
+JES-only          1.000     0.800     0.817
+  Spearman with IVR share over runs: found_HV -0.11, model_HV +0.06
+
+=== SYN-PEAKS_MAIN, start at iteration 40
+                  share  found_HV  model_HV
+strategy                                   
+qEHVI             0.000     0.800     0.835
+GP-Hedge          0.066     0.815     0.851
+Rule-Based        0.116     0.827     0.855
+Random-25pct-IVR  0.264     0.779     0.856
+Fixed-Mixed       0.500     0.766     0.831
+Random-50pct-IVR  0.516     0.774     0.812
+Random-75pct-IVR  0.735     0.776     0.818
+IVR-only          1.000     0.724     0.822
+JES-only          1.000     0.829     0.831
+  Spearman with IVR share over runs: found_HV -0.23, model_HV -0.21
