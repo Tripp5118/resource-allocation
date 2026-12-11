@@ -62,6 +62,10 @@ SET_PLAN_TOOL = _fn("set_plan", "Set or revise your plan for the rest of the cam
     "reason": {"type": "string", "description": "Why you are setting or revising it now."},
 }, ["explore_batches", "mixed_through", "text", "reason"])
 FORCED_COMMIT = {"type": "function", "function": {"name": "commit"}}
+# Some models (Claude Sonnet 5.5, Opus 5.5) reject a forced tool choice with a 400. With LLM_FORCE_TOOL=0 the
+# last round trip asks for commit in words instead; a model that still does not commit gets the option-0 fallback.
+FORCE_TOOL = os.getenv("LLM_FORCE_TOOL", "1") == "1"
+LAST_TRIP_ASK = "This is your last turn for this decision. Call commit now."
 
 
 def split_tools(arm: str) -> list:
@@ -183,7 +187,10 @@ class AgentDecisionMaker(DecisionMaker):
         messages = [{"role": "system", "content": self.system}, {"role": "user", "content": prompt}]
         tools_used, prompt_tokens, completion_tokens = [], 0, 0
         for trip in range(1, self.max_round_trips + 1):
-            tool_choice = FORCED_COMMIT if trip == self.max_round_trips else "auto"
+            last = trip == self.max_round_trips
+            tool_choice = FORCED_COMMIT if last and FORCE_TOOL else "auto"
+            if last and not FORCE_TOOL:
+                messages.append({"role": "user", "content": LAST_TRIP_ASK})
             t0 = time.time()
             tools = split_tools(self.arm) if self.mode == "split" else TOOLS + [SET_PLAN_TOOL] if self.plan_mode else TOOLS
             resp = self.client.create(messages=messages, tools=tools, tool_choice=tool_choice)

@@ -207,8 +207,11 @@ def call(system, text, tools):
             if next(_attempts) > MAX_ATTEMPTS:
                 return None, "attempt cap reached"
         try:
+            from resource_allocation.agent_policy import FORCE_TOOL, LAST_TRIP_ASK
+            if not FORCE_TOOL:  # model rejects forced tool choice: ask in words (a difference from the GPT runs)
+                text = text + "\n\n" + LAST_TRIP_ASK
             resp = llm_client.from_env().create(messages=[{"role": "system", "content": system}, {"role": "user", "content": text}],
-                                                tools=tools, tool_choice=FORCED_COMMIT)
+                                                tools=tools, tool_choice=FORCED_COMMIT if FORCE_TOOL else "auto")
             for c in resp.choices[0].message.tool_calls or []:
                 if c.function.name == "commit":
                     return json.loads(c.function.arguments), ""
