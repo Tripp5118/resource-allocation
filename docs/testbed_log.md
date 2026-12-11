@@ -106,3 +106,5 @@ Changes after this point are only bug fixes, each logged below with its reason a
   af9305d86362b63d31f2432a0b26f6c1  src/resource_allocation/menu_metrics.py
   dd20e619e93a12bf0281184067e40815  src/resource_allocation/oracle_metrics.py
   a93b07eef6468bdbfcf5142b11ca65ac  src/resource_allocation/pareto.py
+
+Frozen commit: e2413dc4 (2026-12-11).
