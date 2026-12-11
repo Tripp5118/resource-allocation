@@ -1,0 +1,52 @@
+Do the numbers the agent is shown predict what happens? Per iteration of the Sonnet 5.5 agent runs, for the split it chose:
+
+Spearman correlation between predicted and realized, per iteration (one point per agent decision).
+Ratio = mean realized / mean predicted. NLPD sign: negative = better.
+
+                    problem    n  HV rho  HV ratio  HV gain=0  var rho  var ratio  var realized<0  NLPD rho  NLPD ratio  NLPD realized>0
+     MP-D_BUDGET (no stock)  545    0.68      0.20       0.32     0.58       1.11            0.22      0.11        1.13             0.38
+       MP-D_DUAL (no stock)  517    0.67      0.18       0.31     0.65       1.27            0.21      0.15        1.13             0.36
+       MP-D_MAIN (no stock)  793    0.74      0.21       0.41     0.61       1.24            0.22      0.20        1.32             0.35
+      MP-D_MAIN (stock_1.0)  723    0.74      0.20       0.38     0.64       1.23            0.25      0.12        1.19             0.39
+     MP-D_MAIN (stock_1.25)  805    0.74      0.21       0.38     0.62       1.23            0.21      0.15        1.30             0.38
+  Magnets-BUDGET (no stock)  585    0.31      0.06       0.19     0.45       0.84            0.31      0.00        0.75             0.47
+    Magnets-DUAL (no stock)  562    0.39      0.08       0.20     0.44       0.83            0.33      0.01        0.77             0.46
+    Magnets-MAIN (no stock)  919    0.39      0.07       0.27     0.40       0.78            0.32     -0.02        0.73             0.49
+   Magnets-MAIN (stock_1.0)  866    0.43      0.07       0.30     0.41       0.67            0.34     -0.00        0.66             0.48
+  Magnets-MAIN (stock_1.25)  914    0.38      0.07       0.27     0.40       0.72            0.35      0.01        0.66             0.48
+  SYN-PEAKS_MAIN (no stock)  802    0.26      0.10       0.33     0.46       0.64            0.27      0.08        0.54             0.57
+ SYN-PEAKS_MAIN (stock_1.0)  689    0.33      0.08       0.35     0.44       0.66            0.30      0.07        0.34             0.56
+SYN-PEAKS_MAIN (stock_1.25)  792    0.31      0.11       0.35     0.46       0.60            0.30      0.10        0.77             0.58
+                        ALL 9512    0.48      0.11       0.32     0.49       0.92            0.28      0.10        0.86             0.46
+
+Raw HV / normalized HV (median): MP-D_BUDGET (no stock) 59.51, MP-D_DUAL (no stock) 58.94, MP-D_MAIN (no stock) 53.39, MP-D_MAIN (stock_1.0) 55.62, MP-D_MAIN (stock_1.25) 55.41, Magnets-BUDGET (no stock) 0.28, Magnets-DUAL (no stock) 0.23, Magnets-MAIN (no stock) 0.23, Magnets-MAIN (stock_1.0) 0.22, Magnets-MAIN (stock_1.25) 0.22, SYN-PEAKS_MAIN (no stock) 0.29, SYN-PEAKS_MAIN (stock_1.0) 0.28, SYN-PEAKS_MAIN (stock_1.25) 0.29
+
+Is the predicted NLPD change anything beyond the variance number? Spearman(predicted NLPD change, -predicted var_red), per iteration:
+  MP-D_BUDGET (no stock): 0.94
+  MP-D_DUAL (no stock): 0.93
+  MP-D_MAIN (no stock): 0.95
+  MP-D_MAIN (stock_1.0): 0.95
+  MP-D_MAIN (stock_1.25): 0.96
+  Magnets-BUDGET (no stock): 0.92
+  Magnets-DUAL (no stock): 0.89
+  Magnets-MAIN (no stock): 0.92
+  Magnets-MAIN (stock_1.0): 0.66
+  Magnets-MAIN (stock_1.25): 0.90
+  SYN-PEAKS_MAIN (no stock): 0.74
+  SYN-PEAKS_MAIN (stock_1.0): 0.74
+  SYN-PEAKS_MAIN (stock_1.25): 0.72
+
+Run level: Spearman(summed predicted NLPD change, final refit NLPD) and (.., realized NLPD change over the run):
+  MP-D_BUDGET (no stock): final -0.15, change +0.33 (n=25)
+  MP-D_DUAL (no stock): final -0.58, change +0.16 (n=25)
+  MP-D_MAIN (no stock): final +0.19, change +0.28 (n=25)
+  MP-D_MAIN (stock_1.0): final -0.05, change +0.27 (n=25)
+  MP-D_MAIN (stock_1.25): final +0.02, change +0.51 (n=25)
+  Magnets-BUDGET (no stock): final -0.10, change +0.09 (n=25)
+  Magnets-DUAL (no stock): final -0.29, change +0.20 (n=25)
+  Magnets-MAIN (no stock): final -0.02, change -0.01 (n=25)
+  Magnets-MAIN (stock_1.0): final -0.34, change -0.22 (n=25)
+  Magnets-MAIN (stock_1.25): final -0.20, change -0.21 (n=25)
+  SYN-PEAKS_MAIN (no stock): final +0.11, change -0.02 (n=25)
+  SYN-PEAKS_MAIN (stock_1.0): final -0.15, change -0.19 (n=25)
+  SYN-PEAKS_MAIN (stock_1.25): final +0.23, change -0.04 (n=25)
