@@ -1,0 +1,254 @@
+Agentic-RA (Claude Sonnet 5.5, split format) vs the non-LLM strategies, paired by seed, on every problem and stock level.
+
+=== Magnets-MAIN, stock none: agent n=25, IVR share 0.46 (range 0.41-0.50), fallbacks 0
+                     HV  speed   NLPD  cov90       MI
+strategy                                             
+Agentic-RA        0.844  0.750  0.509  0.812   88.386
+Fixed-Mixed       0.849  0.726  0.525  0.819   84.282
+Random-12pct-IVR  0.857  0.770  0.671  0.798  108.256
+Random-25pct-IVR  0.858  0.769  0.620  0.796   98.160
+Random-50pct-IVR  0.849  0.755  0.448  0.817   90.488
+Random-75pct-IVR  0.827  0.719  0.344  0.840   67.426
+Rule-Based        0.857  0.762  0.767  0.797  105.156
+Seq-22            0.856  0.750  0.727  0.827  104.971
+qEHVI             0.859  0.762  0.842  0.799  112.648
+  Agentic-RA minus qEHVI: HV -0.015 (t -2.4, better 6/25), speed -0.011 (t -1.1, better 9/25), NLPD -0.332 (t -6.5, better 25/25), cov90 +0.013 (t +1.1, better 15/25), MI -24.262 (t -9.5, better 0/25)
+  Agentic-RA minus Rule-Based: HV -0.013 (t -2.1, better 8/25), speed -0.012 (t -1.2, better 10/25), NLPD -0.258 (t -3.2, better 17/25), cov90 +0.015 (t +1.1, better 11/25), MI -16.771 (t -6.1, better 2/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.005 (t -0.7, better 12/25), speed +0.025 (t +2.7, better 18/25), NLPD -0.016 (t -0.3, better 13/25), cov90 -0.007 (t -0.7, better 13/25), MI +4.104 (t +1.8, better 18/25)
+  Agentic-RA minus Random-12pct-IVR: HV -0.014 (t -1.9, better 10/25), speed -0.020 (t -2.2, better 7/25), NLPD -0.162 (t -3.1, better 18/25), cov90 +0.014 (t +1.6, better 15/25), MI -19.870 (t -7.3, better 1/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.015 (t -2.1, better 9/25), speed -0.018 (t -2.1, better 9/25), NLPD -0.111 (t -2.2, better 16/25), cov90 +0.016 (t +1.6, better 15/25), MI -9.775 (t -5.3, better 3/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.006 (t -0.7, better 12/25), speed -0.005 (t -0.7, better 10/25), NLPD +0.061 (t +1.6, better 8/25), cov90 -0.006 (t -0.6, better 13/25), MI -2.102 (t -0.9, better 10/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.017 (t +1.9, better 18/25), speed +0.031 (t +3.3, better 18/25), NLPD +0.165 (t +5.8, better 3/25), cov90 -0.029 (t -3.3, better 4/25), MI +20.960 (t +9.2, better 25/25)
+  Agentic-RA minus Seq-22: HV -0.012 (t -1.9, better 9/25), speed +0.001 (t +0.1, better 11/25), NLPD -0.218 (t -4.3, better 18/25), cov90 -0.016 (t -1.6, better 9/25), MI -16.585 (t -6.2, better 1/25)
+
+=== Magnets-BUDGET, stock none: agent n=25, IVR share 0.45 (range 0.36-0.52), fallbacks 0
+                     HV  speed   NLPD  cov90      MI
+strategy                                            
+Agentic-RA        0.802  0.680  0.693  0.806  62.544
+Fixed-Mixed       0.806  0.676  0.665  0.796  54.050
+Random-12pct-IVR  0.832  0.713  0.847  0.799  73.705
+Random-25pct-IVR  0.819  0.710  0.772  0.799  70.357
+Random-50pct-IVR  0.804  0.673  0.665  0.793  59.139
+Random-75pct-IVR  0.784  0.669  0.628  0.807  49.134
+Rule-Based        0.822  0.694  0.791  0.803  76.347
+qEHVI             0.801  0.691  1.033  0.803  76.296
+  Agentic-RA minus qEHVI: HV +0.000 (t +0.0, better 12/25), speed -0.010 (t -0.9, better 8/25), NLPD -0.339 (t -2.8, better 19/25), cov90 +0.003 (t +0.2, better 10/25), MI -13.753 (t -6.0, better 2/25)
+  Agentic-RA minus Rule-Based: HV -0.021 (t -2.1, better 6/25), speed -0.014 (t -1.4, better 8/25), NLPD -0.098 (t -1.4, better 17/25), cov90 +0.003 (t +0.2, better 12/25), MI -13.804 (t -5.6, better 3/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.004 (t -0.5, better 11/25), speed +0.004 (t +0.4, better 12/25), NLPD +0.029 (t +0.4, better 12/25), cov90 +0.010 (t +0.8, better 14/25), MI +8.494 (t +4.4, better 20/25)
+  Agentic-RA minus Random-12pct-IVR: HV -0.031 (t -3.8, better 4/25), speed -0.033 (t -4.6, better 6/25), NLPD -0.154 (t -1.7, better 17/25), cov90 +0.008 (t +0.5, better 15/25), MI -11.161 (t -6.5, better 2/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.017 (t -1.9, better 9/25), speed -0.029 (t -3.1, better 5/25), NLPD -0.079 (t -1.1, better 16/25), cov90 +0.007 (t +0.6, better 14/25), MI -7.814 (t -4.3, better 5/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.003 (t -0.2, better 10/25), speed +0.007 (t +0.7, better 13/25), NLPD +0.028 (t +0.5, better 12/25), cov90 +0.013 (t +1.1, better 13/25), MI +3.405 (t +1.7, better 17/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.018 (t +1.8, better 14/25), speed +0.012 (t +1.3, better 12/25), NLPD +0.065 (t +0.9, better 10/25), cov90 -0.001 (t -0.1, better 11/25), MI +13.410 (t +8.3, better 25/25)
+
+=== Magnets-DUAL, stock none: agent n=25, IVR share 0.45 (range 0.40-0.48), fallbacks 0
+                     HV  speed   NLPD  cov90      MI
+strategy                                            
+Agentic-RA        0.827  0.700  0.761  0.789  63.403
+Fixed-Mixed       0.788  0.644  0.591  0.815  45.109
+Random-12pct-IVR  0.812  0.700  0.774  0.804  72.413
+Random-25pct-IVR  0.818  0.692  0.770  0.794  67.426
+Random-50pct-IVR  0.801  0.670  0.595  0.812  57.873
+Random-75pct-IVR  0.795  0.663  0.600  0.816  46.208
+Rule-Based        0.830  0.702  0.927  0.793  74.703
+qEHVI             0.820  0.695  0.998  0.782  78.299
+  Agentic-RA minus qEHVI: HV +0.007 (t +0.9, better 12/25), speed +0.005 (t +0.4, better 13/25), NLPD -0.236 (t -2.3, better 15/25), cov90 +0.007 (t +0.4, better 14/25), MI -14.895 (t -5.5, better 3/25)
+  Agentic-RA minus Rule-Based: HV -0.003 (t -0.4, better 11/25), speed -0.002 (t -0.2, better 13/25), NLPD -0.166 (t -1.6, better 17/25), cov90 -0.003 (t -0.2, better 11/25), MI -11.299 (t -3.8, better 6/25)
+  Agentic-RA minus Fixed-Mixed: HV +0.039 (t +3.5, better 17/25), speed +0.056 (t +5.3, better 20/25), NLPD +0.170 (t +2.6, better 9/25), cov90 -0.026 (t -2.1, better 8/25), MI +18.295 (t +9.0, better 24/25)
+  Agentic-RA minus Random-12pct-IVR: HV +0.015 (t +1.2, better 15/25), speed +0.000 (t +0.0, better 12/25), NLPD -0.013 (t -0.2, better 13/25), cov90 -0.015 (t -1.0, better 8/25), MI -9.010 (t -3.3, better 6/25)
+  Agentic-RA minus Random-25pct-IVR: HV +0.009 (t +0.8, better 17/25), speed +0.007 (t +0.5, better 14/25), NLPD -0.008 (t -0.1, better 14/25), cov90 -0.004 (t -0.3, better 12/25), MI -4.023 (t -1.5, better 6/25)
+  Agentic-RA minus Random-50pct-IVR: HV +0.026 (t +2.7, better 19/25), speed +0.029 (t +2.6, better 17/25), NLPD +0.166 (t +2.9, better 7/25), cov90 -0.023 (t -1.8, better 9/25), MI +5.530 (t +3.2, better 19/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.032 (t +2.5, better 18/25), speed +0.037 (t +2.9, better 19/25), NLPD +0.162 (t +2.4, better 7/25), cov90 -0.027 (t -2.4, better 9/25), MI +17.195 (t +10.1, better 25/25)
+
+=== MP-D_MAIN, stock none: agent n=25, IVR share 0.69 (range 0.62-0.81), fallbacks 0
+                     HV  speed   NLPD  cov90       MI
+strategy                                             
+Agentic-RA        0.930  0.821 -0.100  0.887   67.472
+Fixed-Mixed       0.957  0.764 -0.021  0.896   97.420
+Random-12pct-IVR  0.969  0.863  0.218  0.873  112.621
+Random-25pct-IVR  0.962  0.857  0.126  0.882  107.057
+Random-50pct-IVR  0.948  0.825 -0.020  0.885   87.495
+Random-75pct-IVR  0.916  0.782 -0.090  0.880   61.563
+Rule-Based        0.970  0.866  0.261  0.885  114.805
+Seq-22            0.966  0.857  0.323  0.886  114.009
+qEHVI             0.972  0.873  0.411  0.880  111.307
+  Agentic-RA minus qEHVI: HV -0.042 (t -10.9, better 0/25), speed -0.052 (t -8.1, better 1/25), NLPD -0.511 (t -17.1, better 25/25), cov90 +0.006 (t +0.5, better 13/25), MI -43.835 (t -13.7, better 0/25)
+  Agentic-RA minus Rule-Based: HV -0.040 (t -8.3, better 2/25), speed -0.045 (t -6.8, better 2/25), NLPD -0.361 (t -19.6, better 25/25), cov90 +0.002 (t +0.2, better 15/25), MI -47.333 (t -16.3, better 0/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.027 (t -6.4, better 1/25), speed +0.057 (t +10.4, better 25/25), NLPD -0.080 (t -5.1, better 22/25), cov90 -0.010 (t -1.1, better 9/25), MI -29.948 (t -10.9, better 0/25)
+  Agentic-RA minus Random-12pct-IVR: HV -0.039 (t -8.0, better 1/25), speed -0.042 (t -7.9, better 1/25), NLPD -0.318 (t -13.1, better 25/25), cov90 +0.013 (t +1.5, better 16/25), MI -45.149 (t -16.1, better 0/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.032 (t -8.4, better 1/25), speed -0.036 (t -9.1, better 1/25), NLPD -0.226 (t -12.2, better 25/25), cov90 +0.005 (t +0.6, better 16/25), MI -39.585 (t -14.6, better 0/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.018 (t -4.0, better 4/25), speed -0.004 (t -1.0, better 12/25), NLPD -0.080 (t -3.8, better 20/25), cov90 +0.001 (t +0.1, better 12/25), MI -20.023 (t -7.0, better 3/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.014 (t +2.5, better 19/25), speed +0.039 (t +4.1, better 20/25), NLPD -0.010 (t -0.5, better 13/25), cov90 +0.006 (t +0.7, better 13/25), MI +5.909 (t +2.5, better 20/25)
+  Agentic-RA minus Seq-22: HV -0.036 (t -4.7, better 1/25), speed -0.036 (t -5.4, better 2/25), NLPD -0.424 (t -16.9, better 25/25), cov90 +0.000 (t +0.0, better 14/25), MI -46.537 (t -16.4, better 0/25)
+
+=== MP-D_BUDGET, stock none: agent n=25, IVR share 0.66 (range 0.58-0.74), fallbacks 0
+                     HV  speed   NLPD  cov90      MI
+strategy                                            
+Agentic-RA        0.883  0.745  0.086  0.860  47.083
+Fixed-Mixed       0.913  0.657  0.125  0.858  57.033
+Random-12pct-IVR  0.945  0.810  0.324  0.872  73.311
+Random-25pct-IVR  0.930  0.784  0.254  0.864  68.285
+Random-50pct-IVR  0.914  0.765  0.159  0.859  59.472
+Random-75pct-IVR  0.885  0.717  0.065  0.859  45.193
+Rule-Based        0.954  0.817  0.434  0.868  79.348
+qEHVI             0.956  0.820  0.472  0.879  76.627
+  Agentic-RA minus qEHVI: HV -0.072 (t -11.5, better 0/25), speed -0.075 (t -9.4, better 1/25), NLPD -0.386 (t -10.9, better 25/25), cov90 -0.019 (t -1.9, better 9/25), MI -29.544 (t -18.1, better 0/25)
+  Agentic-RA minus Rule-Based: HV -0.070 (t -10.2, better 0/25), speed -0.072 (t -8.9, better 2/25), NLPD -0.349 (t -10.2, better 24/25), cov90 -0.008 (t -0.7, better 13/25), MI -32.265 (t -15.6, better 0/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.030 (t -4.2, better 4/25), speed +0.088 (t +8.7, better 24/25), NLPD -0.040 (t -1.4, better 18/25), cov90 +0.002 (t +0.2, better 13/25), MI -9.950 (t -8.8, better 1/25)
+  Agentic-RA minus Random-12pct-IVR: HV -0.062 (t -9.9, better 0/25), speed -0.065 (t -8.3, better 0/25), NLPD -0.238 (t -6.3, better 23/25), cov90 -0.012 (t -1.1, better 9/25), MI -26.228 (t -12.1, better 0/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.047 (t -6.3, better 3/25), speed -0.039 (t -5.0, better 3/25), NLPD -0.168 (t -4.1, better 20/25), cov90 -0.004 (t -0.3, better 15/25), MI -21.202 (t -15.0, better 0/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.031 (t -4.4, better 4/25), speed -0.020 (t -2.1, better 8/25), NLPD -0.073 (t -1.8, better 19/25), cov90 +0.001 (t +0.1, better 12/25), MI -12.389 (t -6.9, better 2/25)
+  Agentic-RA minus Random-75pct-IVR: HV -0.001 (t -0.2, better 14/25), speed +0.028 (t +2.6, better 17/25), NLPD +0.020 (t +0.8, better 11/25), cov90 +0.001 (t +0.1, better 14/25), MI +1.890 (t +1.0, better 16/25)
+
+=== MP-D_DUAL, stock none: agent n=25, IVR share 0.65 (range 0.56-0.71), fallbacks 0
+                     HV  speed   NLPD  cov90      MI
+strategy                                            
+Agentic-RA        0.876  0.724  0.078  0.864  46.745
+Fixed-Mixed       0.886  0.594  0.138  0.841  45.057
+Random-12pct-IVR  0.944  0.800  0.389  0.852  71.347
+Random-25pct-IVR  0.938  0.786  0.249  0.854  66.925
+Random-50pct-IVR  0.911  0.752  0.164  0.858  56.811
+Random-75pct-IVR  0.873  0.689  0.099  0.843  43.045
+Rule-Based        0.949  0.800  0.396  0.869  71.961
+qEHVI             0.954  0.808  0.483  0.873  72.746
+  Agentic-RA minus qEHVI: HV -0.078 (t -14.8, better 0/25), speed -0.084 (t -10.8, better 0/25), NLPD -0.404 (t -13.9, better 25/25), cov90 -0.009 (t -0.9, better 14/25), MI -26.000 (t -11.0, better 0/25)
+  Agentic-RA minus Rule-Based: HV -0.073 (t -12.3, better 1/25), speed -0.076 (t -10.5, better 1/25), NLPD -0.318 (t -10.0, better 25/25), cov90 -0.006 (t -0.5, better 12/25), MI -25.216 (t -10.3, better 1/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.010 (t -1.4, better 6/25), speed +0.130 (t +15.2, better 25/25), NLPD -0.059 (t -2.0, better 19/25), cov90 +0.022 (t +1.8, better 15/25), MI +1.688 (t +1.1, better 15/25)
+  Agentic-RA minus Random-12pct-IVR: HV -0.068 (t -11.2, better 0/25), speed -0.076 (t -8.3, better 2/25), NLPD -0.310 (t -7.0, better 25/25), cov90 +0.012 (t +0.9, better 16/25), MI -24.602 (t -10.9, better 0/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.063 (t -10.8, better 1/25), speed -0.062 (t -8.5, better 1/25), NLPD -0.171 (t -6.1, better 23/25), cov90 +0.009 (t +0.7, better 15/25), MI -20.180 (t -10.1, better 1/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.035 (t -5.6, better 2/25), speed -0.028 (t -4.3, better 5/25), NLPD -0.086 (t -3.5, better 21/25), cov90 +0.005 (t +0.4, better 14/25), MI -10.066 (t -5.8, better 3/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.003 (t +0.5, better 14/25), speed +0.035 (t +4.3, better 19/25), NLPD -0.021 (t -0.9, better 15/25), cov90 +0.021 (t +2.0, better 19/25), MI +3.700 (t +2.0, better 16/25)
+
+=== SYN-PEAKS_MAIN, stock none: agent n=25, IVR share 0.42 (range 0.30-0.54), fallbacks 0
+                     HV  speed    NLPD  cov90       MI
+strategy                                              
+Agentic-RA        0.578  0.475   0.823  0.882  125.064
+Fixed-Mixed       0.553  0.471   0.533  0.895  117.123
+Random-12pct-IVR  0.582  0.473   0.496  0.899  155.082
+Random-25pct-IVR  0.545  0.474   0.885  0.882  144.169
+Random-50pct-IVR  0.516  0.469   0.433  0.900  112.757
+Random-75pct-IVR  0.533  0.465   0.238  0.918   90.450
+Rule-Based        0.626  0.479   0.497  0.892  167.179
+Seq-22            0.681  0.518   1.414  0.889  171.665
+qEHVI             0.516  0.429  20.923  0.743  150.093
+  Agentic-RA minus qEHVI: HV +0.062 (t +1.4, better 19/25), speed +0.046 (t +2.6, better 17/25), NLPD -20.100 (t -3.1, better 17/25), cov90 +0.139 (t +4.5, better 19/25), MI -25.029 (t -3.3, better 8/25)
+  Agentic-RA minus Rule-Based: HV -0.049 (t -1.6, better 9/25), speed -0.004 (t -0.2, better 11/25), NLPD +0.327 (t +1.7, better 13/25), cov90 -0.010 (t -0.8, better 13/25), MI -42.115 (t -8.1, better 1/25)
+  Agentic-RA minus Fixed-Mixed: HV +0.025 (t +0.8, better 14/25), speed +0.004 (t +0.2, better 18/25), NLPD +0.290 (t +1.4, better 7/25), cov90 -0.013 (t -1.1, better 10/25), MI +7.941 (t +1.9, better 17/25)
+  Agentic-RA minus Random-12pct-IVR: HV -0.004 (t -0.1, better 12/25), speed +0.002 (t +0.1, better 12/25), NLPD +0.327 (t +1.6, better 10/25), cov90 -0.017 (t -1.1, better 10/25), MI -30.018 (t -6.5, better 2/25)
+  Agentic-RA minus Random-25pct-IVR: HV +0.033 (t +0.9, better 14/25), speed +0.001 (t +0.0, better 14/25), NLPD -0.062 (t -0.3, better 16/25), cov90 -0.001 (t -0.1, better 14/25), MI -19.105 (t -3.7, better 6/25)
+  Agentic-RA minus Random-50pct-IVR: HV +0.061 (t +2.2, better 14/25), speed +0.006 (t +0.4, better 15/25), NLPD +0.390 (t +1.7, better 7/25), cov90 -0.018 (t -1.4, better 11/25), MI +12.307 (t +2.9, better 19/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.045 (t +1.4, better 15/25), speed +0.010 (t +0.6, better 14/25), NLPD +0.585 (t +2.9, better 8/25), cov90 -0.036 (t -2.6, better 8/25), MI +34.614 (t +9.4, better 25/25)
+  Agentic-RA minus Seq-22: HV -0.103 (t -3.3, better 6/25), speed -0.043 (t -2.0, better 9/25), NLPD -0.591 (t -0.8, better 11/25), cov90 -0.007 (t -0.3, better 12/25), MI -46.600 (t -9.1, better 1/25)
+
+=== Magnets-MAIN, stock 1.0: agent n=25, IVR share 0.52 (range 0.45-0.62), fallbacks 0
+                     HV  speed   NLPD  cov90       MI
+strategy                                             
+Agentic-RA        0.832  0.744  0.613  0.782  154.082
+Fixed-Mixed       0.834  0.721  0.554  0.808  144.852
+Random-25pct-IVR  0.837  0.756  0.706  0.779  210.089
+Random-50pct-IVR  0.832  0.745  0.663  0.786  162.307
+Random-75pct-IVR  0.824  0.717  0.379  0.831   91.597
+Rule-Based        0.825  0.745  0.875  0.758  200.764
+qEHVI             0.826  0.740  1.052  0.754  201.960
+qEHVI-depletion   0.826  0.747  0.801  0.795  235.643
+  Agentic-RA minus qEHVI: HV +0.007 (t +0.7, better 13/25), speed +0.004 (t +0.3, better 10/25), NLPD -0.438 (t -4.8, better 21/25), cov90 +0.028 (t +2.0, better 16/25), MI -47.878 (t -4.1, better 4/25)
+  Agentic-RA minus Rule-Based: HV +0.007 (t +0.8, better 11/25), speed -0.002 (t -0.2, better 10/25), NLPD -0.261 (t -3.6, better 18/25), cov90 +0.024 (t +1.8, better 14/25), MI -46.682 (t -6.3, better 2/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.002 (t -0.2, better 11/25), speed +0.023 (t +2.4, better 18/25), NLPD +0.059 (t +1.3, better 10/25), cov90 -0.026 (t -2.6, better 8/25), MI +9.230 (t +1.0, better 13/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.004 (t -0.5, better 12/25), speed -0.012 (t -1.4, better 10/25), NLPD -0.093 (t -1.6, better 16/25), cov90 +0.003 (t +0.3, better 14/25), MI -56.007 (t -5.1, better 3/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.000 (t -0.0, better 11/25), speed -0.001 (t -0.1, better 12/25), NLPD -0.050 (t -0.6, better 13/25), cov90 -0.004 (t -0.3, better 13/25), MI -8.225 (t -0.9, better 9/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.008 (t +1.3, better 11/25), speed +0.026 (t +3.1, better 19/25), NLPD +0.235 (t +4.2, better 4/25), cov90 -0.049 (t -3.9, better 3/25), MI +62.484 (t +12.3, better 25/25)
+  Agentic-RA minus qEHVI-depletion: HV +0.007 (t +0.7, better 16/25), speed -0.004 (t -0.3, better 13/25), NLPD -0.188 (t -2.9, better 18/25), cov90 -0.013 (t -1.0, better 11/25), MI -81.561 (t -5.8, better 4/25)
+
+=== MP-D_MAIN, stock 1.0: agent n=25, IVR share 0.68 (range 0.57-0.78), fallbacks 0
+                     HV  speed   NLPD  cov90      MI
+strategy                                            
+Agentic-RA        0.922  0.803 -0.047  0.871  67.935
+Fixed-Mixed       0.929  0.730  0.017  0.874  79.068
+Random-25pct-IVR  0.945  0.820  0.199  0.860  85.066
+Random-50pct-IVR  0.934  0.800  0.060  0.870  77.174
+Random-75pct-IVR  0.908  0.772 -0.068  0.878  61.246
+Rule-Based        0.945  0.823  0.270  0.866  85.673
+qEHVI             0.949  0.827  0.447  0.861  79.919
+qEHVI-depletion   0.946  0.821  0.442  0.859  75.181
+  Agentic-RA minus qEHVI: HV -0.027 (t -4.9, better 1/25), speed -0.024 (t -2.8, better 5/25), NLPD -0.494 (t -16.9, better 25/25), cov90 +0.010 (t +0.9, better 14/25), MI -11.984 (t -4.8, better 5/25)
+  Agentic-RA minus Rule-Based: HV -0.023 (t -4.4, better 3/25), speed -0.020 (t -2.2, better 7/25), NLPD -0.318 (t -15.7, better 25/25), cov90 +0.005 (t +0.6, better 15/25), MI -17.739 (t -6.6, better 2/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.008 (t -2.9, better 7/25), speed +0.073 (t +11.7, better 25/25), NLPD -0.064 (t -2.8, better 16/25), cov90 -0.003 (t -0.2, better 13/25), MI -11.133 (t -4.4, better 5/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.023 (t -8.9, better 1/25), speed -0.017 (t -3.0, better 8/25), NLPD -0.246 (t -9.9, better 25/25), cov90 +0.011 (t +1.0, better 15/25), MI -17.131 (t -6.4, better 2/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.012 (t -3.3, better 5/25), speed +0.004 (t +0.6, better 13/25), NLPD -0.107 (t -5.2, better 22/25), cov90 +0.001 (t +0.1, better 11/25), MI -9.240 (t -3.6, better 8/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.014 (t +3.2, better 19/25), speed +0.031 (t +3.1, better 21/25), NLPD +0.020 (t +0.9, better 11/25), cov90 -0.007 (t -0.7, better 11/25), MI +6.689 (t +2.7, better 17/25)
+  Agentic-RA minus qEHVI-depletion: HV -0.025 (t -5.0, better 1/25), speed -0.018 (t -1.9, better 9/25), NLPD -0.489 (t -20.2, better 25/25), cov90 +0.011 (t +1.3, better 17/25), MI -7.247 (t -3.5, better 5/25)
+
+=== SYN-PEAKS_MAIN, stock 1.0: agent n=25, IVR share 0.51 (range 0.38-0.59), fallbacks 0
+                     HV  speed   NLPD  cov90       MI
+strategy                                             
+Agentic-RA        0.533  0.456  0.464  0.900  153.013
+Fixed-Mixed       0.535  0.468  0.211  0.918  171.450
+Random-25pct-IVR  0.555  0.475  0.335  0.914  218.898
+Random-50pct-IVR  0.523  0.469  0.195  0.928  161.286
+Random-75pct-IVR  0.526  0.464  0.226  0.918  103.715
+Rule-Based        0.585  0.471  0.602  0.906  241.718
+qEHVI             0.579  0.437  1.153  0.831  232.440
+qEHVI-depletion   0.581  0.441  0.899  0.870  205.275
+  Agentic-RA minus qEHVI: HV -0.046 (t -1.7, better 9/25), speed +0.019 (t +1.4, better 15/25), NLPD -0.689 (t -3.8, better 20/25), cov90 +0.069 (t +4.4, better 20/25), MI -79.427 (t -8.7, better 1/25)
+  Agentic-RA minus Rule-Based: HV -0.052 (t -2.0, better 7/25), speed -0.015 (t -1.1, better 9/25), NLPD -0.138 (t -0.5, better 11/25), cov90 -0.006 (t -0.4, better 11/25), MI -88.705 (t -11.6, better 0/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.002 (t -0.1, better 10/25), speed -0.012 (t -0.6, better 10/25), NLPD +0.252 (t +1.4, better 12/25), cov90 -0.018 (t -1.4, better 10/25), MI -18.437 (t -3.1, better 7/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.022 (t -0.9, better 11/25), speed -0.019 (t -1.1, better 12/25), NLPD +0.128 (t +0.9, better 15/25), cov90 -0.013 (t -1.2, better 11/25), MI -65.885 (t -6.8, better 2/25)
+  Agentic-RA minus Random-50pct-IVR: HV +0.010 (t +0.4, better 12/25), speed -0.013 (t -0.8, better 12/25), NLPD +0.268 (t +1.5, better 8/25), cov90 -0.027 (t -2.4, better 7/25), MI -8.273 (t -1.1, better 10/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.006 (t +0.3, better 16/25), speed -0.007 (t -0.5, better 13/25), NLPD +0.238 (t +2.0, better 10/25), cov90 -0.017 (t -1.4, better 10/25), MI +49.298 (t +10.1, better 25/25)
+  Agentic-RA minus qEHVI-depletion: HV -0.048 (t -2.1, better 6/25), speed +0.015 (t +1.0, better 14/25), NLPD -0.436 (t -2.4, better 20/25), cov90 +0.030 (t +2.1, better 19/25), MI -52.262 (t -8.6, better 0/25)
+
+=== Magnets-MAIN, stock 1.25: agent n=25, IVR share 0.46 (range 0.39-0.51), fallbacks 0
+                     HV  speed   NLPD  cov90       MI
+strategy                                             
+Agentic-RA        0.841  0.750  0.543  0.799   95.282
+Fixed-Mixed       0.848  0.729  0.519  0.819   97.740
+Random-25pct-IVR  0.848  0.765  0.663  0.788  135.967
+Random-50pct-IVR  0.839  0.750  0.505  0.802   97.946
+Random-75pct-IVR  0.825  0.720  0.354  0.838   68.625
+Rule-Based        0.839  0.759  0.986  0.761  157.474
+qEHVI             0.845  0.759  1.004  0.758  189.870
+qEHVI-depletion   0.849  0.757  0.913  0.781  134.048
+  Agentic-RA minus qEHVI: HV -0.004 (t -0.4, better 12/25), speed -0.009 (t -0.8, better 7/25), NLPD -0.461 (t -5.0, better 21/25), cov90 +0.041 (t +2.7, better 16/25), MI -94.588 (t -12.9, better 0/25)
+  Agentic-RA minus Rule-Based: HV +0.002 (t +0.2, better 11/25), speed -0.009 (t -0.9, better 10/25), NLPD -0.443 (t -3.2, better 18/25), cov90 +0.039 (t +2.5, better 16/25), MI -62.192 (t -10.2, better 1/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.007 (t -0.9, better 13/25), speed +0.021 (t +2.4, better 16/25), NLPD +0.024 (t +0.4, better 12/25), cov90 -0.020 (t -1.9, better 11/25), MI -2.459 (t -0.8, better 9/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.008 (t -0.9, better 10/25), speed -0.016 (t -1.8, better 10/25), NLPD -0.120 (t -1.8, better 16/25), cov90 +0.012 (t +1.0, better 13/25), MI -40.685 (t -5.8, better 3/25)
+  Agentic-RA minus Random-50pct-IVR: HV +0.002 (t +0.2, better 16/25), speed -0.000 (t -0.0, better 14/25), NLPD +0.038 (t +0.8, better 10/25), cov90 -0.002 (t -0.2, better 12/25), MI -2.664 (t -0.7, better 10/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.016 (t +2.3, better 16/25), speed +0.030 (t +3.6, better 19/25), NLPD +0.189 (t +4.1, better 5/25), cov90 -0.038 (t -3.8, better 7/25), MI +26.657 (t +13.4, better 25/25)
+  Agentic-RA minus qEHVI-depletion: HV -0.008 (t -0.9, better 9/25), speed -0.007 (t -0.8, better 11/25), NLPD -0.370 (t -5.8, better 21/25), cov90 +0.019 (t +1.7, better 14/25), MI -38.766 (t -5.2, better 4/25)
+
+=== MP-D_MAIN, stock 1.25: agent n=25, IVR share 0.67 (range 0.60-0.75), fallbacks 0
+                     HV  speed   NLPD  cov90       MI
+strategy                                             
+Agentic-RA        0.928  0.814 -0.081  0.881   70.925
+Fixed-Mixed       0.951  0.763 -0.007  0.885   99.752
+Random-25pct-IVR  0.956  0.845  0.146  0.871  103.438
+Random-50pct-IVR  0.947  0.825 -0.021  0.883   88.643
+Random-75pct-IVR  0.915  0.781 -0.091  0.883   62.560
+Rule-Based        0.957  0.847  0.284  0.870  103.269
+qEHVI             0.958  0.853  0.413  0.869   94.300
+qEHVI-depletion   0.960  0.849  0.386  0.879   91.198
+  Agentic-RA minus qEHVI: HV -0.030 (t -5.4, better 1/25), speed -0.039 (t -6.0, better 3/25), NLPD -0.495 (t -25.0, better 25/25), cov90 +0.012 (t +1.1, better 15/25), MI -23.375 (t -8.5, better 2/25)
+  Agentic-RA minus Rule-Based: HV -0.029 (t -5.3, better 1/25), speed -0.032 (t -4.4, better 4/25), NLPD -0.365 (t -26.4, better 25/25), cov90 +0.011 (t +1.3, better 17/25), MI -32.344 (t -9.8, better 1/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.023 (t -7.5, better 2/25), speed +0.051 (t +8.5, better 24/25), NLPD -0.075 (t -4.5, better 20/25), cov90 -0.003 (t -0.4, better 12/25), MI -28.827 (t -11.2, better 0/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.028 (t -9.7, better 0/25), speed -0.031 (t -6.0, better 2/25), NLPD -0.227 (t -14.0, better 25/25), cov90 +0.011 (t +1.2, better 14/25), MI -32.513 (t -10.8, better 0/25)
+  Agentic-RA minus Random-50pct-IVR: HV -0.018 (t -5.3, better 3/25), speed -0.011 (t -1.7, better 9/25), NLPD -0.060 (t -3.3, better 18/25), cov90 -0.001 (t -0.1, better 14/25), MI -17.718 (t -6.3, better 3/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.013 (t +2.6, better 16/25), speed +0.033 (t +3.3, better 21/25), NLPD +0.010 (t +0.5, better 11/25), cov90 -0.002 (t -0.2, better 11/25), MI +8.365 (t +3.0, better 18/25)
+  Agentic-RA minus qEHVI-depletion: HV -0.032 (t -5.3, better 1/25), speed -0.035 (t -4.0, better 3/25), NLPD -0.468 (t -24.1, better 25/25), cov90 +0.002 (t +0.3, better 12/25), MI -20.273 (t -6.7, better 3/25)
+
+=== SYN-PEAKS_MAIN, stock 1.25: agent n=25, IVR share 0.45 (range 0.35-0.56), fallbacks 0
+                     HV  speed   NLPD  cov90       MI
+strategy                                             
+Agentic-RA        0.552  0.456  0.465  0.900  131.136
+Fixed-Mixed       0.577  0.472  0.314  0.911  131.870
+Random-25pct-IVR  0.567  0.477  0.516  0.911  174.483
+Random-50pct-IVR  0.520  0.469  0.330  0.905  119.803
+Random-75pct-IVR  0.533  0.465  0.239  0.918   90.638
+Rule-Based        0.623  0.479  0.555  0.899  201.907
+qEHVI             0.560  0.435  1.361  0.839  202.216
+qEHVI-depletion   0.594  0.448  1.661  0.837  177.748
+  Agentic-RA minus qEHVI: HV -0.009 (t -0.2, better 12/25), speed +0.021 (t +1.4, better 15/25), NLPD -0.896 (t -3.3, better 19/25), cov90 +0.061 (t +3.0, better 18/25), MI -71.080 (t -9.9, better 0/25)
+  Agentic-RA minus Rule-Based: HV -0.071 (t -2.1, better 9/25), speed -0.022 (t -1.7, better 6/25), NLPD -0.090 (t -0.7, better 15/25), cov90 +0.001 (t +0.1, better 10/25), MI -70.771 (t -9.2, better 0/25)
+  Agentic-RA minus Fixed-Mixed: HV -0.025 (t -0.9, better 11/25), speed -0.015 (t -0.8, better 12/25), NLPD +0.150 (t +1.1, better 9/25), cov90 -0.011 (t -0.8, better 11/25), MI -0.734 (t -0.1, better 12/25)
+  Agentic-RA minus Random-25pct-IVR: HV -0.015 (t -0.4, better 14/25), speed -0.021 (t -1.2, better 11/25), NLPD -0.051 (t -0.3, better 12/25), cov90 -0.011 (t -0.8, better 11/25), MI -43.347 (t -5.5, better 5/25)
+  Agentic-RA minus Random-50pct-IVR: HV +0.032 (t +1.2, better 14/25), speed -0.013 (t -0.9, better 13/25), NLPD +0.135 (t +0.8, better 6/25), cov90 -0.005 (t -0.4, better 12/25), MI +11.333 (t +2.4, better 19/25)
+  Agentic-RA minus Random-75pct-IVR: HV +0.019 (t +0.6, better 14/25), speed -0.009 (t -0.6, better 13/25), NLPD +0.226 (t +1.7, better 9/25), cov90 -0.018 (t -1.4, better 10/25), MI +40.499 (t +9.4, better 25/25)
+  Agentic-RA minus qEHVI-depletion: HV -0.042 (t -1.4, better 10/25), speed +0.009 (t +0.5, better 13/25), NLPD -1.197 (t -2.7, better 16/25), cov90 +0.063 (t +3.1, better 18/25), MI -46.612 (t -9.0, better 1/25)
