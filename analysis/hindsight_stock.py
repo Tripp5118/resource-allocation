@@ -2,8 +2,9 @@
 
 For each problem and condition: per seed, take the best final HV ratio among the strategies after the fact, average
 over seeds, and subtract the best single strategy's average. This is an upper bound on what any allocator choosing
-among these strategies per run could gain; it is inflated by run-to-run noise, equally in each condition since the
-strategy set and seeds match. Logged last rows (they leave out the final batch) in every condition.
+among these strategies per run could gain. Runs are deterministic, so it is real per seed but picked after the fact,
+and it covers only these strategies, not all decision sequences. Logged last rows (they leave out the final batch).
+Superseded by section C5 of analysis/claims.py, which uses the refit values.
 Usage: python analysis/hindsight_stock.py  -> figures/v4/hindsight_stock.txt"""
 import glob
 import re

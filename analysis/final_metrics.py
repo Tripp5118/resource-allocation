@@ -82,7 +82,8 @@ def finished(f, exp):
     problems when its last convergence row has been written; use the evaluation count of the full budget."""
     n = len(pd.read_csv(f))
     full = EXPERIMENTS[exp]["init_n"] + EXPERIMENTS[exp]["iters"] * EXPERIMENTS[exp]["total_batch_size"]
-    return n == full or "BUDGET" in exp or "DUAL" in exp
+    # stock runs end early when the feasible pool runs out; call only on stock folders whose queues are done
+    return n == full or "BUDGET" in exp or "DUAL" in exp or "/stock_" in f
 
 
 if __name__ == "__main__":
