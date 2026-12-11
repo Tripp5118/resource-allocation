@@ -1,0 +1,223 @@
+Wider version of feature_search.py, plus planted signals to check that the search finds real ones.
+
+1150 runs, 38913 decisions, 70 base features + 472 history features = 542.
+Round one: 710469 features; round two: 326826 three-way features from 201 round-one seeds.
+Top 50 per outcome and round tested on confirmation seeds, Bonferroni over 600.
+
+Real outcomes (r = correlation with the per-decision effect of one more IVR point):
+  dHV_1      round 1: top disc |r| 0.133 (shuffled-k null, round one: 0.036), its conf r +0.117; 50/50 survive; corr(disc r, conf r) over all features +0.92
+  dHV_1      round 2: top disc |r| 0.135 (shuffled-k null, round one: 0.036), its conf r +0.119; 50/50 survive; corr(disc r, conf r) over all features +0.91
+  dHV_3      round 1: top disc |r| 0.067 (shuffled-k null, round one: 0.040), its conf r +0.040; 40/50 survive; corr(disc r, conf r) over all features +0.61
+  dHV_3      round 2: top disc |r| 0.073 (shuffled-k null, round one: 0.040), its conf r +0.035; 39/50 survive; corr(disc r, conf r) over all features +0.60
+  dHV_8      round 1: top disc |r| 0.060 (shuffled-k null, round one: 0.038), its conf r -0.006; 2/50 survive; corr(disc r, conf r) over all features +0.34
+  dHV_8      round 2: top disc |r| 0.066 (shuffled-k null, round one: 0.038), its conf r -0.018; 1/50 survive; corr(disc r, conf r) over all features +0.44
+  dHV_end    round 1: top disc |r| 0.049 (shuffled-k null, round one: 0.041), its conf r +0.006; 6/50 survive; corr(disc r, conf r) over all features +0.38
+  dHV_end    round 2: top disc |r| 0.055 (shuffled-k null, round one: 0.041), its conf r +0.003; 11/50 survive; corr(disc r, conf r) over all features +0.44
+  dNLPD_1    round 1: top disc |r| 0.072 (shuffled-k null, round one: 0.037), its conf r +0.003; 17/50 survive; corr(disc r, conf r) over all features +0.12
+  dNLPD_1    round 2: top disc |r| 0.081 (shuffled-k null, round one: 0.037), its conf r -0.007; 0/50 survive; corr(disc r, conf r) over all features +0.23
+  dNLPD_3    round 1: top disc |r| 0.057 (shuffled-k null, round one: 0.034), its conf r -0.005; 6/50 survive; corr(disc r, conf r) over all features +0.16
+  dNLPD_3    round 2: top disc |r| 0.062 (shuffled-k null, round one: 0.034), its conf r -0.006; 4/50 survive; corr(disc r, conf r) over all features +0.06
+  dNLPD_8    round 1: top disc |r| 0.055 (shuffled-k null, round one: 0.045), its conf r -0.032; 11/50 survive; corr(disc r, conf r) over all features +0.21
+  dNLPD_8    round 2: top disc |r| 0.068 (shuffled-k null, round one: 0.045), its conf r -0.007; 0/50 survive; corr(disc r, conf r) over all features +0.16
+  dNLPD_end  round 1: top disc |r| 0.047 (shuffled-k null, round one: 0.033), its conf r -0.016; 6/50 survive; corr(disc r, conf r) over all features +0.05
+  dNLPD_end  round 2: top disc |r| 0.053 (shuffled-k null, round one: 0.033), its conf r -0.007; 2/50 survive; corr(disc r, conf r) over all features +0.23
+  dCOV_1     round 1: top disc |r| 0.059 (shuffled-k null, round one: 0.036), its conf r +0.022; 11/50 survive; corr(disc r, conf r) over all features +0.29
+  dCOV_1     round 2: top disc |r| 0.066 (shuffled-k null, round one: 0.036), its conf r +0.007; 16/50 survive; corr(disc r, conf r) over all features +0.28
+  dCOV_3     round 1: top disc |r| 0.051 (shuffled-k null, round one: 0.036), its conf r +0.002; 0/50 survive; corr(disc r, conf r) over all features +0.27
+  dCOV_3     round 2: top disc |r| 0.068 (shuffled-k null, round one: 0.036), its conf r +0.026; 0/50 survive; corr(disc r, conf r) over all features +0.06
+  dCOV_8     round 1: top disc |r| 0.058 (shuffled-k null, round one: 0.047), its conf r -0.004; 0/50 survive; corr(disc r, conf r) over all features +0.02
+  dCOV_8     round 2: top disc |r| 0.067 (shuffled-k null, round one: 0.047), its conf r -0.012; 0/50 survive; corr(disc r, conf r) over all features +0.06
+  dCOV_end   round 1: top disc |r| 0.053 (shuffled-k null, round one: 0.038), its conf r +0.012; 0/50 survive; corr(disc r, conf r) over all features -0.32
+  dCOV_end   round 2: top disc |r| 0.060 (shuffled-k null, round one: 0.038), its conf r +0.021; 0/50 survive; corr(disc r, conf r) over all features -0.06
+
+Best survivors per outcome (top 5 by confirmation p) and the value of the rule 'k = 2 when the feature
+is on its good side of the discovery median, else 0', minus the better constant, on confirmation seeds:
+  dCOV_1     z(opt1_p_improve) - z(hv_gain_lag1~vs_typical)                                             r disc -0.052 conf -0.051 (p 4e-12)  rule -0.0012 +- 0.0010
+  dCOV_1     z(opt1_p_improve) - z(hv_gain_rel_lag1~vs_typical)                                         r disc -0.050 conf -0.051 (p 4e-12)  rule -0.0018 +- 0.0010
+  dCOV_1     z(opt0_p_improve) - z(hv_gain_rel_lag1~vs_typical)                                         r disc -0.057 conf -0.046 (p 6e-10)  rule -0.0016 +- 0.0011
+  dCOV_1     z(opt0_p_improve) - z(hv_gain_lag1~vs_typical)                                             r disc -0.057 conf -0.044 (p 3e-09)  rule -0.0018 +- 0.0011
+  dCOV_1     z(hv_gain_rel_lag1~vs_typical) - z(opt0_p_improve~vs_typical)                              r disc +0.057 conf +0.042 (p 1e-08)  rule -0.0015 +- 0.0011
+  dHV_1      z(log best_score) - z(log opt1_ehvi)                                                       r disc +0.125 conf +0.139 (p 3e-78)  rule -0.0017 +- 0.0005
+  dHV_1      z(log best_score) - z(log opt0_ehvi)                                                       r disc +0.125 conf +0.139 (p 3e-78)  rule -0.0017 +- 0.0005
+  dHV_1      z(log best_score) - z(log opt0_ehvi~runmean)                                               r disc +0.128 conf +0.137 (p 3e-76)  rule -0.0023 +- 0.0006
+  dHV_1      z(log best_score) - z(log opt1_ehvi~runmean)                                               r disc +0.126 conf +0.136 (p 2e-75)  rule -0.0024 +- 0.0006
+  dHV_1      z(best_score) - z(opt0_ehvi~runmean)                                                       r disc +0.129 conf +0.135 (p 1e-74)  rule -0.0023 +- 0.0005
+  dHV_3      z(best_score) - z(opt0_ehvi~runmean)                                                       r disc +0.063 conf +0.047 (p 1e-09)  rule -0.0017 +- 0.0011
+  dHV_3      z(best_score) - z(opt1_ehvi~runmean)                                                       r disc +0.062 conf +0.047 (p 1e-09)  rule -0.0017 +- 0.0011
+  dHV_3      z(best_score~vs_typical) - z(opt1_var_red_front~runmean)                                   r disc +0.062 conf +0.046 (p 2e-09)  rule -0.0022 +- 0.0014
+  dHV_3      z(best_score~vs_typical) - z(opt0_var_red_front~runmean)                                   r disc +0.065 conf +0.045 (p 3e-09)  rule -0.0028 +- 0.0015
+  dHV_3      z(log best_score) - z(log opt0_ehvi~runmean)                                               r disc +0.063 conf +0.044 (p 1e-08)  rule -0.0021 +- 0.0011
+  dHV_8      z[ls_change~d2 * opt0_ehvi~d2] - z(best_score)                                             r disc -0.060 conf -0.053 (p 3e-10)  rule -0.0002 +- 0.0030
+  dHV_8      ls_change~d2 * opt0_ehvi~d2                                                                r disc -0.051 conf -0.036 (p 5e-05)  rule +0.0028 +- 0.0034
+  dHV_8      z(best_score) + z(hv_gain_rel_lag1~runmean)                                                r disc +0.048 conf +0.033 (p 8e-05)  rule +0.0009 +- 0.0026
+  dHV_end    z[(r(opt0_var_red_far~vs_typical)-.5)*(r(opt2_var_red_far~runmean)-.5)] - z(share_so_far)  r disc -0.050 conf -0.040 (p 6e-08)  rule -0.0019 +- 0.0039
+  dHV_end    z[(r(opt0_var_red_far~vs_typical)-.5)*(r(opt2_var_red~runmean)-.5)] - z(share_so_far)      r disc -0.050 conf -0.039 (p 7e-08)  rule -0.0017 +- 0.0039
+  dHV_end    [(r(hv_measured)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] * r(ivr_dist_max)              r disc +0.052 conf +0.037 (p 2e-07)  rule +0.0022 +- 0.0031
+  dHV_end    [(r(hv_measured~ewm)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] * r(ivr_dist_max)          r disc +0.051 conf +0.036 (p 4e-07)  rule +0.0009 +- 0.0031
+  dHV_end    z(share_so_far) + z(best_score~vs_typical)                                                 r disc +0.044 conf +0.036 (p 7e-07)  rule -0.0020 +- 0.0031
+  dNLPD_1    z(hv_gain_rel_lag1~slope4) - z(opt0_ehvi~vs_typical)                                       r disc -0.064 conf -0.052 (p 7e-11)  rule -0.0594 +- 0.0754
+  dNLPD_1    hv_gain_lag1~vs_typical * budget_remaining~slope4                                          r disc +0.059 conf +0.050 (p 3e-10)  rule -0.0405 +- 0.0738
+  dNLPD_1    z(hv_gain_rel_lag1~slope4) - z(opt1_ehvi~vs_typical)                                       r disc -0.060 conf -0.050 (p 4e-10)  rule -0.0617 +- 0.0754
+  dNLPD_1    z(hv_gain_lag1~slope4) - z(opt0_ehvi~vs_typical)                                           r disc -0.064 conf -0.049 (p 5e-10)  rule -0.0545 +- 0.0759
+  dNLPD_1    hv_gain_lag1~vs_typical * time_remaining~slope4                                            r disc +0.062 conf +0.049 (p 7e-10)  rule -0.0405 +- 0.0738
+  dNLPD_3    z(mean_score~d2) + z(hit_exploit~lag2)                                                     r disc -0.045 conf -0.051 (p 2e-10)  rule -0.0523 +- 0.0307
+  dNLPD_3    z[z(hit_exploit~ewm) + z(ivr_dist_max~vs_runmean)] + z(mean_score~d2)                      r disc -0.053 conf -0.042 (p 1e-07)  rule -0.0560 +- 0.0306
+  dNLPD_3    hv_gain_rel_lag1~vs_typical * ivr_dist_mean~vs_typical                                     r disc -0.044 conf -0.039 (p 5e-07)  rule +0.0512 +- 0.0222
+  dNLPD_3    z[z(hit_exploit) + z(ivr_dist_max~vs_runmean)] + z(mean_score~d2)                          r disc -0.054 conf -0.040 (p 5e-07)  rule -0.0571 +- 0.0305
+  dNLPD_3    front_added_lag1~vs_runmean * opt1_var_red_front~vs_typical                                r disc +0.044 conf +0.036 (p 3e-06)  rule +0.0546 +- 0.0686
+  dNLPD_8    (r(mean_score)-.5)*(r(time_remaining~ewm)-.5)                                              r disc -0.045 conf -0.036 (p 2e-05)  rule -0.3465 +- 0.3536
+  dNLPD_8    (r(mean_score)-.5)*(r(budget_remaining~ewm)-.5)                                            r disc -0.045 conf -0.036 (p 2e-05)  rule -0.3465 +- 0.3536
+  dNLPD_8    (r(mean_score)-.5)*(r(budget_remaining~runmean)-.5)                                        r disc -0.045 conf -0.036 (p 2e-05)  rule -0.3465 +- 0.3536
+  dNLPD_8    (r(mean_score)-.5)*(r(budget_remaining)-.5)                                                r disc -0.045 conf -0.036 (p 2e-05)  rule -0.3465 +- 0.3536
+  dNLPD_8    (r(mean_score)-.5)*(r(time_remaining)-.5)                                                  r disc -0.045 conf -0.036 (p 2e-05)  rule -0.3465 +- 0.3536
+  dNLPD_end  (r(opt2_var_red_front~vs_typical)-.5)*(r(qehvi_dist_min~runmean)-.5)                       r disc +0.041 conf +0.035 (p 9e-07)  rule -0.2134 +- 0.2010
+  dNLPD_end  (r(opt2_var_red_front~vs_typical)-.5)*(r(qehvi_dist_mean~runmean)-.5)                      r disc +0.042 conf +0.035 (p 1e-06)  rule -0.2103 +- 0.2004
+  dNLPD_end  z(pool_var_change~vs_runmean) - z(opt2_var_red_front~vs_typical)                           r disc -0.040 conf -0.034 (p 4e-06)  rule +0.2015 +- 0.1457
+  dNLPD_end  z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] + z(stock_removed~ r disc +0.049 conf +0.033 (p 5e-06)  rule -0.2085 +- 0.2047
+  dNLPD_end  (r(opt2_var_red_front~vs_typical)-.5)*(r(qehvi_dist_min~ewm)-.5)                           r disc +0.040 conf +0.033 (p 5e-06)  rule -0.0759 +- 0.2442
+
+Transfer, round one (discover on two families, test on the third; top 10, Bonferroni over 10 x outcomes):
+  held out MP: 27 of 120 survive: dHV_1 z(best_score) + z(ls_mean~runmean) (+0.078 -> +0.175); dHV_1 z(best_score~vs_typical) + z(ls_mean~ewm) (+0.079 -> +0.110); dHV_1 z(log best_score) + z(log ls_mean~ewm) (+0.078 -> +0.179); dHV_1 best_score * ls_mean (+0.080 -> +0.101); dHV_1 z(best_score) + z(ls_mean) (+0.079 -> +0.155); dHV_1 best_score * ls_mean~ewm (+0.079 -> +0.137)
+  held out Magnets: 21 of 120 survive: dHV_1 z(log best_score) - z(log opt1_ehvi) (+0.159 -> +0.087); dHV_1 hit_exploit~ewm / opt0_ehvi (+0.161 -> +0.060); dHV_1 z(log mean_score~ewm) - z(log opt0_var_red_front~ewm) (+0.158 -> +0.070); dHV_1 hit_exploit~ewm / opt1_ehvi (+0.160 -> +0.059); dHV_1 hit_exploit / opt0_ehvi (+0.160 -> +0.063); dHV_1 hit_exploit / opt1_ehvi (+0.160 -> +0.062)
+  held out SYN: 15 of 120 survive: dHV_3 z(best_score~vs_typical) - z(opt0_var_red_front~runmean) (+0.062 -> +0.045); dHV_8 (r(budget_remaining~d1)-.5)*(r(budget_remaining~d2)-.5) (+0.049 -> +0.053); dHV_8 |r(budget_remaining~d2)-.5| (+0.049 -> +0.053); dHV_8 |r(time_remaining~d2)-.5| (+0.047 -> +0.053); dNLPD_8 z(hv_gain_lag1~vs_typical) - z(budget_remaining~slope4) (-0.041 -> -0.047); dNLPD_8 z(hv_gain_lag1~vs_typical) - z(time_remaining~slope4) (-0.042 -> -0.047)
+
+Planted signals. beta is the added effect of one IVR point on the outcome, + where f is above its median and -
+below (median over problems, outcome units). 'found' = the top discovery feature survives on confirmation and ranks
+rows like f (|rank corr| > 0.7). rule = value of the rule built on the top survivor; truth = the rule built on f.
+
+  single ls_min -> dHV_end
+    c 0.01 beta 0.0011: survivor, other feature  rank corr 0.01  rule -0.0006 +- 0.0038  truth -0.0041 +- 0.0037  [z[(r(pareto_size~runmean)-.5)*(r(opt0_var_red_far~vs_typical]
+    c 0.02 beta 0.0022: survivor, other feature  rank corr 0.16  rule -0.0000 +- 0.0039  truth -0.0030 +- 0.0036  [z[z(k_lag2) + z(best_score~vs_typical)] + z(ls_max~lag2)]
+    c 0.04 beta 0.0045: survivor, other feature  rank corr 0.27  rule -0.0025 +- 0.0038  truth -0.0008 +- 0.0036  [z[z(k_lag2) - z(front_spread~vs_typical)] + z(ls_max~lag2)]
+    c 0.08 beta 0.009: FOUND                    rank corr 0.71  rule +0.0055 +- 0.0036  truth +0.0036 +- 0.0035
+    c 0.16 beta 0.018: FOUND                    rank corr 0.81  rule +0.0111 +- 0.0038  truth +0.0124 +- 0.0035
+    c 0.32 beta 0.036: FOUND                    rank corr 0.89  rule +0.0221 +- 0.0044  truth +0.0300 +- 0.0035
+  single ls_min -> dNLPD_end
+    c 0.01 beta 0.0056: survivor, other feature  rank corr 0.00  rule -0.2157 +- 0.2052  truth +0.2173 +- 0.1488  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.02 beta 0.011: survivor, other feature  rank corr 0.31  rule +0.1920 +- 0.1399  truth +0.2308 +- 0.1497  [z[z(log pool_var~ewm) - z(log opt2_entropy~lag2)] - z(front_]
+    c 0.04 beta 0.022: survivor, other feature  rank corr 0.42  rule +0.1414 +- 0.0939  truth +0.2577 +- 0.1514  [z[z(hv_gain_rel_lag1~slope4) + z(ls_mean~lag2)] - z(opt2_ehv]
+    c 0.08 beta 0.045: FOUND                    rank corr 0.76  rule +0.2732 +- 0.1494  truth +0.3117 +- 0.1551
+    c 0.16 beta 0.089: FOUND                    rank corr 0.89  rule +0.3181 +- 0.1607  truth +0.4196 +- 0.1628
+    c 0.32 beta 0.18: FOUND                    rank corr 0.89  rule +0.4654 +- 0.1775  truth +0.6355 +- 0.1795
+  single ls_min -> dCOV_8
+    c 0.01 beta 0.00071: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0029 +- 0.0021
+    c 0.02 beta 0.0014: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0036 +- 0.0021
+    c 0.04 beta 0.0029: survivor, other feature  rank corr 0.63  rule +0.0024 +- 0.0016  truth +0.0050 +- 0.0021  [z[noise_mean~vs_runmean * opt2_ehvi~vs_typical] + z(ls_min~e]
+    c 0.08 beta 0.0057: survivor, other feature  rank corr 0.68  rule +0.0066 +- 0.0022  truth +0.0078 +- 0.0021  [z[z(log best_score~lag2) + z(log opt2_p_improve~runmean)] + ]
+    c 0.16 beta 0.011: FOUND                    rank corr 0.73  rule +0.0082 +- 0.0018  truth +0.0134 +- 0.0022
+    c 0.32 beta 0.023: FOUND                    rank corr 0.79  rule +0.0146 +- 0.0028  truth +0.0237 +- 0.0024
+  ratio pool_var / opt0_ehvi -> dHV_end
+    c 0.01 beta 0.0011: survivor, other feature  rank corr 0.03  rule +0.0022 +- 0.0031  truth -0.0039 +- 0.0034  [[(r(hv_measured)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] ]
+    c 0.02 beta 0.0022: survivor, other feature  rank corr 0.03  rule +0.0022 +- 0.0031  truth -0.0026 +- 0.0033  [[(r(hv_measured)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] ]
+    c 0.04 beta 0.0045: survivor, other feature  rank corr 0.03  rule +0.0022 +- 0.0030  truth -0.0001 +- 0.0033  [[(r(hv_measured)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] ]
+    c 0.08 beta 0.009: survivor, other feature  rank corr 0.31  rule +0.0035 +- 0.0037  truth +0.0048 +- 0.0032  [z[(r(opt0_var_red_far~vs_typical)-.5)*(r(opt2_var_red_far~ru]
+    c 0.16 beta 0.018: FOUND                    rank corr 0.84  rule +0.0125 +- 0.0042  truth +0.0148 +- 0.0031
+    c 0.32 beta 0.036: FOUND                    rank corr 0.90  rule +0.0270 +- 0.0044  truth +0.0347 +- 0.0031
+  ratio pool_var / opt0_ehvi -> dNLPD_end
+    c 0.01 beta 0.0056: survivor, other feature  rank corr 0.02  rule -0.2106 +- 0.2044  truth -0.0353 +- 0.1757  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.02 beta 0.011: survivor, other feature  rank corr 0.02  rule -0.2083 +- 0.2041  truth -0.0170 +- 0.1757  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.04 beta 0.022: survivor, other feature  rank corr 0.06  rule -0.1022 +- 0.1129  truth +0.0195 +- 0.1759  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.08 beta 0.045: FOUND                    rank corr 0.79  rule +0.0539 +- 0.1791  truth +0.0927 +- 0.1764
+    c 0.16 beta 0.089: FOUND                    rank corr 0.84  rule +0.1799 +- 0.1812  truth +0.2391 +- 0.1785
+    c 0.32 beta 0.18: FOUND                    rank corr 0.90  rule +0.3562 +- 0.0376  truth +0.4374 +- 0.0442
+  ratio pool_var / opt0_ehvi -> dCOV_8
+    c 0.01 beta 0.00071: nothing survives         rank corr nan  rule +nan +- nan  truth -0.0000 +- 0.0017
+    c 0.02 beta 0.0014: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0005 +- 0.0017
+    c 0.04 beta 0.0029: survivor, other feature  rank corr 0.44  rule +0.0027 +- 0.0025  truth +0.0014 +- 0.0016  [z(opt0_ehvi) - z(hv_gain_lag1~ewm)]
+    c 0.08 beta 0.0057: survivor, other feature  rank corr 0.54  rule +0.0040 +- 0.0019  truth +0.0032 +- 0.0016  [z[z(opt0_ehvi) - z(hv_gain_lag1~ewm)] - z(best_score~lag2)]
+    c 0.16 beta 0.011: FOUND                    rank corr 0.78  rule +0.0032 +- 0.0014  truth +0.0070 +- 0.0016
+    c 0.32 beta 0.023: FOUND                    rank corr 0.90  rule +0.0101 +- 0.0014  truth +0.0144 +- 0.0018
+  interaction surprise_lag1 x frac_done -> dHV_end
+    c 0.01 beta 0.0011: survivor, other feature  rank corr 0.08  rule -0.0005 +- 0.0038  truth -0.0047 +- 0.0032  [z[(r(pareto_size~runmean)-.5)*(r(opt0_var_red_far~vs_typical]
+    c 0.02 beta 0.0022: survivor, other feature  rank corr 0.51  rule -0.0025 +- 0.0042  truth -0.0034 +- 0.0032  [z[(r(surprise_lag1)-.5)*(r(pareto_size~runmean)-.5)] + z(k_l]
+    c 0.04 beta 0.0045: survivor, other feature  rank corr 0.51  rule -0.0016 +- 0.0042  truth -0.0010 +- 0.0032  [z[(r(surprise_lag1)-.5)*(r(pareto_size~runmean)-.5)] + z(k_l]
+    c 0.08 beta 0.009: FOUND                    rank corr 0.74  rule +0.0006 +- 0.0042  truth +0.0039 +- 0.0032
+    c 0.16 beta 0.018: FOUND                    rank corr 0.95  rule +0.0117 +- 0.0043  truth +0.0136 +- 0.0032
+    c 0.32 beta 0.036: FOUND                    rank corr 0.88  rule +0.0262 +- 0.0046  truth +0.0332 +- 0.0033
+  interaction surprise_lag1 x frac_done -> dNLPD_end
+    c 0.01 beta 0.0056: survivor, other feature  rank corr 0.06  rule -0.2135 +- 0.2051  truth +0.0839 +- 0.0894  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.02 beta 0.011: survivor, other feature  rank corr 0.09  rule -0.2096 +- 0.2054  truth +0.0983 +- 0.0898  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.04 beta 0.022: survivor, other feature  rank corr 0.56  rule +0.1199 +- 0.0936  truth +0.1271 +- 0.0907  [z[(r(budget_remaining~ewm)-.5)*(r(surprise_lag1~ewm)-.5)] - ]
+    c 0.08 beta 0.045: FOUND                    rank corr 0.95  rule +0.1734 +- 0.0907  truth +0.1848 +- 0.0926
+    c 0.16 beta 0.089: FOUND                    rank corr 0.86  rule +0.2264 +- 0.0971  truth +0.3001 +- 0.0970
+    c 0.32 beta 0.18: FOUND                    rank corr 0.86  rule +0.4188 +- 0.1070  truth +0.5308 +- 0.1082
+  interaction surprise_lag1 x frac_done -> dCOV_8
+    c 0.01 beta 0.00071: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0028 +- 0.0021
+    c 0.02 beta 0.0014: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0035 +- 0.0021
+    c 0.04 beta 0.0029: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0048 +- 0.0021
+    c 0.08 beta 0.0057: FOUND                    rank corr 0.71  rule +0.0059 +- 0.0017  truth +0.0075 +- 0.0021
+    c 0.16 beta 0.011: FOUND                    rank corr 0.93  rule +0.0134 +- 0.0019  truth +0.0129 +- 0.0022
+    c 0.32 beta 0.023: FOUND                    rank corr 0.96  rule +0.0230 +- 0.0021  truth +0.0237 +- 0.0023
+  history pool_var~slope4 -> dHV_end
+    c 0.01 beta 0.0011: survivor, other feature  rank corr 0.00  rule -0.0005 +- 0.0038  truth -0.0031 +- 0.0042  [z[(r(pareto_size~runmean)-.5)*(r(opt0_var_red_far~vs_typical]
+    c 0.02 beta 0.0022: survivor, other feature  rank corr 0.00  rule -0.0005 +- 0.0038  truth -0.0021 +- 0.0042  [z[(r(pareto_size~runmean)-.5)*(r(opt0_var_red_far~vs_typical]
+    c 0.04 beta 0.0045: survivor, other feature  rank corr 0.49  rule +0.0029 +- 0.0027  truth -0.0000 +- 0.0042  [z[opt2_var_red~slope4 * opt1_ehvi~vs_runmean] + z(opt2_var_r]
+    c 0.08 beta 0.009: FOUND                    rank corr 0.88  rule +0.0032 +- 0.0042  truth +0.0040 +- 0.0042
+    c 0.16 beta 0.018: FOUND                    rank corr 0.88  rule +0.0104 +- 0.0043  truth +0.0122 +- 0.0043
+    c 0.32 beta 0.036: FOUND                    rank corr 0.95  rule +0.0266 +- 0.0045  truth +0.0284 +- 0.0044
+  history pool_var~slope4 -> dNLPD_end
+    c 0.01 beta 0.0056: survivor, other feature  rank corr 0.02  rule -0.2131 +- 0.2051  truth -0.0061 +- 0.0866  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.02 beta 0.011: survivor, other feature  rank corr 0.35  rule +0.0567 +- 0.0756  truth +0.0073 +- 0.0865  [hit_exploit~vs_runmean * opt1_var_red~slope4]
+    c 0.04 beta 0.022: FOUND                    rank corr 0.76  rule +0.0690 +- 0.1032  truth +0.0340 +- 0.0863
+    c 0.08 beta 0.045: FOUND                    rank corr 0.88  rule +0.1347 +- 0.1025  truth +0.0876 +- 0.0862
+    c 0.16 beta 0.089: FOUND                    rank corr 0.88  rule +0.2218 +- 0.1017  truth +0.1946 +- 0.0869
+    c 0.32 beta 0.18: FOUND                    rank corr 0.95  rule +0.3988 +- 0.0925  truth +0.4086 +- 0.0925
+  history pool_var~slope4 -> dCOV_8
+    c 0.01 beta 0.00071: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0005 +- 0.0017
+    c 0.02 beta 0.0014: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0009 +- 0.0017
+    c 0.04 beta 0.0029: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0017 +- 0.0017
+    c 0.08 beta 0.0057: FOUND                    rank corr 0.81  rule +0.0033 +- 0.0016  truth +0.0033 +- 0.0017
+    c 0.16 beta 0.011: FOUND                    rank corr 0.88  rule +0.0065 +- 0.0017  truth +0.0066 +- 0.0017
+    c 0.32 beta 0.023: FOUND                    rank corr 0.95  rule +0.0124 +- 0.0019  truth +0.0130 +- 0.0019
+  three-way z[z(ls_min) - z(opt0_ehvi)] + z(loo_cov90) -> dHV_end
+    c 0.01 beta 0.0011: survivor, other feature  rank corr 0.03  rule +0.0021 +- 0.0031  truth -0.0011 +- 0.0027  [[(r(hv_measured)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] ]
+    c 0.02 beta 0.0022: survivor, other feature  rank corr 0.03  rule +0.0021 +- 0.0031  truth +0.0000 +- 0.0027  [[(r(hv_measured)-.5)*(r(opt2_var_red_front~vs_typical)-.5)] ]
+    c 0.04 beta 0.0045: survivor, other feature  rank corr 0.25  rule -0.0036 +- 0.0038  truth +0.0022 +- 0.0027  [z[z(ls_mean~lag2) - z(front_spread~vs_typical)] + z(k_lag2)]
+    c 0.08 beta 0.009: survivor, other feature  rank corr 0.29  rule -0.0037 +- 0.0039  truth +0.0067 +- 0.0027  [z[z(k_lag2) - z(front_spread~vs_typical)] + z(ls_mean~lag2)]
+    c 0.16 beta 0.018: survivor, other feature  rank corr 0.70  rule +0.0068 +- 0.0041  truth +0.0155 +- 0.0027  [z[z(ls_min) + z(loo_cov90)] + z(ls_max~lag2)]
+    c 0.32 beta 0.036: FOUND                    rank corr 0.79  rule +0.0135 +- 0.0053  truth +0.0333 +- 0.0030
+  three-way z[z(ls_min) - z(opt0_ehvi)] + z(loo_cov90) -> dNLPD_end
+    c 0.01 beta 0.0056: survivor, other feature  rank corr 0.04  rule -0.2154 +- 0.2051  truth +0.1205 +- 0.1212  [z[(r(opt2_p_improve~runmean)-.5)*(r(opt2_var_red_front~vs_ty]
+    c 0.02 beta 0.011: survivor, other feature  rank corr 0.21  rule +0.1857 +- 0.1392  truth +0.1333 +- 0.1220  [z[z(log pool_var~ewm) - z(log opt2_entropy~lag2)] - z(front_]
+    c 0.04 beta 0.022: survivor, other feature  rank corr 0.23  rule +0.2009 +- 0.1423  truth +0.1591 +- 0.1236  [z[z(log pool_var~ewm) - z(log opt2_entropy~lag2)] + z(opt2_e]
+    c 0.08 beta 0.045: survivor, other feature  rank corr 0.39  rule +0.1510 +- 0.1504  truth +0.2106 +- 0.1269  [z[z(ls_mean~lag2) - z(front_spread~vs_typical)] + z(hv_gain_]
+    c 0.16 beta 0.089: FOUND                    rank corr 0.83  rule +0.3125 +- 0.1495  truth +0.3136 +- 0.1339
+    c 0.32 beta 0.18: FOUND                    rank corr 0.79  rule +0.3297 +- 0.1626  truth +0.5196 +- 0.1495
+  three-way z[z(ls_min) - z(opt0_ehvi)] + z(loo_cov90) -> dCOV_8
+    c 0.01 beta 0.00071: nothing survives         rank corr nan  rule +nan +- nan  truth -0.0007 +- 0.0023
+    c 0.02 beta 0.0014: nothing survives         rank corr nan  rule +nan +- nan  truth +0.0001 +- 0.0023
+    c 0.04 beta 0.0029: survivor, other feature  rank corr 0.27  rule +0.0018 +- 0.0017  truth +0.0015 +- 0.0023  [z[noise_mean~vs_runmean * opt2_ehvi~vs_typical] + z(ls_min~r]
+    c 0.08 beta 0.0057: FOUND                    rank corr 0.72  rule +0.0043 +- 0.0020  truth +0.0044 +- 0.0023
+    c 0.16 beta 0.011: FOUND                    rank corr 0.85  rule +0.0089 +- 0.0015  truth +0.0096 +- 0.0013
+    c 0.32 beta 0.023: FOUND                    rank corr 0.76  rule +0.0116 +- 0.0025  truth +0.0189 +- 0.0016
+
+Smallest c found, per form and outcome:
+  single ls_min                                           dHV_end    c 0.08 (beta 0.009)
+  single ls_min                                           dNLPD_end  c 0.08 (beta 0.045)
+  single ls_min                                           dCOV_8     c 0.16 (beta 0.011)
+  ratio pool_var / opt0_ehvi                              dHV_end    c 0.16 (beta 0.018)
+  ratio pool_var / opt0_ehvi                              dNLPD_end  c 0.08 (beta 0.045)
+  ratio pool_var / opt0_ehvi                              dCOV_8     c 0.16 (beta 0.011)
+  interaction surprise_lag1 x frac_done                   dHV_end    c 0.08 (beta 0.009)
+  interaction surprise_lag1 x frac_done                   dNLPD_end  c 0.08 (beta 0.045)
+  interaction surprise_lag1 x frac_done                   dCOV_8     c 0.08 (beta 0.0057)
+  history pool_var~slope4                                 dHV_end    c 0.08 (beta 0.009)
+  history pool_var~slope4                                 dNLPD_end  c 0.04 (beta 0.022)
+  history pool_var~slope4                                 dCOV_8     c 0.08 (beta 0.0057)
+  three-way z[z(ls_min) - z(opt0_ehvi)] + z(loo_cov90)    dHV_end    c 0.32 (beta 0.036)
+  three-way z[z(ls_min) - z(opt0_ehvi)] + z(loo_cov90)    dNLPD_end  c 0.16 (beta 0.089)
+  three-way z[z(ls_min) - z(opt0_ehvi)] + z(loo_cov90)    dCOV_8     c 0.08 (beta 0.0057)
+
+Gradient-boosted trees on all base + history features, correlation of prediction with z on confirmation:
+  dHV_1      +0.124 (p 1.3e-65); top opt0_p_improve~vs_runmean 0.01, opt1_var_red_front 0.01, opt1_ehvi~ewm 0.01, pool_var 0.01
+  dHV_3      +0.006 (p 0.42); top noise_mean~d1 0.01, opt2_member~vs_typical 0.01, noise_mean~vs_typical 0.01, qehvi_dist_mean~vs_runmean 0.01
+  dHV_8      -0.026 (p 0.0019); top noise_min~ewm 0.01, budget_remaining~vs_typical 0.01, opt0_p_improve~lag2 0.00, opt2_var_red 0.00
+  dHV_end    -0.001 (p 0.86); top front_added_lag1~vs_typical 0.01, hv_gain_lag1~runmean 0.01, stock_removed~runmean 0.01, noise_max~runmean 0.01
+  dNLPD_1    +0.038 (p 1.5e-07); top pool_var~ewm 0.01, opt2_entropy~ewm 0.01, frac_done 0.01, noise_min~lag2 0.01
+  dNLPD_3    +0.033 (p 1.1e-05); top opt2_member~vs_runmean 0.01, opt0_var_red~ewm 0.01, opt2_p_improve~d1 0.01, opt1_member~d1 0.01
+  dNLPD_8    +0.054 (p 4.2e-11); top iteration 0.01, stock_min_frac~lag2 0.01, hv_gain_lag1 0.01, opt1_p_improve~lag2 0.01
+  dNLPD_end  +0.028 (p 7.8e-05); top noise_change~vs_runmean 0.01, opt0_var_red_far~d2 0.01, noise_min 0.01, opt0_var_red_front~d2 0.00
+  dCOV_1     +0.031 (p 2.1e-05); top ivr_dist_max~d2 0.01, opt1_var_red_far~lag2 0.01, time_remaining 0.01, mean_score~runmean 0.01
+  dCOV_3     +0.002 (p 0.81); top member_total~d2 0.01, ivr_dist_max~vs_typical 0.01, opt1_entropy~runmean 0.00, time_remaining 0.00
+  dCOV_8     +0.008 (p 0.32); top qehvi_dist_mean~ewm 0.01, qehvi_dist_min~runmean 0.00, opt0_ehvi 0.00, pareto_size~runmean 0.00
+  dCOV_end   +0.017 (p 0.017); top mean_score~ewm 0.01, opt1_p_improve~lag2 0.01, ivr_dist_max~slope4 0.00, opt1_p_improve 0.00
