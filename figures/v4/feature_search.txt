@@ -1,0 +1,490 @@
+Search every observable statistic, and combinations of them, for anything that says when an IVR point pays.
+
+1150 runs, 38913 decisions, 70 base features; discovery seeds 87, confirmation seeds 88.
+
+Leak check, |corr(feature, k)| (k is random, so this should be noise, about 0.005): largest hit_explore +0.016, ls_min +0.015, pool_var -0.014
+
+Round one: 12146 features (singles, U-shapes, pair combinations) x 12 outcomes screened on discovery; top 50 per outcome tested on confirmation (Bonferroni over 600).
+Round two: 6300 combinations of the top 30 round-one features with every base feature.
+
+Largest |r| on discovery per outcome, and how it replicates (r is the correlation with the per-decision
+effect of one more IVR point; |r| of about 0.01 is noise at these sizes):
+  dCOV_1     top disc |r| 0.050 (shuffled-k null 0.031), its conf r +0.061; 28/50 survive; corr(disc r, conf r) over all 12146 features +0.38
+  dCOV_3     top disc |r| 0.041 (shuffled-k null 0.037), its conf r +0.016; 2/50 survive; corr(disc r, conf r) over all 12146 features +0.61
+  dCOV_8     top disc |r| 0.048 (shuffled-k null 0.038), its conf r +0.012; 0/50 survive; corr(disc r, conf r) over all 12146 features +0.28
+  dCOV_end   top disc |r| 0.044 (shuffled-k null 0.029), its conf r +0.005; 0/50 survive; corr(disc r, conf r) over all 12146 features -0.34
+  dHV_1      top disc |r| 0.122 (shuffled-k null 0.034), its conf r +0.135; 50/50 survive; corr(disc r, conf r) over all 12146 features +0.97
+  dHV_3      top disc |r| 0.066 (shuffled-k null 0.037), its conf r +0.041; 42/50 survive; corr(disc r, conf r) over all 12146 features +0.80
+  dHV_8      top disc |r| 0.051 (shuffled-k null 0.041), its conf r -0.009; 11/50 survive; corr(disc r, conf r) over all 12146 features +0.61
+  dHV_end    top disc |r| 0.044 (shuffled-k null 0.032), its conf r +0.030; 23/50 survive; corr(disc r, conf r) over all 12146 features +0.69
+  dNLPD_1    top disc |r| 0.054 (shuffled-k null 0.032), its conf r -0.043; 21/50 survive; corr(disc r, conf r) over all 12146 features +0.22
+  dNLPD_3    top disc |r| 0.040 (shuffled-k null 0.032), its conf r +0.011; 9/50 survive; corr(disc r, conf r) over all 12146 features +0.26
+  dNLPD_8    top disc |r| 0.050 (shuffled-k null 0.033), its conf r +0.041; 5/50 survive; corr(disc r, conf r) over all 12146 features +0.37
+  dNLPD_end  top disc |r| 0.037 (shuffled-k null 0.026), its conf r -0.022; 3/50 survive; corr(disc r, conf r) over all 12146 features -0.02
+
+Survivors (446):
+  dHV_1      z[hit_exploit / opt0_ehvi] + z(best_score)                             r disc +0.123 conf +0.144 (p 6e-82)  rule gain -0.0012 +- 0.0004
+  dHV_1      z[mean_score / opt0_ehvi] + z(best_score)                              r disc +0.125 conf +0.142 (p 2e-81)  rule gain -0.0009 +- 0.0004
+  dHV_1      z[opt0_ehvi / mean_score] - z(best_score)                              r disc -0.125 conf -0.142 (p 2e-81)  rule gain -0.0009 +- 0.0004
+  dHV_1      z[z(mean_score) - z(opt0_ehvi)] - z(opt0_ehvi)                         r disc +0.118 conf +0.142 (p 2e-81)  rule gain -0.0015 +- 0.0005
+  dHV_1      z[z(mean_score) - z(opt0_ehvi)] - z(opt1_ehvi)                         r disc +0.118 conf +0.142 (p 3e-81)  rule gain -0.0015 +- 0.0005
+  dHV_1      z[best_score / opt0_ehvi] + z(best_score)                              r disc +0.125 conf +0.141 (p 7e-81)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[opt0_ehvi / best_score] - z(best_score)                              r disc -0.125 conf -0.141 (p 7e-81)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[z(mean_score) - z(opt1_ehvi)] - z(opt0_ehvi)                         r disc +0.118 conf +0.141 (p 1e-80)  rule gain -0.0015 +- 0.0005
+  dHV_1      z[hit_exploit / opt1_ehvi] + z(best_score)                             r disc +0.122 conf +0.142 (p 2e-80)  rule gain -0.0014 +- 0.0004
+  dHV_1      z[mean_score / opt1_ehvi] + z(best_score)                              r disc +0.124 conf +0.141 (p 4e-80)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[opt1_ehvi / mean_score] - z(best_score)                              r disc -0.124 conf -0.141 (p 4e-80)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[std_score / opt0_ehvi] + z(best_score)                               r disc +0.124 conf +0.141 (p 4e-80)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[opt0_ehvi / std_score] - z(best_score)                               r disc -0.124 conf -0.141 (p 4e-80)  rule gain -0.0010 +- 0.0004
+  dHV_1      std_score / opt0_ehvi                                                  r disc +0.113 conf +0.140 (p 1e-79)  rule gain -0.0009 +- 0.0004
+  dHV_1      opt0_ehvi / std_score                                                  r disc -0.113 conf -0.140 (p 1e-79)  rule gain -0.0009 +- 0.0004
+  dHV_1      z[best_score / opt1_ehvi] + z(best_score)                              r disc +0.125 conf +0.140 (p 1e-79)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[opt1_ehvi / best_score] - z(best_score)                              r disc -0.125 conf -0.140 (p 1e-79)  rule gain -0.0010 +- 0.0004
+  dHV_1      best_score / opt0_ehvi                                                 r disc +0.114 conf +0.140 (p 2e-79)  rule gain -0.0010 +- 0.0004
+  dHV_1      opt0_ehvi / best_score                                                 r disc -0.114 conf -0.140 (p 2e-79)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[std_score / opt1_ehvi] + z(best_score)                               r disc +0.124 conf +0.139 (p 7e-79)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[opt1_ehvi / std_score] - z(best_score)                               r disc -0.124 conf -0.139 (p 7e-79)  rule gain -0.0010 +- 0.0004
+  dHV_1      mean_score / opt0_ehvi                                                 r disc +0.112 conf +0.139 (p 2e-78)  rule gain -0.0010 +- 0.0004
+  dHV_1      opt0_ehvi / mean_score                                                 r disc -0.112 conf -0.139 (p 2e-78)  rule gain -0.0010 +- 0.0004
+  dHV_1      std_score / opt1_ehvi                                                  r disc +0.113 conf +0.139 (p 3e-78)  rule gain -0.0010 +- 0.0004
+  dHV_1      opt1_ehvi / std_score                                                  r disc -0.113 conf -0.139 (p 3e-78)  rule gain -0.0010 +- 0.0004
+  dHV_1      opt1_ehvi / best_score                                                 r disc -0.113 conf -0.139 (p 5e-78)  rule gain -0.0010 +- 0.0004
+  dHV_1      best_score / opt1_ehvi                                                 r disc +0.113 conf +0.139 (p 5e-78)  rule gain -0.0010 +- 0.0004
+  dHV_1      mean_score / opt1_ehvi                                                 r disc +0.112 conf +0.138 (p 3e-77)  rule gain -0.0011 +- 0.0004
+  dHV_1      opt1_ehvi / mean_score                                                 r disc -0.112 conf -0.138 (p 3e-77)  rule gain -0.0011 +- 0.0004
+  dHV_1      z[pareto_size / opt0_ehvi] + z(best_score)                             r disc +0.123 conf +0.138 (p 6e-77)  rule gain -0.0013 +- 0.0004
+  dHV_1      z[opt0_ehvi / pareto_size] - z(best_score)                             r disc -0.123 conf -0.138 (p 6e-77)  rule gain -0.0013 +- 0.0004
+  dHV_1      z[opt1_ehvi / pareto_size] - z(best_score)                             r disc -0.123 conf -0.137 (p 3e-76)  rule gain -0.0013 +- 0.0004
+  dHV_1      z[pareto_size / opt1_ehvi] + z(best_score)                             r disc +0.123 conf +0.137 (p 3e-76)  rule gain -0.0013 +- 0.0004
+  dHV_1      z[z(mean_score) - z(opt0_ehvi)] - z(opt1_var_red_far)                  r disc +0.118 conf +0.137 (p 4e-76)  rule gain -0.0014 +- 0.0005
+  dHV_1      z[z(mean_score) - z(opt0_ehvi)] - z(opt1_var_red)                      r disc +0.118 conf +0.137 (p 4e-76)  rule gain -0.0014 +- 0.0005
+  dHV_1      mean_score * opt0_ehvi                                                 r disc -0.109 conf -0.137 (p 7e-76)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(opt0_ehvi)                         r disc +0.122 conf +0.137 (p 1e-75)  rule gain -0.0011 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(opt1_ehvi)                         r disc +0.122 conf +0.136 (p 3e-75)  rule gain -0.0011 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt1_ehvi)] - z(opt0_ehvi)                         r disc +0.121 conf +0.136 (p 6e-75)  rule gain -0.0011 +- 0.0004
+  dHV_1      mean_score * opt1_ehvi                                                 r disc -0.109 conf -0.136 (p 7e-75)  rule gain -0.0012 +- 0.0004
+  dHV_1      pareto_size / opt0_ehvi                                                r disc +0.111 conf +0.135 (p 2e-74)  rule gain -0.0012 +- 0.0004
+  dHV_1      opt0_ehvi / pareto_size                                                r disc -0.111 conf -0.135 (p 2e-74)  rule gain -0.0012 +- 0.0004
+  dHV_1      z[z(mean_score) - z(opt0_ehvi)] - z(front_spread)                      r disc +0.118 conf +0.135 (p 2e-74)  rule gain -0.0012 +- 0.0005
+  dHV_1      z[z(best_score) - z(opt1_ehvi)] - z(opt1_ehvi)                         r disc +0.121 conf +0.135 (p 2e-74)  rule gain -0.0012 +- 0.0004
+  dHV_1      z(best_score) - z(opt0_ehvi)                                           r disc +0.122 conf +0.135 (p 3e-74)  rule gain -0.0013 +- 0.0004
+  dHV_1      z[z(mean_score) - z(opt0_ehvi)] + z(best_score)                        r disc +0.121 conf +0.135 (p 6e-74)  rule gain -0.0024 +- 0.0006
+  dHV_1      best_score * opt1_ehvi                                                 r disc -0.107 conf -0.135 (p 6e-74)  rule gain -0.0011 +- 0.0004
+  dHV_1      z[z(mean_score) - z(opt1_ehvi)] - z(front_spread)                      r disc +0.118 conf +0.135 (p 8e-74)  rule gain -0.0014 +- 0.0005
+  dHV_1      hit_exploit / opt0_ehvi                                                r disc +0.114 conf +0.136 (p 1e-73)  rule gain -0.0017 +- 0.0005
+  dHV_1      pareto_size / opt1_ehvi                                                r disc +0.111 conf +0.135 (p 1e-73)  rule gain -0.0012 +- 0.0004
+  dHV_1      opt1_ehvi / pareto_size                                                r disc -0.111 conf -0.135 (p 1e-73)  rule gain -0.0012 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] + z(stock_removed)                     r disc +0.120 conf +0.134 (p 6e-73)  rule gain -0.0013 +- 0.0004
+  dHV_1      z[z(mean_score) - z(opt1_ehvi)] + z(best_score)                        r disc +0.119 conf +0.134 (p 1e-72)  rule gain -0.0025 +- 0.0006
+  dHV_1      hit_exploit / opt1_ehvi                                                r disc +0.113 conf +0.135 (p 1e-72)  rule gain -0.0014 +- 0.0005
+  dHV_1      z(best_score) - z(opt1_ehvi)                                           r disc +0.119 conf +0.133 (p 2e-72)  rule gain -0.0014 +- 0.0004
+  dHV_1      z(mean_score) - z(opt0_ehvi)                                           r disc +0.112 conf +0.133 (p 1e-71)  rule gain -0.0022 +- 0.0006
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(stock_min_frac)                    r disc +0.119 conf +0.132 (p 5e-71)  rule gain -0.0014 +- 0.0004
+  dHV_1      z[z(best_score) - z(front_spread)] - z(opt0_ehvi)                      r disc +0.118 conf +0.132 (p 1e-70)  rule gain -0.0015 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(opt2_ehvi)                         r disc +0.121 conf +0.132 (p 2e-70)  rule gain -0.0014 +- 0.0004
+  dHV_1      z[z(best_score) - z(front_spread)] - z(opt1_ehvi)                      r disc +0.118 conf +0.131 (p 8e-70)  rule gain -0.0016 +- 0.0004
+  dHV_1      z(mean_score) - z(opt1_ehvi)                                           r disc +0.111 conf +0.131 (p 1e-69)  rule gain -0.0024 +- 0.0006
+  dHV_1      z[z(best_score) - z(opt1_ehvi)] - z(stock_min_frac)                    r disc +0.118 conf +0.131 (p 1e-69)  rule gain -0.0015 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt1_ehvi)] - z(opt2_ehvi)                         r disc +0.119 conf +0.130 (p 4e-69)  rule gain -0.0013 +- 0.0004
+  dHV_1      time_remaining * opt0_ehvi                                             r disc -0.108 conf -0.130 (p 6e-69)  rule gain -0.0013 +- 0.0004
+  dHV_1      time_remaining * opt1_ehvi                                             r disc -0.108 conf -0.130 (p 1e-68)  rule gain -0.0014 +- 0.0004
+  dHV_1      budget_remaining * opt0_ehvi                                           r disc -0.107 conf -0.130 (p 2e-68)  rule gain -0.0014 +- 0.0004
+  dHV_1      z(hv_gain_rel_lag1) + z(opt0_ehvi)                                     r disc -0.109 conf -0.128 (p 2e-66)  rule gain -0.0013 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(front_spread)                      r disc +0.119 conf +0.127 (p 5e-66)  rule gain -0.0015 +- 0.0004
+  dHV_1      z(frac_done) + z(mean_score)                                           r disc +0.108 conf +0.127 (p 5e-66)  rule gain -0.0020 +- 0.0005
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] + z(pareto_size)                       r disc +0.119 conf +0.127 (p 2e-65)  rule gain -0.0017 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt1_ehvi)] - z(front_spread)                      r disc +0.118 conf +0.127 (p 2e-65)  rule gain -0.0016 +- 0.0004
+  dHV_1      z(iteration) + z(mean_score)                                           r disc +0.108 conf +0.127 (p 2e-65)  rule gain -0.0020 +- 0.0005
+  dHV_1      z(mean_score) - z(time_remaining)                                      r disc +0.108 conf +0.126 (p 5e-65)  rule gain -0.0019 +- 0.0005
+  dHV_1      z[z(best_score) - z(opt1_ehvi)] + z(pareto_size)                       r disc +0.118 conf +0.126 (p 1e-64)  rule gain -0.0015 +- 0.0004
+  dHV_1      z(hv_gain_rel_lag1) + z(opt1_ehvi)                                     r disc -0.109 conf -0.126 (p 2e-64)  rule gain -0.0015 +- 0.0004
+  dHV_1      z(hv_gain_rel_lag2) + z(opt0_ehvi)                                     r disc -0.108 conf -0.128 (p 2e-64)  rule gain -0.0010 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(hv_gain_rel_lag1)                  r disc +0.118 conf +0.126 (p 2e-64)  rule gain -0.0016 +- 0.0004
+  dHV_1      hv_measured * best_score                                               r disc +0.113 conf +0.125 (p 8e-64)  rule gain -0.0012 +- 0.0004
+  dHV_1      z(hv_measured) + z(best_score)                                         r disc +0.115 conf +0.125 (p 9e-64)  rule gain -0.0018 +- 0.0004
+  dHV_1      z[z(hit_explore) + z(opt0_ehvi)] - z(best_score)                       r disc -0.123 conf -0.126 (p 1e-62)  rule gain -0.0012 +- 0.0004
+  dHV_1      z(pareto_size) + z(mean_score)                                         r disc +0.108 conf +0.123 (p 6e-62)  rule gain -0.0028 +- 0.0006
+  dHV_1      z(mean_score) - z(front_spread)                                        r disc +0.109 conf +0.123 (p 1e-61)  rule gain -0.0027 +- 0.0006
+  dHV_1      z[z(hit_explore) + z(opt1_ehvi)] - z(best_score)                       r disc -0.123 conf -0.125 (p 4e-61)  rule gain -0.0013 +- 0.0004
+  dHV_1      z(best_score) - z(front_spread)                                        r disc +0.115 conf +0.121 (p 5e-60)  rule gain -0.0019 +- 0.0005
+  dHV_1      z(pareto_size) + z(best_score)                                         r disc +0.113 conf +0.121 (p 5e-60)  rule gain -0.0021 +- 0.0005
+  dHV_1      hv_measured * std_score                                                r disc +0.109 conf +0.120 (p 3e-59)  rule gain -0.0011 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(hv_gain_rel_lag2)                  r disc +0.119 conf +0.122 (p 9e-59)  rule gain -0.0013 +- 0.0004
+  dHV_1      z(best_score) - z(opt0_var_red_front)                                  r disc +0.108 conf +0.120 (p 1e-58)  rule gain -0.0029 +- 0.0006
+  dHV_1      z[z(best_score) - z(hit_explore)] - z(opt0_ehvi)                       r disc +0.118 conf +0.122 (p 5e-58)  rule gain -0.0014 +- 0.0005
+  dHV_1      z[z(best_score) - z(hit_explore)] - z(opt1_ehvi)                       r disc +0.118 conf +0.120 (p 2e-56)  rule gain -0.0015 +- 0.0005
+  dHV_1      z(frac_done) + z(best_score)                                           r disc +0.108 conf +0.116 (p 1e-55)  rule gain -0.0022 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt0_ehvi)] - z(hit_explore)                       r disc +0.119 conf +0.118 (p 6e-55)  rule gain -0.0013 +- 0.0004
+  dHV_1      z(hit_explore) + z(opt0_ehvi)                                          r disc -0.112 conf -0.118 (p 6e-55)  rule gain -0.0010 +- 0.0004
+  dHV_1      z(best_score) - z(opt2_p_improve)                                      r disc +0.108 conf +0.115 (p 1e-54)  rule gain -0.0020 +- 0.0005
+  dHV_1      z(iteration) + z(best_score)                                           r disc +0.107 conf +0.115 (p 4e-54)  rule gain -0.0022 +- 0.0004
+  dHV_1      z[z(best_score) - z(opt1_ehvi)] - z(hit_explore)                       r disc +0.118 conf +0.117 (p 5e-54)  rule gain -0.0014 +- 0.0004
+  dHV_1      z(hit_explore) + z(opt1_ehvi)                                          r disc -0.112 conf -0.116 (p 6e-53)  rule gain -0.0010 +- 0.0004
+  dHV_1      z(hv_measured) - z(hit_explore)                                        r disc +0.110 conf +0.110 (p 5e-48)  rule gain -0.0012 +- 0.0005
+  dHV_1      z(best_score) - z(hit_explore)                                         r disc +0.111 conf +0.106 (p 2e-44)  rule gain -0.0024 +- 0.0005
+  dHV_1      z(pareto_size) - z(hit_explore)                                        r disc +0.107 conf +0.105 (p 1e-43)  rule gain -0.0011 +- 0.0004
+  dNLPD_1    z(hv_gain_lag1) - z(opt1_ehvi)                                         r disc -0.049 conf -0.072 (p 2e-22)  rule gain -0.0168 +- 0.0830
+  dCOV_1     z[pareto_size / opt1_ehvi] + z(hv_gain_rel_lag1)                       r disc +0.041 conf +0.070 (p 3e-21)  rule gain +0.0012 +- 0.0008
+  dCOV_1     z[pareto_size / opt0_ehvi] + z(hv_gain_rel_lag1)                       r disc +0.041 conf +0.070 (p 5e-21)  rule gain +0.0013 +- 0.0008
+  dCOV_1     z[opt0_ehvi / pareto_size] - z(hv_gain_rel_lag1)                       r disc -0.041 conf -0.070 (p 5e-21)  rule gain +0.0013 +- 0.0008
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(hv_gain_lag1)                      r disc -0.049 conf -0.068 (p 4e-20)  rule gain -0.0258 +- 0.0871
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(hv_gain_lag1)                      r disc -0.050 conf -0.068 (p 4e-20)  rule gain -0.0245 +- 0.0871
+  dNLPD_1    z(hv_gain_lag1) - z(opt0_ehvi)                                         r disc -0.046 conf -0.067 (p 2e-19)  rule gain -0.0233 +- 0.0830
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(hv_gain_rel_lag1)                  r disc -0.041 conf -0.066 (p 5e-19)  rule gain -0.0300 +- 0.0871
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(hv_gain_rel_lag1)                  r disc -0.041 conf -0.066 (p 6e-19)  rule gain -0.0288 +- 0.0871
+  dCOV_1     z[opt1_ehvi / pareto_size] - z(hv_gain_lag1)                           r disc -0.047 conf -0.064 (p 4e-18)  rule gain +0.0013 +- 0.0008
+  dCOV_1     z[pareto_size / opt1_ehvi] + z(hv_gain_lag1)                           r disc +0.047 conf +0.064 (p 4e-18)  rule gain +0.0013 +- 0.0008
+  dCOV_1     z[pareto_size / opt0_ehvi] + z(hv_gain_lag1)                           r disc +0.047 conf +0.064 (p 7e-18)  rule gain +0.0013 +- 0.0008
+  dCOV_1     z[opt0_ehvi / pareto_size] - z(hv_gain_lag1)                           r disc -0.047 conf -0.064 (p 7e-18)  rule gain +0.0013 +- 0.0008
+  dCOV_1     z[std_score / opt1_ehvi] + z(hv_gain_lag1)                             r disc +0.046 conf +0.064 (p 8e-18)  rule gain +0.0014 +- 0.0008
+  dCOV_1     z[opt1_ehvi / std_score] - z(hv_gain_lag1)                             r disc -0.046 conf -0.064 (p 8e-18)  rule gain +0.0014 +- 0.0008
+  dCOV_1     z[opt1_ehvi / best_score] - z(hv_gain_lag1)                            r disc -0.045 conf -0.064 (p 9e-18)  rule gain +0.0010 +- 0.0010
+  dCOV_1     z[best_score / opt1_ehvi] + z(hv_gain_lag1)                            r disc +0.045 conf +0.064 (p 9e-18)  rule gain +0.0010 +- 0.0010
+  dCOV_1     z[opt0_ehvi / std_score] - z(hv_gain_lag1)                             r disc -0.046 conf -0.063 (p 2e-17)  rule gain +0.0006 +- 0.0010
+  dCOV_1     z[std_score / opt0_ehvi] + z(hv_gain_lag1)                             r disc +0.046 conf +0.063 (p 2e-17)  rule gain +0.0006 +- 0.0010
+  dCOV_1     z(hv_gain_rel_lag1) - z(opt0_ehvi)                                     r disc +0.042 conf +0.063 (p 2e-17)  rule gain -0.0001 +- 0.0010
+  dCOV_1     z[opt0_ehvi / best_score] - z(hv_gain_lag1)                            r disc -0.046 conf -0.063 (p 2e-17)  rule gain +0.0009 +- 0.0010
+  dCOV_1     z[best_score / opt0_ehvi] + z(hv_gain_lag1)                            r disc +0.046 conf +0.063 (p 2e-17)  rule gain +0.0009 +- 0.0010
+  dCOV_1     z[mean_score / opt1_ehvi] + z(hv_gain_lag1)                            r disc +0.045 conf +0.063 (p 2e-17)  rule gain +0.0009 +- 0.0010
+  dCOV_1     z[opt1_ehvi / mean_score] - z(hv_gain_lag1)                            r disc -0.045 conf -0.063 (p 2e-17)  rule gain +0.0009 +- 0.0010
+  dCOV_1     z[opt0_ehvi / mean_score] - z(hv_gain_lag1)                            r disc -0.046 conf -0.062 (p 5e-17)  rule gain +0.0008 +- 0.0010
+  dCOV_1     z[mean_score / opt0_ehvi] + z(hv_gain_lag1)                            r disc +0.046 conf +0.062 (p 5e-17)  rule gain +0.0008 +- 0.0010
+  dCOV_1     z(hv_gain_lag1) - z(opt1_ehvi)                                         r disc +0.050 conf +0.061 (p 2e-16)  rule gain +0.0013 +- 0.0011
+  dCOV_1     z[hit_exploit / opt1_ehvi] + z(hv_gain_lag1)                           r disc +0.044 conf +0.061 (p 4e-16)  rule gain +0.0013 +- 0.0011
+  dCOV_1     z(hv_gain_rel_lag1) - z(opt1_ehvi)                                     r disc +0.040 conf +0.060 (p 6e-16)  rule gain +0.0002 +- 0.0010
+  dCOV_1     z[hit_exploit / opt0_ehvi] + z(hv_gain_lag1)                           r disc +0.045 conf +0.060 (p 1e-15)  rule gain +0.0012 +- 0.0011
+  dCOV_1     z(hv_gain_lag1) - z(opt0_ehvi)                                         r disc +0.048 conf +0.059 (p 1e-15)  rule gain +0.0011 +- 0.0011
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(opt2_var_red)                      r disc -0.043 conf -0.059 (p 2e-15)  rule gain -0.0484 +- 0.0835
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(opt2_var_red_far)                  r disc -0.043 conf -0.059 (p 2e-15)  rule gain -0.0490 +- 0.0835
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(opt2_var_red)                      r disc -0.042 conf -0.059 (p 2e-15)  rule gain -0.0492 +- 0.0835
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(opt2_var_red_far)                  r disc -0.042 conf -0.059 (p 2e-15)  rule gain -0.0497 +- 0.0835
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(opt1_var_red_far)                  r disc -0.041 conf -0.059 (p 2e-15)  rule gain -0.0506 +- 0.0835
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(opt1_var_red)                      r disc -0.041 conf -0.059 (p 3e-15)  rule gain -0.0504 +- 0.0835
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(opt1_var_red_far)                  r disc -0.040 conf -0.059 (p 3e-15)  rule gain -0.0506 +- 0.0834
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(opt1_var_red)                      r disc -0.040 conf -0.058 (p 3e-15)  rule gain -0.0508 +- 0.0834
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(pool_var)                          r disc -0.046 conf -0.058 (p 6e-15)  rule gain -0.0487 +- 0.0832
+  dNLPD_1    z[z(hit_explore) + z(opt1_ehvi)] - z(ivr_dist_mean)                    r disc +0.039 conf +0.058 (p 1e-14)  rule gain -0.0119 +- 0.0840
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(pool_var)                          r disc -0.046 conf -0.057 (p 1e-14)  rule gain -0.0503 +- 0.0832
+  dNLPD_1    z[hit_exploit / opt1_ehvi] + z(pool_var)                               r disc -0.045 conf -0.058 (p 2e-14)  rule gain -0.0757 +- 0.0795
+  dCOV_1     z[hit_exploit / opt1_ehvi] + z(pool_var)                               r disc +0.041 conf +0.057 (p 2e-14)  rule gain +0.0006 +- 0.0010
+  dNLPD_1    z[hit_exploit / opt0_ehvi] + z(pool_var)                               r disc -0.045 conf -0.057 (p 3e-14)  rule gain -0.0752 +- 0.0795
+  dCOV_1     z[hit_exploit / opt0_ehvi] + z(pool_var)                               r disc +0.041 conf +0.055 (p 1e-13)  rule gain -0.0000 +- 0.0010
+  dCOV_1     z(hv_gain_rel_lag1) + z(noise_max)                                     r disc +0.036 conf +0.054 (p 5e-13)  rule gain -0.0005 +- 0.0011
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] - z(opt1_var_red_front)                r disc +0.056 conf +0.055 (p 6e-13)  rule gain +0.0011 +- 0.0011
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] - z(opt2_var_red_front)                r disc +0.056 conf +0.055 (p 7e-13)  rule gain +0.0011 +- 0.0011
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] - z(opt2_var_red_front)                r disc +0.056 conf +0.054 (p 2e-12)  rule gain +0.0010 +- 0.0011
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] - z(opt1_var_red_front)                r disc +0.056 conf +0.054 (p 2e-12)  rule gain +0.0011 +- 0.0011
+  dNLPD_8    [z(mean_score) - z(opt0_ehvi)] * budget_remaining                      r disc -0.043 conf -0.059 (p 3e-12)  rule gain +0.0567 +- 0.0567
+  dNLPD_8    [z(mean_score) - z(opt0_ehvi)] * time_remaining                        r disc -0.043 conf -0.059 (p 3e-12)  rule gain +0.0567 +- 0.0567
+  dCOV_1     z(hv_gain_rel_lag1) + z(noise_mean)                                    r disc +0.036 conf +0.052 (p 3e-12)  rule gain -0.0006 +- 0.0012
+  dCOV_1     z[hit_exploit / opt1_ehvi] + z(front_spread)                           r disc +0.045 conf +0.052 (p 4e-12)  rule gain +0.0009 +- 0.0011
+  dNLPD_8    [z(mean_score) - z(opt1_ehvi)] * budget_remaining                      r disc -0.044 conf -0.058 (p 5e-12)  rule gain +0.0884 +- 0.0501
+  dNLPD_8    [z(mean_score) - z(opt1_ehvi)] * time_remaining                        r disc -0.044 conf -0.058 (p 5e-12)  rule gain +0.0884 +- 0.0501
+  dNLPD_8    [z(mean_score) - z(opt0_ehvi)] * iteration                             r disc +0.043 conf +0.058 (p 5e-12)  rule gain -0.3422 +- 0.3636
+  dNLPD_8    [z(mean_score) - z(opt1_ehvi)] * iteration                             r disc +0.045 conf +0.058 (p 7e-12)  rule gain -0.3115 +- 0.3627
+  dCOV_1     z[hit_exploit / opt0_ehvi] + z(front_spread)                           r disc +0.046 conf +0.051 (p 9e-12)  rule gain +0.0007 +- 0.0011
+  dCOV_1     z(hv_gain_lag1) + z(pareto_size)                                       r disc +0.041 conf +0.050 (p 1e-11)  rule gain +0.0000 +- 0.0010
+  dNLPD_8    [z(mean_score) - z(opt0_ehvi)] * frac_done                             r disc +0.044 conf +0.057 (p 1e-11)  rule gain -0.3431 +- 0.3636
+  dNLPD_8    [z(mean_score) - z(opt1_ehvi)] * frac_done                             r disc +0.045 conf +0.057 (p 2e-11)  rule gain -0.3125 +- 0.3627
+  dCOV_1     z[z(best_score) - z(opt0_ehvi)] + z(hv_gain_lag1)                      r disc +0.044 conf +0.050 (p 2e-11)  rule gain -0.0013 +- 0.0011
+  dCOV_1     z(hv_gain_lag1) + z(noise_max)                                         r disc +0.042 conf +0.049 (p 3e-11)  rule gain -0.0005 +- 0.0011
+  dCOV_1     z(hv_gain_lag1) - z(time_remaining)                                    r disc +0.036 conf +0.049 (p 3e-11)  rule gain -0.0013 +- 0.0009
+  dCOV_1     z(frac_done) + z(hv_gain_lag1)                                         r disc +0.036 conf +0.049 (p 6e-11)  rule gain -0.0011 +- 0.0009
+  dNLPD_1    z[z(hit_explore) + z(opt1_ehvi)] - z(hv_gain_lag1)                     r disc +0.046 conf +0.049 (p 7e-11)  rule gain -0.0780 +- 0.0793
+  dNLPD_1    z[z(hit_explore) + z(opt0_ehvi)] - z(hv_gain_lag1)                     r disc +0.044 conf +0.049 (p 7e-11)  rule gain -0.0784 +- 0.0793
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] - z(opt1_ehvi)                         r disc +0.055 conf +0.050 (p 7e-11)  rule gain +0.0005 +- 0.0012
+  dCOV_1     z(iteration) + z(hv_gain_lag1)                                         r disc +0.036 conf +0.048 (p 8e-11)  rule gain -0.0012 +- 0.0009
+  dCOV_1     z[z(hit_explore) + z(opt0_ehvi)] - z(hv_gain_rel_lag1)                 r disc -0.041 conf -0.049 (p 8e-11)  rule gain -0.0012 +- 0.0008
+  dCOV_1     z(opt0_var_red_front) - z(opt0_ehvi)                                   r disc +0.039 conf +0.047 (p 8e-11)  rule gain -0.0015 +- 0.0011
+  dNLPD_1    z[pareto_size / opt1_ehvi] + z(pool_var)                               r disc -0.039 conf -0.048 (p 9e-11)  rule gain -0.0549 +- 0.0772
+  dNLPD_1    z[opt1_ehvi / pareto_size] - z(pool_var)                               r disc +0.039 conf +0.048 (p 9e-11)  rule gain -0.0549 +- 0.0772
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] - z(opt1_ehvi)                         r disc +0.056 conf +0.050 (p 1e-10)  rule gain +0.0007 +- 0.0012
+  dNLPD_1    z(k_lag1) + z(share_so_far)                                            r disc +0.041 conf +0.048 (p 1e-10)  rule gain -0.0266 +- 0.0858
+  dCOV_1     z[z(best_score) - z(opt1_ehvi)] + z(hv_gain_lag1)                      r disc +0.043 conf +0.048 (p 1e-10)  rule gain -0.0016 +- 0.0011
+  dCOV_1     z(hv_gain_lag1) + z(noise_mean)                                        r disc +0.041 conf +0.048 (p 1e-10)  rule gain -0.0005 +- 0.0011
+  dHV_3      z(mean_score) - z(opt2_var_red)                                        r disc +0.053 conf +0.049 (p 1e-10)  rule gain +0.0004 +- 0.0012
+  dNLPD_1    z(hv_gain_lag1) - z(share_so_far)                                      r disc -0.052 conf -0.048 (p 1e-10)  rule gain -0.0444 +- 0.0871
+  dHV_end    z(ls_max) + z(share_so_far)                                            r disc +0.037 conf +0.047 (p 1e-10)  rule gain -0.0018 +- 0.0032
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] - z(opt2_member)                       r disc +0.057 conf +0.049 (p 1e-10)  rule gain +0.0006 +- 0.0015
+  dHV_3      z(mean_score) - z(opt2_var_red_far)                                    r disc +0.053 conf +0.049 (p 1e-10)  rule gain +0.0004 +- 0.0012
+  dCOV_1     z[opt1_ehvi / mean_score] - z(front_spread)                            r disc -0.041 conf -0.047 (p 2e-10)  rule gain -0.0000 +- 0.0010
+  dCOV_1     z[mean_score / opt1_ehvi] + z(front_spread)                            r disc +0.041 conf +0.047 (p 2e-10)  rule gain -0.0000 +- 0.0010
+  dCOV_1     z(hv_gain_lag1) - z(budget_remaining)                                  r disc +0.038 conf +0.047 (p 2e-10)  rule gain -0.0018 +- 0.0010
+  dCOV_1     z[opt0_ehvi / best_score] - z(front_spread)                            r disc -0.041 conf -0.047 (p 2e-10)  rule gain +0.0002 +- 0.0010
+  dCOV_1     z[best_score / opt0_ehvi] + z(front_spread)                            r disc +0.041 conf +0.047 (p 2e-10)  rule gain +0.0002 +- 0.0010
+  dCOV_1     z[opt1_ehvi / std_score] - z(front_spread)                             r disc -0.042 conf -0.047 (p 2e-10)  rule gain +0.0003 +- 0.0010
+  dCOV_1     z[std_score / opt1_ehvi] + z(front_spread)                             r disc +0.042 conf +0.047 (p 2e-10)  rule gain +0.0004 +- 0.0010
+  dCOV_1     z[z(hit_explore) + z(opt1_ehvi)] - z(hv_gain_rel_lag1)                 r disc -0.042 conf -0.048 (p 2e-10)  rule gain -0.0013 +- 0.0008
+  dHV_end    z[z(best_score) - z(front_spread)] + z(share_so_far)                   r disc +0.031 conf +0.046 (p 3e-10)  rule gain -0.0014 +- 0.0033
+  dNLPD_1    z[pareto_size / opt0_ehvi] + z(pool_var)                               r disc -0.039 conf -0.047 (p 3e-10)  rule gain -0.0568 +- 0.0772
+  dNLPD_1    z[opt0_ehvi / pareto_size] - z(pool_var)                               r disc +0.039 conf +0.047 (p 3e-10)  rule gain -0.0568 +- 0.0772
+  dHV_3      z(mean_score) - z(opt1_var_red_front)                                  r disc +0.059 conf +0.048 (p 3e-10)  rule gain +0.0007 +- 0.0012
+  dHV_3      z(mean_score) - z(opt1_var_red)                                        r disc +0.054 conf +0.048 (p 3e-10)  rule gain +0.0007 +- 0.0011
+  dCOV_1     z[opt0_ehvi / mean_score] - z(front_spread)                            r disc -0.041 conf -0.047 (p 3e-10)  rule gain +0.0002 +- 0.0011
+  dCOV_1     z[mean_score / opt0_ehvi] + z(front_spread)                            r disc +0.041 conf +0.047 (p 3e-10)  rule gain +0.0002 +- 0.0011
+  dHV_3      z[z(best_score) - z(front_spread)] - z(opt2_member)                    r disc +0.056 conf +0.048 (p 3e-10)  rule gain -0.0002 +- 0.0011
+  dCOV_1     z[opt0_ehvi / std_score] - z(front_spread)                             r disc -0.042 conf -0.047 (p 3e-10)  rule gain +0.0006 +- 0.0010
+  dCOV_1     z[std_score / opt0_ehvi] + z(front_spread)                             r disc +0.042 conf +0.047 (p 3e-10)  rule gain +0.0006 +- 0.0010
+  dHV_3      z(mean_score) - z(opt1_var_red_far)                                    r disc +0.054 conf +0.048 (p 4e-10)  rule gain +0.0008 +- 0.0011
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] - z(opt2_member)                       r disc +0.057 conf +0.048 (p 4e-10)  rule gain +0.0005 +- 0.0015
+  dHV_3      z(mean_score) - z(opt2_var_red_front)                                  r disc +0.057 conf +0.048 (p 4e-10)  rule gain -0.0001 +- 0.0012
+  dCOV_1     z(front_spread) - z(opt0_ehvi)                                         r disc +0.035 conf +0.046 (p 4e-10)  rule gain -0.0016 +- 0.0010
+  dHV_3      z(mean_score) + z(ls_mean)                                             r disc +0.053 conf +0.048 (p 5e-10)  rule gain -0.0013 +- 0.0014
+  dHV_3      z(mean_score) - z(pool_var)                                            r disc +0.056 conf +0.048 (p 5e-10)  rule gain -0.0002 +- 0.0013
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] - z(opt2_ehvi)                         r disc +0.060 conf +0.048 (p 6e-10)  rule gain -0.0001 +- 0.0012
+  dHV_end    z(best_score) + z(share_so_far)                                        r disc +0.035 conf +0.045 (p 6e-10)  rule gain -0.0028 +- 0.0033
+  dNLPD_1    z(hv_gain_rel_lag1) - z(share_so_far)                                  r disc -0.047 conf -0.046 (p 6e-10)  rule gain -0.0461 +- 0.0871
+  dNLPD_3    z[hit_exploit / opt0_ehvi] + z(ivr_dist_mean)                          r disc -0.032 conf -0.048 (p 7e-10)  rule gain +0.0169 +- 0.0110
+  dNLPD_3    z[hit_exploit / opt1_ehvi] + z(ivr_dist_mean)                          r disc -0.030 conf -0.048 (p 7e-10)  rule gain +0.0169 +- 0.0110
+  dHV_3      z(mean_score) - z(opt0_var_red_front)                                  r disc +0.058 conf +0.047 (p 7e-10)  rule gain +0.0001 +- 0.0012
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] + z(best_score)                        r disc +0.065 conf +0.047 (p 8e-10)  rule gain -0.0002 +- 0.0013
+  dNLPD_1    z[z(best_score) - z(hit_explore)] + z(ivr_dist_mean)                   r disc -0.040 conf -0.046 (p 8e-10)  rule gain -0.0360 +- 0.0839
+  dCOV_1     z(hv_measured) + z(hv_gain_rel_lag1)                                   r disc +0.036 conf +0.045 (p 1e-09)  rule gain -0.0015 +- 0.0010
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] - z(opt2_ehvi)                         r disc +0.060 conf +0.047 (p 1e-09)  rule gain -0.0002 +- 0.0012
+  dHV_3      z(mean_score) - z(opt0_var_red)                                        r disc +0.057 conf +0.047 (p 1e-09)  rule gain +0.0007 +- 0.0011
+  dHV_3      z(mean_score) - z(opt0_var_red_far)                                    r disc +0.057 conf +0.047 (p 1e-09)  rule gain +0.0007 +- 0.0011
+  dHV_3      z(best_score) - z(front_spread)                                        r disc +0.055 conf +0.047 (p 1e-09)  rule gain +0.0003 +- 0.0011
+  dNLPD_3    z[hit_exploit / opt0_ehvi] + z(ivr_dist_max)                           r disc -0.031 conf -0.047 (p 1e-09)  rule gain +0.0191 +- 0.0110
+  dHV_3      z(best_score) - z(opt0_ehvi)                                           r disc +0.055 conf +0.046 (p 1e-09)  rule gain +0.0006 +- 0.0009
+  dNLPD_3    z[hit_exploit / opt1_ehvi] + z(ivr_dist_max)                           r disc -0.029 conf -0.047 (p 2e-09)  rule gain +0.0187 +- 0.0112
+  dHV_3      z(mean_score) - z(front_spread)                                        r disc +0.057 conf +0.046 (p 2e-09)  rule gain -0.0002 +- 0.0012
+  dHV_3      z[hit_exploit / opt0_ehvi] + z(mean_score)                             r disc +0.056 conf +0.047 (p 2e-09)  rule gain +0.0006 +- 0.0015
+  dHV_3      z(pareto_size) + z(mean_score)                                         r disc +0.056 conf +0.046 (p 2e-09)  rule gain -0.0007 +- 0.0012
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] + z(best_score)                        r disc +0.065 conf +0.046 (p 2e-09)  rule gain -0.0003 +- 0.0013
+  dHV_3      z(mean_score) - z(opt0_ehvi)                                           r disc +0.056 conf +0.046 (p 2e-09)  rule gain -0.0003 +- 0.0012
+  dNLPD_1    z[mean_score / opt1_ehvi] + z(pool_var)                                r disc -0.039 conf -0.044 (p 2e-09)  rule gain -0.0600 +- 0.0795
+  dNLPD_1    z[opt1_ehvi / mean_score] - z(pool_var)                                r disc +0.039 conf +0.044 (p 2e-09)  rule gain -0.0600 +- 0.0795
+  dCOV_1     z(opt0_var_red_front) - z(opt1_ehvi)                                   r disc +0.038 conf +0.044 (p 2e-09)  rule gain -0.0022 +- 0.0011
+  dHV_3      z[hit_exploit / opt1_ehvi] + z(mean_score)                             r disc +0.056 conf +0.046 (p 3e-09)  rule gain +0.0009 +- 0.0015
+  dHV_3      z[z(best_score) - z(front_spread)] + z(mean_score)                     r disc +0.063 conf +0.046 (p 3e-09)  rule gain -0.0003 +- 0.0012
+  dHV_end    z(ls_mean) + z(share_so_far)                                           r disc +0.036 conf +0.043 (p 3e-09)  rule gain -0.0015 +- 0.0030
+  dHV_3      z[mean_score / opt0_ehvi] + z(best_score)                              r disc +0.055 conf +0.045 (p 3e-09)  rule gain +0.0010 +- 0.0009
+  dHV_3      z[opt0_ehvi / mean_score] - z(best_score)                              r disc -0.055 conf -0.045 (p 3e-09)  rule gain +0.0010 +- 0.0009
+  dHV_3      z[opt0_ehvi / std_score] - z(best_score)                               r disc -0.055 conf -0.045 (p 3e-09)  rule gain +0.0008 +- 0.0009
+  dHV_3      z[std_score / opt0_ehvi] + z(best_score)                               r disc +0.055 conf +0.045 (p 3e-09)  rule gain +0.0008 +- 0.0009
+  dCOV_1     z[hv_measured * best_score] + z(hv_gain_lag1)                          r disc +0.044 conf +0.044 (p 3e-09)  rule gain -0.0015 +- 0.0010
+  dHV_3      z[best_score / opt0_ehvi] + z(best_score)                              r disc +0.056 conf +0.045 (p 3e-09)  rule gain +0.0007 +- 0.0009
+  dHV_3      z[opt0_ehvi / best_score] - z(best_score)                              r disc -0.056 conf -0.045 (p 3e-09)  rule gain +0.0007 +- 0.0009
+  dHV_3      z(best_score) - z(opt1_ehvi)                                           r disc +0.055 conf +0.045 (p 4e-09)  rule gain +0.0006 +- 0.0009
+  dHV_3      z[z(best_score) - z(front_spread)] + z(best_score)                     r disc +0.058 conf +0.045 (p 4e-09)  rule gain +0.0000 +- 0.0012
+  dHV_3      z[opt0_ehvi / std_score] - z(mean_score)                               r disc -0.055 conf -0.045 (p 4e-09)  rule gain -0.0007 +- 0.0012
+  dHV_3      z[hit_exploit / opt0_ehvi] + z(best_score)                             r disc +0.057 conf +0.046 (p 4e-09)  rule gain -0.0001 +- 0.0009
+  dNLPD_1    z(hv_gain_lag1) - z(opt2_ehvi)                                         r disc -0.041 conf -0.044 (p 4e-09)  rule gain -0.0074 +- 0.0839
+  dHV_3      z[opt1_ehvi / mean_score] - z(best_score)                              r disc -0.055 conf -0.045 (p 5e-09)  rule gain +0.0009 +- 0.0009
+  dHV_3      z[mean_score / opt1_ehvi] + z(best_score)                              r disc +0.055 conf +0.045 (p 5e-09)  rule gain +0.0009 +- 0.0009
+  dHV_3      z[opt0_ehvi / best_score] - z(mean_score)                              r disc -0.056 conf -0.045 (p 5e-09)  rule gain -0.0006 +- 0.0012
+  dHV_3      z[best_score / opt0_ehvi] + z(mean_score)                              r disc +0.056 conf +0.045 (p 5e-09)  rule gain -0.0006 +- 0.0012
+  dHV_3      z[best_score / opt1_ehvi] + z(best_score)                              r disc +0.055 conf +0.045 (p 5e-09)  rule gain +0.0008 +- 0.0009
+  dHV_3      z[opt1_ehvi / best_score] - z(best_score)                              r disc -0.055 conf -0.045 (p 5e-09)  rule gain +0.0008 +- 0.0009
+  dNLPD_1    k_lag1 * share_so_far                                                  r disc +0.041 conf +0.043 (p 5e-09)  rule gain -0.0325 +- 0.0859
+  dNLPD_3    (r(mean_score)-.5)*(r(front_added_lag1)-.5)                            r disc -0.030 conf -0.045 (p 5e-09)  rule gain +0.0459 +- 0.0615
+  dNLPD_1    z(hv_gain_lag1) + z(mean_score)                                        r disc -0.054 conf -0.043 (p 6e-09)  rule gain -0.0503 +- 0.0873
+  dHV_3      z[opt1_ehvi / best_score] - z(mean_score)                              r disc -0.056 conf -0.044 (p 7e-09)  rule gain -0.0002 +- 0.0012
+  dHV_3      z[best_score / opt1_ehvi] + z(mean_score)                              r disc +0.056 conf +0.044 (p 7e-09)  rule gain -0.0002 +- 0.0012
+  dHV_3      z(mean_score) - z(opt1_ehvi)                                           r disc +0.057 conf +0.044 (p 7e-09)  rule gain -0.0007 +- 0.0012
+  dHV_3      z[hit_exploit / opt1_ehvi] + z(best_score)                             r disc +0.056 conf +0.045 (p 7e-09)  rule gain -0.0002 +- 0.0009
+  dHV_3      z(frac_done) + z(mean_score)                                           r disc +0.055 conf +0.044 (p 8e-09)  rule gain -0.0000 +- 0.0011
+  dHV_3      z[z(pareto_size) + z(best_score)] + z(mean_score)                      r disc +0.062 conf +0.044 (p 8e-09)  rule gain +0.0000 +- 0.0012
+  dHV_3      z[z(best_score) - z(opt0_ehvi)] + z(best_score)                        r disc +0.059 conf +0.044 (p 8e-09)  rule gain -0.0003 +- 0.0010
+  dHV_end    z[z(pareto_size) + z(best_score)] + z(share_so_far)                    r disc +0.033 conf +0.042 (p 8e-09)  rule gain -0.0029 +- 0.0032
+  dNLPD_3    z(opt1_var_red_front) - z(ivr_dist_max)                                r disc +0.027 conf +0.043 (p 9e-09)  rule gain +0.0168 +- 0.0175
+  dNLPD_1    z(hv_gain_rel_lag1) - z(k_lag1)                                        r disc -0.045 conf -0.043 (p 9e-09)  rule gain +0.0343 +- 0.0348
+  dNLPD_end  [z(mean_score) - z(opt1_ehvi)] * k_lag2                                r disc +0.026 conf +0.042 (p 1e-08)  rule gain -0.1881 +- 0.2367
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] + z(stock_removed)                     r disc +0.055 conf +0.044 (p 1e-08)  rule gain -0.0004 +- 0.0012
+  dHV_3      z(mean_score) - z(stock_min_frac)                                      r disc +0.054 conf +0.044 (p 1e-08)  rule gain +0.0009 +- 0.0018
+  dNLPD_1    z[opt0_ehvi / mean_score] - z(pool_var)                                r disc +0.040 conf +0.042 (p 1e-08)  rule gain -0.0594 +- 0.0796
+  dNLPD_1    z[mean_score / opt0_ehvi] + z(pool_var)                                r disc -0.040 conf -0.042 (p 1e-08)  rule gain -0.0594 +- 0.0796
+  dHV_3      z[z(best_score) - z(opt1_ehvi)] + z(best_score)                        r disc +0.059 conf +0.044 (p 1e-08)  rule gain -0.0003 +- 0.0010
+  dHV_3      z(mean_score) - z(budget_remaining)                                    r disc +0.055 conf +0.044 (p 1e-08)  rule gain +0.0002 +- 0.0011
+  dCOV_1     z(pool_var) - z(opt0_ehvi)                                             r disc +0.037 conf +0.041 (p 1e-08)  rule gain -0.0014 +- 0.0011
+  dCOV_1     z[z(hit_explore) + z(opt0_ehvi)] - z(hv_gain_lag1)                     r disc -0.048 conf -0.043 (p 1e-08)  rule gain -0.0018 +- 0.0008
+  dHV_3      z(iteration) + z(mean_score)                                           r disc +0.055 conf +0.043 (p 1e-08)  rule gain -0.0002 +- 0.0011
+  dHV_3      z(best_score) - z(opt0_var_red_front)                                  r disc +0.055 conf +0.043 (p 1e-08)  rule gain -0.0014 +- 0.0010
+  dNLPD_3    [z(mean_score) - z(opt1_ehvi)] * front_added_lag1                      r disc -0.038 conf -0.044 (p 2e-08)  rule gain +0.0394 +- 0.0611
+  dHV_3      z[z(best_score) - z(opt0_ehvi)] + z(mean_score)                        r disc +0.062 conf +0.043 (p 2e-08)  rule gain +0.0001 +- 0.0012
+  dHV_3      z(mean_score) - z(time_remaining)                                      r disc +0.055 conf +0.043 (p 2e-08)  rule gain -0.0002 +- 0.0011
+  dHV_3      z(best_score) - z(opt0_var_red)                                        r disc +0.054 conf +0.043 (p 2e-08)  rule gain -0.0009 +- 0.0010
+  dHV_3      z(best_score) - z(opt0_var_red_far)                                    r disc +0.055 conf +0.043 (p 2e-08)  rule gain -0.0009 +- 0.0010
+  dNLPD_3    z(opt0_var_red_front) - z(ivr_dist_max)                                r disc +0.028 conf +0.042 (p 2e-08)  rule gain +0.0047 +- 0.0130
+  dNLPD_1    z(opt0_entropy) + z(k_lag1)                                            r disc +0.042 conf +0.041 (p 3e-08)  rule gain -0.0491 +- 0.0813
+  dHV_3      z[z(pareto_size) + z(best_score)] + z(best_score)                      r disc +0.057 conf +0.043 (p 3e-08)  rule gain -0.0001 +- 0.0010
+  dHV_end    (r(opt1_member)-.5)*(r(opt2_entropy)-.5)                               r disc +0.043 conf +0.040 (p 3e-08)  rule gain +0.0040 +- 0.0041
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] + z(stock_removed)                     r disc +0.056 conf +0.043 (p 3e-08)  rule gain -0.0006 +- 0.0012
+  dNLPD_end  [z(mean_score) - z(opt0_ehvi)] * k_lag2                                r disc +0.027 conf +0.041 (p 3e-08)  rule gain -0.1926 +- 0.2367
+  dNLPD_1    z[z(best_score) - z(hit_explore)] + z(hv_gain_lag1)                    r disc -0.043 conf -0.042 (p 3e-08)  rule gain -0.0841 +- 0.0791
+  dNLPD_8    [z(mean_score) - z(opt0_ehvi)] * stock_min_frac                        r disc -0.034 conf -0.046 (p 3e-08)  rule gain +0.0106 +- 0.0132
+  dNLPD_8    [z(mean_score) - z(opt0_ehvi)] * hv_measured                           r disc +0.035 conf +0.046 (p 3e-08)  rule gain -0.0120 +- 0.0297
+  dCOV_1     z(pool_var) - z(opt1_ehvi)                                             r disc +0.038 conf +0.040 (p 3e-08)  rule gain -0.0015 +- 0.0011
+  dHV_3      best_score * mean_score                                                r disc +0.065 conf +0.042 (p 3e-08)  rule gain -0.0008 +- 0.0014
+  dHV_3      z[z(best_score) - z(opt1_ehvi)] + z(mean_score)                        r disc +0.061 conf +0.042 (p 4e-08)  rule gain -0.0001 +- 0.0012
+  dCOV_1     z[z(hit_explore) + z(opt1_ehvi)] - z(hv_gain_lag1)                     r disc -0.049 conf -0.042 (p 4e-08)  rule gain -0.0018 +- 0.0008
+  dNLPD_8    [z(mean_score) - z(opt1_ehvi)] * hv_measured                           r disc +0.035 conf +0.046 (p 4e-08)  rule gain -0.0131 +- 0.0297
+  dNLPD_1    z(hv_gain_lag1) - z(k_lag1)                                            r disc -0.047 conf -0.041 (p 4e-08)  rule gain +0.0340 +- 0.0348
+  dHV_3      z(best_score) - z(stock_removed)                                       r disc +0.055 conf +0.042 (p 4e-08)  rule gain -0.0011 +- 0.0012
+  dNLPD_3    [z(mean_score) - z(opt0_ehvi)] * front_added_lag1                      r disc -0.038 conf -0.043 (p 5e-08)  rule gain +0.0390 +- 0.0612
+  dNLPD_1    z(ivr_dist_mean) - z(k_lag1)                                           r disc -0.040 conf -0.040 (p 5e-08)  rule gain -0.0386 +- 0.0857
+  dHV_3      z[hv_measured * best_score] + z(mean_score)                            r disc +0.055 conf +0.042 (p 5e-08)  rule gain -0.0004 +- 0.0012
+  dNLPD_8    [z(mean_score) - z(opt1_ehvi)] * stock_min_frac                        r disc -0.035 conf -0.045 (p 6e-08)  rule gain +0.0080 +- 0.0133
+  dHV_3      z(best_score) + z(mean_score)                                          r disc +0.066 conf +0.041 (p 8e-08)  rule gain -0.0007 +- 0.0014
+  dHV_end    ls_mean * share_so_far                                                 r disc +0.036 conf +0.039 (p 8e-08)  rule gain -0.0045 +- 0.0036
+  dHV_3      z(best_score) - z(opt1_var_red_front)                                  r disc +0.054 conf +0.041 (p 8e-08)  rule gain -0.0007 +- 0.0009
+  dNLPD_1    z(mean_score) - z(share_so_far)                                        r disc -0.041 conf -0.040 (p 9e-08)  rule gain -0.0446 +- 0.0870
+  dHV_3      z(best_score) - z(opt2_member)                                         r disc +0.061 conf +0.041 (p 1e-07)  rule gain -0.0016 +- 0.0011
+  dHV_8      z[z(best_score) - z(front_spread)] - z(noise_max)                      r disc +0.038 conf +0.045 (p 1e-07)  rule gain +0.0013 +- 0.0030
+  dHV_end    [z(best_score) - z(front_spread)] * share_so_far                       r disc -0.031 conf -0.038 (p 2e-07)  rule gain -0.0033 +- 0.0032
+  dHV_end    opt0_p_improve * share_so_far                                          r disc +0.037 conf +0.038 (p 2e-07)  rule gain -0.0040 +- 0.0036
+  dNLPD_1    z(hv_gain_rel_lag1) + z(mean_score)                                    r disc -0.048 conf -0.039 (p 2e-07)  rule gain -0.0519 +- 0.0873
+  dHV_3      z(best_score) - z(stock_min_frac)                                      r disc +0.054 conf +0.040 (p 2e-07)  rule gain -0.0013 +- 0.0011
+  dHV_end    ls_min * share_so_far                                                  r disc +0.038 conf +0.038 (p 2e-07)  rule gain -0.0031 +- 0.0036
+  dNLPD_1    z(pool_var) - z(opt1_ehvi)                                             r disc -0.050 conf -0.038 (p 2e-07)  rule gain -0.0054 +- 0.0165
+  dHV_3      z[z(hv_measured) + z(best_score)] + z(best_score)                      r disc +0.055 conf +0.040 (p 2e-07)  rule gain -0.0007 +- 0.0011
+  dHV_3      z[z(mean_score) - z(opt0_ehvi)] + z(mean_score)                        r disc +0.057 conf +0.040 (p 2e-07)  rule gain -0.0001 +- 0.0016
+  dHV_end    [z(pareto_size) + z(best_score)] * share_so_far                        r disc -0.033 conf -0.038 (p 3e-07)  rule gain -0.0033 +- 0.0032
+  dHV_3      best_score                                                             r disc +0.059 conf +0.039 (p 3e-07)  rule gain -0.0012 +- 0.0011
+  dHV_8      z[z(mean_score) - z(opt0_ehvi)] + z(best_score)                        r disc +0.038 conf +0.043 (p 3e-07)  rule gain +0.0022 +- 0.0030
+  dCOV_1     z(hv_measured) + z(hv_gain_lag1)                                       r disc +0.044 conf +0.038 (p 4e-07)  rule gain -0.0011 +- 0.0010
+  dCOV_1     z[z(hv_measured) + z(best_score)] + z(hv_gain_lag1)                    r disc +0.042 conf +0.037 (p 4e-07)  rule gain -0.0021 +- 0.0011
+  dHV_3      z[z(mean_score) - z(opt1_ehvi)] + z(mean_score)                        r disc +0.057 conf +0.039 (p 4e-07)  rule gain -0.0005 +- 0.0016
+  dHV_8      z[z(mean_score) - z(opt1_ehvi)] + z(best_score)                        r disc +0.037 conf +0.042 (p 5e-07)  rule gain +0.0021 +- 0.0030
+  dNLPD_end  (r(mean_score)-.5)*(r(k_lag2)-.5)                                      r disc +0.028 conf +0.037 (p 5e-07)  rule gain -0.2529 +- 0.2271
+  dHV_3      z(best_score) - z(opt2_ehvi)                                           r disc +0.057 conf +0.038 (p 6e-07)  rule gain -0.0009 +- 0.0010
+  dHV_3      z[z(hv_measured) + z(best_score)] + z(mean_score)                      r disc +0.060 conf +0.038 (p 6e-07)  rule gain -0.0008 +- 0.0013
+  dHV_8      z[hv_measured * best_score] + z(best_score)                            r disc +0.035 conf +0.042 (p 6e-07)  rule gain +0.0011 +- 0.0032
+  dNLPD_1    z(pool_var) - z(opt0_ehvi)                                             r disc -0.049 conf -0.036 (p 7e-07)  rule gain -0.0065 +- 0.0165
+  dNLPD_8    (r(mean_score)-.5)*(r(budget_remaining)-.5)                            r disc -0.049 conf -0.041 (p 9e-07)  rule gain -0.3406 +- 0.3637
+  dNLPD_8    (r(mean_score)-.5)*(r(time_remaining)-.5)                              r disc -0.049 conf -0.041 (p 9e-07)  rule gain -0.3406 +- 0.3637
+  dCOV_1     z[z(mean_score) - z(opt0_ehvi)] + z(hv_gain_lag1)                      r disc +0.044 conf +0.036 (p 9e-07)  rule gain -0.0010 +- 0.0013
+  dHV_end    z(opt0_p_improve) + z(share_so_far)                                    r disc +0.035 conf +0.036 (p 1e-06)  rule gain -0.0041 +- 0.0035
+  dCOV_1     z(hv_gain_rel_lag1) - z(opt1_entropy)                                  r disc +0.040 conf +0.036 (p 1e-06)  rule gain -0.0008 +- 0.0010
+  dHV_3      z(mean_score) - z(opt2_member)                                         r disc +0.055 conf +0.037 (p 1e-06)  rule gain +0.0015 +- 0.0020
+  dHV_3      z(best_score) + z(stock_removed)                                       r disc +0.057 conf +0.037 (p 1e-06)  rule gain -0.0013 +- 0.0011
+  dHV_8      z[z(best_score) - z(front_spread)] + z(mean_score)                     r disc +0.036 conf +0.041 (p 1e-06)  rule gain +0.0020 +- 0.0031
+  dHV_3      z(best_score) - z(loo_cov90)                                           r disc +0.055 conf +0.037 (p 1e-06)  rule gain -0.0013 +- 0.0010
+  dHV_3      z(best_score) - z(pool_var)                                            r disc +0.053 conf +0.037 (p 1e-06)  rule gain -0.0016 +- 0.0010
+  dNLPD_1    z(mean_score) - z(k_lag1)                                              r disc -0.042 conf -0.036 (p 1e-06)  rule gain -0.0348 +- 0.0869
+  dNLPD_8    (r(iteration)-.5)*(r(mean_score)-.5)                                   r disc +0.050 conf +0.041 (p 1e-06)  rule gain -0.3342 +- 0.3638
+  dHV_end    (r(pareto_size)-.5)*(r(share_so_far)-.5)                               r disc -0.036 conf -0.035 (p 1e-06)  rule gain -0.0051 +- 0.0032
+  dHV_end    opt1_p_improve * share_so_far                                          r disc +0.035 conf +0.035 (p 1e-06)  rule gain -0.0042 +- 0.0035
+  dNLPD_3    (r(std_score)-.5)*(r(front_added_lag1)-.5)                             r disc -0.030 conf -0.037 (p 2e-06)  rule gain +0.0349 +- 0.0576
+  dHV_3      z(best_score) + z(noise_min)                                           r disc +0.055 conf +0.037 (p 2e-06)  rule gain -0.0004 +- 0.0014
+  dHV_8      z[z(pareto_size) + z(best_score)] + z(mean_score)                      r disc +0.035 conf +0.040 (p 2e-06)  rule gain +0.0025 +- 0.0031
+  dNLPD_1    z[z(mean_score) - z(opt1_ehvi)] + z(front_spread)                      r disc -0.046 conf -0.035 (p 2e-06)  rule gain -0.0640 +- 0.0834
+  dHV_8      z(best_score) - z(noise_max)                                           r disc +0.037 conf +0.040 (p 2e-06)  rule gain -0.0002 +- 0.0027
+  dNLPD_8    (r(frac_done)-.5)*(r(mean_score)-.5)                                   r disc +0.049 conf +0.040 (p 2e-06)  rule gain -0.3357 +- 0.3638
+  dHV_8      z[z(best_score) - z(opt0_ehvi)] + z(mean_score)                        r disc +0.035 conf +0.040 (p 2e-06)  rule gain +0.0029 +- 0.0031
+  dHV_end    [z(best_score) - z(opt0_ehvi)] * share_so_far                          r disc -0.033 conf -0.034 (p 3e-06)  rule gain -0.0029 +- 0.0032
+  dHV_8      best_score * mean_score                                                r disc +0.039 conf +0.039 (p 3e-06)  rule gain +0.0016 +- 0.0029
+  dNLPD_1    z[z(mean_score) - z(opt0_ehvi)] + z(front_spread)                      r disc -0.046 conf -0.035 (p 3e-06)  rule gain -0.0633 +- 0.0834
+  dHV_end    share_so_far / hv_measured                                             r disc +0.037 conf +0.034 (p 3e-06)  rule gain -0.0037 +- 0.0034
+  dHV_8      z(best_score) - z(opt2_member)                                         r disc +0.041 conf +0.039 (p 3e-06)  rule gain +0.0002 +- 0.0031
+  dHV_8      z[z(best_score) - z(opt1_ehvi)] + z(mean_score)                        r disc +0.035 conf +0.039 (p 3e-06)  rule gain +0.0027 +- 0.0031
+  dHV_8      z[z(hv_measured) + z(best_score)] + z(best_score)                      r disc +0.037 conf +0.039 (p 3e-06)  rule gain +0.0005 +- 0.0031
+  dHV_end    [z(mean_score) - z(opt1_ehvi)] * share_so_far                          r disc -0.037 conf -0.034 (p 3e-06)  rule gain -0.0040 +- 0.0030
+  dNLPD_1    z[z(hit_explore) + z(opt1_ehvi)] - z(time_remaining)                   r disc +0.039 conf +0.035 (p 3e-06)  rule gain -0.0674 +- 0.0833
+  dHV_end    [z(best_score) - z(opt1_ehvi)] * share_so_far                          r disc -0.033 conf -0.034 (p 3e-06)  rule gain -0.0031 +- 0.0032
+  dHV_end    [z(mean_score) - z(opt0_ehvi)] * share_so_far                          r disc -0.037 conf -0.034 (p 4e-06)  rule gain -0.0042 +- 0.0030
+  dHV_8      z[z(hv_measured) + z(best_score)] - z(opt2_member)                     r disc +0.036 conf +0.039 (p 4e-06)  rule gain +0.0005 +- 0.0032
+  dCOV_1     z[z(hv_measured) - z(hit_explore)] + z(hv_gain_lag1)                   r disc +0.043 conf +0.035 (p 4e-06)  rule gain -0.0014 +- 0.0007
+  dCOV_1     z[z(mean_score) - z(opt1_ehvi)] + z(hv_gain_lag1)                      r disc +0.043 conf +0.034 (p 4e-06)  rule gain -0.0012 +- 0.0013
+  dHV_8      best_score                                                             r disc +0.037 conf +0.039 (p 4e-06)  rule gain +0.0002 +- 0.0031
+  dHV_8      z(best_score) - z(noise_mean)                                          r disc +0.037 conf +0.039 (p 4e-06)  rule gain +0.0007 +- 0.0028
+  dNLPD_3    z[z(best_score) - z(hit_explore)] + z(ivr_dist_mean)                   r disc -0.026 conf -0.036 (p 5e-06)  rule gain -0.0244 +- 0.0149
+  dHV_end    (r(front_spread)-.5)*(r(share_so_far)-.5)                              r disc +0.036 conf +0.033 (p 5e-06)  rule gain -0.0031 +- 0.0030
+  dCOV_1     opt0_member / pareto_size                                              r disc -0.038 conf -0.034 (p 6e-06)  rule gain -0.0019 +- 0.0010
+  dCOV_1     z(hv_gain_rel_lag1) - z(opt1_p_improve)                                r disc +0.042 conf +0.034 (p 6e-06)  rule gain -0.0011 +- 0.0012
+  dCOV_8     [z(mean_score) - z(opt0_ehvi)] * budget_remaining                      r disc +0.039 conf +0.038 (p 6e-06)  rule gain +0.0038 +- 0.0017
+  dCOV_8     [z(mean_score) - z(opt0_ehvi)] * time_remaining                        r disc +0.039 conf +0.038 (p 6e-06)  rule gain +0.0038 +- 0.0017
+  dHV_end    qehvi_dist_min * share_so_far                                          r disc +0.043 conf +0.033 (p 7e-06)  rule gain -0.0036 +- 0.0033
+  dHV_end    qehvi_dist_mean * share_so_far                                         r disc +0.039 conf +0.033 (p 7e-06)  rule gain -0.0043 +- 0.0034
+  dHV_3      z(best_score) - z(opt0_p_improve)                                      r disc +0.056 conf +0.034 (p 7e-06)  rule gain -0.0015 +- 0.0012
+  dHV_8      z(best_score) + z(mean_score)                                          r disc +0.039 conf +0.037 (p 9e-06)  rule gain +0.0014 +- 0.0028
+  dCOV_8     [z(mean_score) - z(opt0_ehvi)] * iteration                             r disc -0.039 conf -0.037 (p 9e-06)  rule gain +0.0026 +- 0.0020
+  dCOV_1     z(hv_gain_rel_lag1) - z(opt0_entropy)                                  r disc +0.040 conf +0.033 (p 9e-06)  rule gain -0.0007 +- 0.0011
+  dHV_end    [pareto_size / opt0_ehvi] * share_so_far                               r disc -0.034 conf -0.032 (p 1e-05)  rule gain -0.0042 +- 0.0032
+  dHV_end    [opt0_ehvi / pareto_size] * share_so_far                               r disc +0.035 conf +0.032 (p 1e-05)  rule gain -0.0042 +- 0.0032
+  dCOV_1     z(hv_gain_lag1) - z(hv_gain_rel_lag3)                                  r disc +0.036 conf +0.034 (p 1e-05)  rule gain -0.0012 +- 0.0008
+  dHV_8      z[hv_measured * best_score] + z(mean_score)                            r disc +0.037 conf +0.037 (p 1e-05)  rule gain +0.0009 +- 0.0030
+  dHV_8      z[z(pareto_size) + z(best_score)] - z(noise_max)                       r disc +0.037 conf +0.037 (p 1e-05)  rule gain +0.0017 +- 0.0031
+  dCOV_1     z(hv_gain_lag1) - z(opt1_p_improve)                                    r disc +0.044 conf +0.033 (p 1e-05)  rule gain -0.0013 +- 0.0012
+  dNLPD_3    z(hit_exploit) + z(ivr_dist_mean)                                      r disc -0.032 conf -0.034 (p 1e-05)  rule gain -0.0041 +- 0.0091
+  dHV_8      z[z(hv_measured) + z(best_score)] - z(noise_max)                       r disc +0.037 conf +0.037 (p 1e-05)  rule gain +0.0004 +- 0.0031
+  dCOV_8     [z(mean_score) - z(opt0_ehvi)] * frac_done                             r disc -0.039 conf -0.037 (p 1e-05)  rule gain +0.0027 +- 0.0020
+  dNLPD_3    hit_exploit * ivr_dist_mean                                            r disc -0.029 conf -0.034 (p 1e-05)  rule gain -0.0089 +- 0.0084
+  dHV_3      z[z(best_score) - z(opt0_ehvi)] - z(ls_change)                         r disc +0.056 conf +0.033 (p 1e-05)  rule gain -0.0008 +- 0.0012
+  dHV_8      (r(ls_change)-.5)*(r(opt1_member)-.5)                                  r disc +0.037 conf +0.037 (p 1e-05)  rule gain -0.0016 +- 0.0030
+  dHV_3      z(mean_score) - z(opt2_p_improve)                                      r disc +0.055 conf +0.033 (p 2e-05)  rule gain -0.0014 +- 0.0013
+  dHV_3      z(mean_score) - z(opt2_ehvi)                                           r disc +0.058 conf +0.033 (p 2e-05)  rule gain -0.0003 +- 0.0016
+  dHV_end    [opt1_ehvi / pareto_size] * share_so_far                               r disc +0.036 conf +0.032 (p 2e-05)  rule gain -0.0044 +- 0.0032
+  dHV_end    [pareto_size / opt1_ehvi] * share_so_far                               r disc -0.036 conf -0.031 (p 2e-05)  rule gain -0.0044 +- 0.0032
+  dHV_8      (r(frac_done)-.5)*(r(opt1_member)-.5)                                  r disc -0.039 conf -0.036 (p 2e-05)  rule gain +0.0036 +- 0.0031
+  dHV_8      (r(iteration)-.5)*(r(opt1_member)-.5)                                  r disc -0.040 conf -0.036 (p 2e-05)  rule gain +0.0038 +- 0.0031
+  dNLPD_end  z(ls_mean) + z(share_so_far)                                           r disc -0.030 conf -0.031 (p 2e-05)  rule gain -0.0139 +- 0.1800
+  dHV_8      (r(ls_mean)-.5)*(r(surprise_lag2)-.5)                                  r disc +0.041 conf +0.037 (p 2e-05)  rule gain +0.0025 +- 0.0019
+  dNLPD_1    z(hv_gain_lag1) - z(hit_explore)                                       r disc -0.052 conf -0.033 (p 2e-05)  rule gain -0.0783 +- 0.0792
+  dNLPD_3    hit_exploit * ivr_dist_max                                             r disc -0.030 conf -0.033 (p 2e-05)  rule gain -0.0077 +- 0.0087
+  dCOV_8     [z(mean_score) - z(opt1_ehvi)] * time_remaining                        r disc +0.038 conf +0.036 (p 2e-05)  rule gain +0.0041 +- 0.0016
+  dCOV_8     [z(mean_score) - z(opt1_ehvi)] * budget_remaining                      r disc +0.038 conf +0.036 (p 2e-05)  rule gain +0.0041 +- 0.0016
+  dHV_3      z[z(best_score) - z(opt1_ehvi)] - z(ls_change)                         r disc +0.055 conf +0.033 (p 2e-05)  rule gain -0.0009 +- 0.0012
+  dHV_end    z[z(best_score) - z(front_spread)] + z(k_lag2)                         r disc +0.040 conf +0.031 (p 2e-05)  rule gain -0.0025 +- 0.0026
+  dCOV_3     z(front_added_lag2) - z(noise_mean)                                    r disc -0.033 conf -0.034 (p 2e-05)  rule gain +0.0011 +- 0.0010
+  dNLPD_3    z(hit_exploit) + z(ivr_dist_max)                                       r disc -0.033 conf -0.033 (p 2e-05)  rule gain -0.0111 +- 0.0088
+  dHV_end    (r(stock_min_frac)-.5)*(r(share_so_far)-.5)                            r disc +0.037 conf +0.031 (p 2e-05)  rule gain -0.0037 +- 0.0036
+  dNLPD_8    [z(mean_score) - z(opt0_ehvi)] * opt1_p_improve                        r disc -0.036 conf -0.035 (p 2e-05)  rule gain -0.0194 +- 0.0291
+  dHV_end    (r(mean_score)-.5)*(r(share_so_far)-.5)                                r disc -0.038 conf -0.031 (p 3e-05)  rule gain -0.0012 +- 0.0023
+  dNLPD_8    (r(hv_measured)-.5)*(r(mean_score)-.5)                                 r disc +0.038 conf +0.035 (p 3e-05)  rule gain -0.0237 +- 0.0288
+  dCOV_1     z(hv_gain_lag1) - z(opt1_entropy)                                      r disc +0.043 conf +0.031 (p 3e-05)  rule gain -0.0013 +- 0.0011
+  dNLPD_1    z(mean_score) + z(opt2_var_red)                                        r disc -0.041 conf -0.031 (p 3e-05)  rule gain -0.0687 +- 0.0836
+  dCOV_8     [z(mean_score) - z(opt1_ehvi)] * iteration                             r disc -0.038 conf -0.035 (p 3e-05)  rule gain +0.0028 +- 0.0020
+  dNLPD_1    z(mean_score) + z(opt2_var_red_far)                                    r disc -0.041 conf -0.031 (p 3e-05)  rule gain -0.0683 +- 0.0836
+  dCOV_1     z[z(hit_explore) + z(opt0_ehvi)] - z(front_spread)                     r disc -0.046 conf -0.031 (p 3e-05)  rule gain -0.0014 +- 0.0008
+  dHV_8      z[z(hv_measured) + z(best_score)] + z(mean_score)                      r disc +0.039 conf +0.035 (p 3e-05)  rule gain +0.0012 +- 0.0030
+  dHV_end    ivr_dist_max * share_so_far                                            r disc +0.044 conf +0.030 (p 3e-05)  rule gain -0.0023 +- 0.0033
+  dHV_end    stock_min_frac * share_so_far                                          r disc +0.036 conf +0.030 (p 4e-05)  rule gain -0.0054 +- 0.0035
+  dHV_end    z(best_score) + z(k_lag2)                                              r disc +0.040 conf +0.031 (p 4e-05)  rule gain +0.0003 +- 0.0026
+  dCOV_8     [z(mean_score) - z(opt1_ehvi)] * frac_done                             r disc -0.038 conf -0.035 (p 4e-05)  rule gain +0.0029 +- 0.0020
+  dCOV_3     z(front_added_lag2) - z(noise_max)                                     r disc -0.035 conf -0.033 (p 4e-05)  rule gain +0.0011 +- 0.0010
+  dHV_end    z(ls_max) + z(k_lag2)                                                  r disc +0.043 conf +0.030 (p 4e-05)  rule gain -0.0011 +- 0.0025
+  dHV_end    (r(opt0_member)-.5)*(r(opt2_entropy)-.5)                               r disc +0.041 conf +0.029 (p 4e-05)  rule gain +0.0008 +- 0.0042
+  dHV_end    [std_score / opt0_ehvi] * share_so_far                                 r disc -0.033 conf -0.030 (p 4e-05)  rule gain -0.0050 +- 0.0032
+  dHV_end    [opt0_ehvi / std_score] * share_so_far                                 r disc +0.033 conf +0.030 (p 4e-05)  rule gain -0.0050 +- 0.0032
+  dHV_end    ivr_dist_mean * share_so_far                                           r disc +0.043 conf +0.030 (p 4e-05)  rule gain -0.0028 +- 0.0033
+  dHV_end    [z(mean_score) - z(opt1_ehvi)] * k_lag2                                r disc -0.031 conf -0.030 (p 4e-05)  rule gain -0.0012 +- 0.0025
+  dHV_end    z[z(pareto_size) + z(best_score)] + z(k_lag2)                          r disc +0.041 conf +0.030 (p 4e-05)  rule gain -0.0017 +- 0.0025
+  dHV_end    [opt0_ehvi / best_score] * share_so_far                                r disc +0.032 conf +0.030 (p 5e-05)  rule gain -0.0053 +- 0.0032
+  dHV_end    [best_score / opt0_ehvi] * share_so_far                                r disc -0.032 conf -0.030 (p 5e-05)  rule gain -0.0053 +- 0.0032
+  dHV_end    z(k_lag2) + z(share_so_far)                                            r disc +0.036 conf +0.030 (p 5e-05)  rule gain -0.0034 +- 0.0028
+  dNLPD_end  (r(hv_gain_rel_lag1)-.5)*(r(opt2_member)-.5)                           r disc +0.028 conf +0.030 (p 5e-05)  rule gain +0.1104 +- 0.1290
+  dNLPD_8    [z(mean_score) - z(opt1_ehvi)] * opt1_p_improve                        r disc -0.036 conf -0.034 (p 5e-05)  rule gain -0.0203 +- 0.0291
+  dHV_8      z(best_score) + z(stock_min_frac)                                      r disc +0.038 conf +0.034 (p 5e-05)  rule gain +0.0001 +- 0.0030
+  dNLPD_3    z(hv_gain_rel_lag1) - z(opt2_ehvi)                                     r disc -0.031 conf -0.031 (p 5e-05)  rule gain -0.0156 +- 0.0187
+  dNLPD_1    [z(mean_score) - z(opt1_ehvi)] * front_added_lag1                      r disc -0.041 conf -0.030 (p 6e-05)  rule gain +0.0002 +- 0.0238
+  dHV_8      z[z(best_score) - z(opt0_ehvi)] + z(opt1_member)                       r disc +0.038 conf +0.034 (p 6e-05)  rule gain -0.0002 +- 0.0033
+  dHV_8      z[z(best_score) - z(opt1_ehvi)] + z(opt1_member)                       r disc +0.038 conf +0.033 (p 7e-05)  rule gain -0.0004 +- 0.0033
+  dCOV_1     z(hv_gain_lag1) - z(opt0_entropy)                                      r disc +0.044 conf +0.030 (p 7e-05)  rule gain -0.0012 +- 0.0011
+  dHV_end    [best_score / opt1_ehvi] * share_so_far                                r disc -0.033 conf -0.029 (p 7e-05)  rule gain -0.0054 +- 0.0032
+  dHV_end    [opt1_ehvi / best_score] * share_so_far                                r disc +0.033 conf +0.029 (p 7e-05)  rule gain -0.0054 +- 0.0032
+  dHV_end    [z(mean_score) - z(opt0_ehvi)] * k_lag2                                r disc -0.032 conf -0.029 (p 7e-05)  rule gain -0.0014 +- 0.0025
+  dHV_end    [std_score / opt1_ehvi] * share_so_far                                 r disc -0.034 conf -0.029 (p 7e-05)  rule gain -0.0053 +- 0.0032
+  dHV_end    [opt1_ehvi / std_score] * share_so_far                                 r disc +0.034 conf +0.029 (p 7e-05)  rule gain -0.0053 +- 0.0032
+  dHV_end    [opt0_ehvi / mean_score] * share_so_far                                r disc +0.031 conf +0.029 (p 7e-05)  rule gain -0.0056 +- 0.0032
+  dCOV_1     z[z(best_score) - z(hit_explore)] + z(hv_gain_lag1)                    r disc +0.044 conf +0.030 (p 7e-05)  rule gain -0.0024 +- 0.0010
+  dNLPD_1    z(hv_gain_rel_lag1) - z(hit_explore)                                   r disc -0.050 conf -0.030 (p 8e-05)  rule gain -0.0812 +- 0.0792
+
+Transfer (discover on two families, test on the third; top 10 per outcome, Bonferroni over 10 x outcomes):
+  held out MP: 38 of 120 survive: dCOV_1 z(hv_gain_lag1) - z(opt1_ehvi) (+0.056 -> +0.053); dCOV_1 z(opt0_p_improve) + z(opt1_ehvi) (-0.056 -> -0.031); dCOV_1 z(hv_gain_lag1) - z(opt0_ehvi) (+0.054 -> +0.051); dCOV_1 z(opt2_member) - z(opt1_ehvi) (+0.054 -> +0.038); dCOV_1 z(opt0_p_improve) + z(opt0_ehvi) (-0.054 -> -0.032); dCOV_1 z(hv_gain_rel_lag1) - z(opt0_ehvi) (+0.053 -> +0.050); dCOV_1 z(surprise_lag2) + z(opt1_ehvi) (-0.053 -> -0.043); dCOV_1 z(opt2_member) - z(opt0_ehvi) (+0.053 -> +0.039); dCOV_1 z(hv_gain_rel_lag1) - z(opt1_ehvi) (+0.053 -> +0.044); dCOV_1 z(surprise_lag2) + z(opt0_ehvi) (-0.053 -> -0.045); dCOV_3 z(front_added_lag2) - z(noise_mean) (-0.033 -> -0.033); dCOV_end z(hv_gain_rel_lag1) - z(opt1_var_red_far) (+0.030 -> +0.038); dHV_1 best_score * ls_mean (+0.080 -> +0.101); dHV_1 z(best_score) + z(ls_mean) (+0.079 -> +0.155); dHV_1 std_score * ls_mean (+0.076 -> +0.109); dHV_1 z(std_score) + z(ls_mean) (+0.076 -> +0.105); dHV_1 mean_score * ls_mean (+0.073 -> +0.098); dHV_1 best_score * mean_score (+0.070 -> +0.181); dHV_1 z(best_score) + z(mean_score) (+0.070 -> +0.181); dHV_1 loo_cov90 / best_score (-0.070 -> -0.170); dHV_1 best_score / loo_cov90 (+0.070 -> +0.170); dHV_1 z(mean_score) + z(ls_mean) (+0.070 -> +0.159); dHV_3 best_score * ls_mean (+0.052 -> +0.043); dHV_3 z(best_score) + z(ls_mean) (+0.051 -> +0.059); dHV_3 std_score * ls_mean (+0.050 -> +0.040); dHV_3 z(std_score) + z(ls_mean) (+0.049 -> +0.037); dHV_3 z(best_score) - z(opt2_member) (+0.047 -> +0.060); dHV_3 loo_cov90 / best_score (-0.046 -> -0.044); dHV_3 best_score / loo_cov90 (+0.046 -> +0.044); dHV_3 z(best_score) - z(noise_change) (+0.044 -> +0.053); dHV_end ls_min * share_so_far (+0.038 -> +0.040); dHV_end (r(mean_score)-.5)*(r(share_so_far)-.5) (-0.037 -> -0.035); dNLPD_1 z(hv_gain_rel_lag1) - z(opt1_ehvi) (-0.058 -> -0.043); dNLPD_1 z(hv_gain_lag1) - z(opt1_ehvi) (-0.057 -> -0.070); dNLPD_1 z(hv_gain_rel_lag1) - z(opt0_ehvi) (-0.054 -> -0.046); dNLPD_1 z(opt1_ehvi) + z(share_so_far) (+0.054 -> +0.041); dNLPD_1 z(hv_gain_lag1) - z(opt0_ehvi) (-0.053 -> -0.065); dNLPD_1 z(opt0_ehvi) + z(share_so_far) (+0.053 -> +0.041)
+  held out Magnets: 24 of 120 survive: dCOV_1 z(hv_gain_lag1) - z(opt1_ehvi) (+0.063 -> +0.041); dCOV_1 z(hv_gain_lag1) - z(opt0_ehvi) (+0.062 -> +0.039); dHV_1 hit_exploit / opt0_ehvi (+0.161 -> +0.063); dHV_1 hit_exploit / opt1_ehvi (+0.160 -> +0.062); dHV_1 std_score / opt0_ehvi (+0.157 -> +0.074); dHV_1 opt0_ehvi / std_score (-0.157 -> -0.074); dHV_1 opt0_ehvi / best_score (-0.157 -> -0.074); dHV_1 best_score / opt0_ehvi (+0.157 -> +0.074); dHV_1 std_score / opt1_ehvi (+0.157 -> +0.072); dHV_1 opt1_ehvi / std_score (-0.157 -> -0.072); dHV_1 opt1_ehvi / best_score (-0.157 -> -0.073); dHV_1 best_score / opt1_ehvi (+0.157 -> +0.073); dHV_3 z(mean_score) - z(opt1_var_red_front) (+0.068 -> +0.032); dHV_8 (r(opt1_member)-.5)*(r(opt2_entropy)-.5) (+0.044 -> +0.036); dHV_end (r(opt2_ehvi)-.5)*(r(share_so_far)-.5) (+0.046 -> +0.033); dNLPD_1 z(hv_gain_lag1) - z(opt1_ehvi) (-0.069 -> -0.051); dNLPD_1 z(hv_gain_lag1) - z(opt0_ehvi) (-0.063 -> -0.049); dNLPD_1 z(hv_gain_rel_lag1) - z(opt1_ehvi) (-0.056 -> -0.046); dNLPD_1 z(opt1_ehvi) + z(share_so_far) (+0.056 -> +0.039); dNLPD_1 z(hv_gain_rel_lag1) - z(opt0_ehvi) (-0.055 -> -0.045); dNLPD_1 z(hv_gain_lag1) - z(share_so_far) (-0.055 -> -0.042); dNLPD_1 z(opt0_ehvi) + z(share_so_far) (+0.055 -> +0.039); dNLPD_1 z(opt1_entropy) + z(share_so_far) (+0.052 -> +0.033); dNLPD_1 opt0_var_red_front * share_so_far (+0.051 -> +0.033)
+  held out SYN: 16 of 120 survive: dCOV_1 z(hv_gain_lag1) - z(opt1_ehvi) (+0.047 -> +0.078); dCOV_1 z(hv_gain_lag1) - z(opt0_ehvi) (+0.045 -> +0.078); dCOV_1 z(opt0_var_red_front) - z(opt0_ehvi) (+0.044 -> +0.043); dCOV_1 z(hv_gain_lag1) + z(noise_max) (+0.043 -> +0.049); dCOV_1 z(hv_measured) + z(hv_gain_lag1) (+0.043 -> +0.038); dCOV_1 front_spread / opt0_ehvi (+0.043 -> +0.064); dCOV_3 z(hv_gain_rel_lag1) - z(opt1_var_red) (+0.031 -> +0.038); dCOV_3 z(hv_gain_rel_lag1) - z(opt1_var_red_far) (+0.031 -> +0.038); dHV_3 best_score * mean_score (+0.058 -> +0.045); dHV_3 z(best_score) + z(mean_score) (+0.058 -> +0.046); dNLPD_1 z(hv_gain_lag1) - z(opt1_ehvi) (-0.060 -> -0.067); dNLPD_1 z(hv_gain_lag1) - z(opt0_ehvi) (-0.056 -> -0.060); dNLPD_1 z(hv_gain_rel_lag1) - z(share_so_far) (-0.050 -> -0.038); dNLPD_3 hv_gain_rel_lag1 / opt1_ehvi (-0.029 -> -0.054); dNLPD_8 z(member_total) + z(qehvi_ivr_dist) (-0.036 -> -0.059); dNLPD_8 qehvi_ivr_dist / pool_var (-0.035 -> -0.049)
+
+Gradient-boosted trees on all base features (any nonlinear function of them):
+  dHV_1      corr(prediction, z) on confirmation +0.134 (p 2.4e-75); top features hv_measured 0.02, time_remaining 0.02, opt0_ehvi 0.02, noise_mean 0.02
+  dHV_3      corr(prediction, z) on confirmation +0.022 (p 0.0036); top features opt2_member 0.02, k_lag1 0.02, hv_gain_lag1 0.02, ivr_dist_max 0.02
+  dHV_8      corr(prediction, z) on confirmation +0.014 (p 0.082); top features time_remaining 0.02, opt1_entropy 0.02, opt2_member 0.02, opt0_ehvi 0.02
+  dHV_end    corr(prediction, z) on confirmation +0.027 (p 0.00019); top features stock_removed 0.02, hv_gain_rel_lag1 0.02, hv_gain_lag2 0.02, front_added_lag1 0.02
+  dNLPD_1    corr(prediction, z) on confirmation +0.014 (p 0.062); top features iteration 0.02, opt0_p_improve 0.02, time_remaining 0.02, opt0_entropy 0.02
+  dNLPD_3    corr(prediction, z) on confirmation +0.061 (p 4.7e-16); top features opt0_var_red_front 0.02, ls_min 0.02, noise_max 0.02, opt0_entropy 0.02
+  dNLPD_8    corr(prediction, z) on confirmation +0.049 (p 2e-09); top features k_lag2 0.03, budget_remaining 0.02, iteration 0.02, time_remaining 0.02
+  dNLPD_end  corr(prediction, z) on confirmation +0.036 (p 4.8e-07); top features time_remaining 0.03, budget_remaining 0.02, stock_min_frac 0.02, surprise_lag2 0.02
+  dCOV_1     corr(prediction, z) on confirmation +0.029 (p 5.9e-05); top features time_remaining 0.02, front_added_lag2 0.02, k_lag2 0.02, noise_change 0.02
+  dCOV_3     corr(prediction, z) on confirmation +0.016 (p 0.029); top features iteration 0.02, opt1_var_red_far 0.02, time_remaining 0.02, opt1_ehvi 0.02
+  dCOV_8     corr(prediction, z) on confirmation -0.007 (p 0.42); top features k_lag1 0.02, front_added_lag2 0.02, ls_mean 0.02, opt0_ehvi 0.02
+  dCOV_end   corr(prediction, z) on confirmation +0.015 (p 0.035); top features mean_score 0.02, surprise_lag2 0.02, ls_mean 0.02, time_remaining 0.02
