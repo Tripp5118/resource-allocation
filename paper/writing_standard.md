@@ -25,6 +25,13 @@ kind of information in a sentence and a paragraph.
 5. A word that sounds technical but has no definition in the paper is not used. Examples from the submitted
    draft are "regime", "stress-test", "landscape" and "characterization breadth".
 
+6. An experiment has no name. The text never refers to "the early-burst experiment" or "the branching
+   experiment". It states the point and directs the reader to the figure in the same sentence, and it describes
+   a strategy by what the strategy does. "In Fig. 4, the strategy that explores only in the first two batches
+   reaches a higher final hypervolume on the synthetic problem" is correct.
+7. A strategy that appears in a figure legend has a descriptive name that says what it does, and the methods
+   define it once.
+
 ### B. Headings
 
 1. A heading is a noun phrase that states what the section contains. "Effects of budget and stock constraints
@@ -116,7 +123,7 @@ and names the rule.
 
 | Check | Rule | Question to ask |
 |---|---|---|
-| 1 | A1, A3, A4 | Is every term, name and abbreviation defined before this point in the paper? |
+| 1 | A1, A3, A4, A6 | Is every term, name and abbreviation defined before this point in the paper, and is every experiment referred to by its figure and not by a name? |
 | 2 | A2 | Is each thing called by one name throughout the subsection? |
 | 3 | A5, H2, H3, H6 | Does the subsection contain any listed word or figurative phrase? |
 | 4 | B1 to B3 | Is the heading a plain noun phrase with no undefined term? |
