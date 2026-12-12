@@ -194,7 +194,30 @@ does no better or worse than the fixed share .75 (all p > .1). So a rule built f
 short-term cost of exploring does not carry that prediction into a better end result, as sections 2-4 predict. Full
 tables are in `docs/testbed_log.md` (T10).
 
-## 7. Everything tried
+## 7. The same test with UCB as the explorer
+
+Section 1's argument uses the fact that IVR chooses points from the posterior variance alone, so its choice ignores
+the measured values except through the refit hyperparameters. UCB does not: it scores each candidate by a random
+weighting over objectives of mean + 2 sd, so the measured values enter its choice through the posterior mean. To see
+whether the result depends on that, the test bed was rerun with UCB (beta = 2) in place of IVR, frozen before any
+result (commit 188dd052): 60 generated instances x 3 seeds plus MP-D and SYN-PEAKS x 6 seeds, 192 branching campaigns,
+same features, noise floor and pass rule. Fe-Co-Ni was left out for cost, and the random-number replicate was dropped.
+
+The result is the same as with IVR. One step ahead, the HV cost of a UCB point is predictable (secondary analysis r
+about -.33 to -.39 on held-out generated instances, -.39 to -.48 on MP-D and SYN-PEAKS), from the same quantity as
+under IVR: how much qEHVI expects to gain. Nothing predicts the one-step NLPD or coverage effect. Two batches later one
+feature passes for HV, the previous batch's split, and at 4 and 9 batches and at the end of the campaign nothing
+passes for any outcome, in the primary or the secondary analysis, and gradient-boosted trees choosing the split lose to
+the best constant split at the end. The end-of-campaign plants are recovered (secondary: .025 sd for HV, .4 sd for
+NLPD), so this is not a lack of power. The best possible per-state choice is also worth less under UCB than under IVR
+for HV (.007 against .014 on generated instances), because a UCB point costs little HV in the first place (fixed UCB
+shares of 0 to 1 all end between .853 and .874 HV, against .868 to .752 for IVR).
+
+So the conclusion of section 6 does not rest on IVR being value-blind. With an explorer that does use the measured
+values, the state still predicts only the next batch or two, and not which split pays by the end. Section 1's formal
+argument applies to IVR only; for UCB this section is an empirical result. Details: `docs/testbed_log.md` (UCB test bed).
+
+## 8. Everything tried
 
 Feature families (testbed.features(), averaged over objectives and also max and min over objectives, per-point values
 averaged over the two points; 114 base features): GP state (lengthscales mean, min, max; noise; LOO NLPD, mean and

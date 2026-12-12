@@ -115,9 +115,9 @@ def t3(res_dir):
     import pandas as pd
     from scipy import stats
     rows = []
-    for f in glob.glob(os.path.join(res_dir, "fixed_GEN_*.pkl")):
+    for f in glob.glob(os.path.join(res_dir, f"fixed_GEN_*_{seed}_*.pkl")):
         d = pickle.load(open(f, "rb"))
-        _, _, inst, seed, share = os.path.basename(f)[:-4].split("_")
+        _, _, inst, _, share = os.path.basename(f)[:-4].split("_")
         rows.append(dict(inst=int(inst), seed=int(seed), share=float(share), **d["desc"],
                          HV=d["final"]["HV"], NLPD=d["final"]["NLPD"], COV=d["final"]["COV"], sec=d["seconds"]))
     D = pd.DataFrame(rows)
@@ -209,7 +209,32 @@ def t10(policy_dir, fixed_dir):
     return D
 
 
+def fixed_summary(res_dir, seed="*"):
+    """Fixed-share runs with one seed (UCB test bed): mean outcome by share, the best share per instance, and the gap
+    between each instance's best share and the share that is best on average (an upper bound on what choosing the
+    share per instance could add, inflated by seed noise because the same run picks and scores)."""
+    import glob, pickle
+    import pandas as pd
+    rows = []
+    for f in glob.glob(os.path.join(res_dir, f"fixed_GEN_*_{seed}_*.pkl")):
+        d = pickle.load(open(f, "rb"))
+        _, _, inst, _, share = os.path.basename(f)[:-4].split("_")
+        y = d["final"]
+        rows.append(dict(inst=int(inst), share=float(share), HV=y["HV"], NLPD=-y["NLPD"], COV=-abs(y["COV"] - 0.9)))
+    D = pd.DataFrame(rows)
+    print(f"{len(D)} fixed-share runs, {D.inst.nunique()} instances")
+    for m in ("HV", "NLPD", "COV"):
+        U = D.pivot_table(index="inst", columns="share", values=m)
+        best_avg = U.mean().idxmax()
+        gap = U.max(1) - U[best_avg]
+        print(f"  {m:4s} (larger is better) mean by share {U.mean().round(4).to_dict()}; best on average {best_avg:g}; "
+              f"best per instance {U.idxmax(1).value_counts().sort_index().to_dict()}; "
+              f"per-instance best minus share {best_avg:g}: {gap.mean():.4f} +- {gap.std(ddof=1) / np.sqrt(len(gap)):.4f}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["FIXED"]:
+        fixed_summary(*sys.argv[2:4]); sys.exit()
     if sys.argv[1:2] == ["T10results"]:
         t10(sys.argv[2], sys.argv[3]); sys.exit()
     if sys.argv[1:2] == ["T10"]:

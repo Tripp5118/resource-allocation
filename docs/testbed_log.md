@@ -306,3 +306,38 @@ Changes after this point are only bug fixes, logged below with their reason and 
   8d27c82461dd008619c01ea49cdaac5f  hpc/testbed/ucb_fixed.txt
 
 Frozen commit: 188dd052 (2026-12-12).
+
+## UCB test bed: runs and results (2026-12-12)
+
+- Grace jobs 20921851 (12 MP-D / SYN-PEAKS campaigns) and 20921852 (180 GEN campaigns): all 192 completed, none
+  failed, 182 SU. The 300 fixed-share runs ran locally (no SU). Analysis run on the frozen `testbed_search.py` (md5
+  209f2a82..., unchanged). Outputs: `figures/testbed/ucb/search.txt` (primary), `figures/testbed/ucb/secondary/`
+  (secondary), `figures/testbed/ucb/fixed.txt` (fixed shares).
+- Added after the freeze, reporting only: `fixed_summary` in `analysis/testbed_tests.py` (`testbed_tests.py FIXED <dir>
+  [seed]`), which summarizes fixed-share runs by share. It does not touch the frozen benchmark.
+- Not valid for UCB: the "Instance level (exploratory)" block at the end of both UCB search outputs. `testbed_search.py`
+  reads the fixed-share runs from the hard-coded IVR folder `results/testbed/fixed`, so that block pairs UCB features
+  with IVR share slopes. It is exploratory, it was not rerun (that would mean changing the frozen script), and it is
+  not used anywhere.
+- No random-number replicate was run under UCB, so the "noise var share" column reads 1.00 / nan and means nothing.
+- T5 (smallest plant recovered): one-step, primary .05-.2 sd (HV .0008-.003, NLPD .063); secondary .025-.05 sd (HV
+  .0004, NLPD .008-.016). End of campaign, primary .8 sd (HV .002, NLPD .14); secondary .025 sd for HV (6e-5) and .4
+  sd for NLPD (.071). The pipeline is valid by the frozen rule.
+- T6 floors (primary): one-step HV .08-.11, NLPD .08-.09, coverage .08-.09; prognostic .27-.36; branch .18-.26.
+- T7 prognostic: primary nothing passes. Secondary: final HV passes (early t: 3 features; late t: 1520, for example the
+  running mean of the first qEHVI point's posterior mean). Final NLPD and coverage: nothing.
+- T8 one-step: HV passes in both analyses (primary 15-98 features with r about -.08 to -.15; secondary 4600-14700 with
+  r -.33 to -.39 in set A, -.20 to -.29 in set B, -.39 to -.48 on the real problems). The best features are qEHVI's
+  expected HV improvement (first option minus second) and the share so far: a UCB point costs more HV now when qEHVI
+  expects more. NLPD and coverage: nothing passes in either analysis (under IVR, coverage passed on GEN).
+- T8 branch: primary nothing passes at 2, 4, 9 batches or the end. Secondary: 2 batches later, HV k=2 vs k=0 passes
+  on one feature, `k_lag1` (the previous batch's split; r -.25 / -.27 / -.29). Nothing at 4, 9 or the end.
+- Trees: held-out r for end effects -.10 to +.06 on GEN. Choosing the split by the model loses to the instance's best
+  constant split at the end: HV -.0056 (GEN) and -.0027 (real), NLPD -.14 and -.037, coverage -.0058 and -.0074.
+- Per-state oracle gain at the end (best split per state minus the instance's best constant split): HV .0069 GEN /
+  .0076 real (IVR .014 / .010), NLPD .18 / .14 (IVR .43 / .070), coverage .013 / .015 (IVR .010 / .013).
+- T9: one-step HV effect vs the effect from the same state, GEN: r .61 (2 batches), .20 (4), .14 (9), .13 (end); real
+  problems .08, -.12, -.06, .00.
+- Fixed shares (GEN, seed 1): mean HV .853-.874 at every UCB share (IVR .868 at 0 down to .752 at 1). NLPD does not
+  improve with more UCB points (best on average at share 0), while under IVR it improves steadily with the share.
+- No T10: nothing passes for an end-of-campaign effect.

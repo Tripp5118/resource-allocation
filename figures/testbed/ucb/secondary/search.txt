@@ -1,0 +1,205 @@
+192 campaigns, 7680 states, 768 branch states; instances: 62 (3600 / 3600 / 480 states in A / B / C)
+114 base features + 770 history features
+
+=== Oracle gain: per-state best split vs best constant split per instance (outcome units, larger = better)
+  one-step HV    GEN : oracle gain 0.003162 (vs global best k=1: 0.004585); sd of d10 0.02415
+  one-step HV    real: oracle gain 0.004284 (vs global best k=1: 0.00742); sd of d10 0.0251
+  one-step NLPD  GEN : oracle gain 0.1538 (vs global best k=0: 0.1994); sd of d10 0.6733
+  one-step NLPD  real: oracle gain 0.07714 (vs global best k=0: 0.07714); sd of d10 0.2182
+  one-step COV   GEN : oracle gain 0.01401 (vs global best k=0: 0.01671); sd of d10 0.03724
+  one-step COV   real: oracle gain 0.01007 (vs global best k=0: 0.01007); sd of d10 0.02819
+  branch h=2   HV    GEN : oracle gain 0.003887; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.02914, of which noise var share 1.00
+  branch h=2   HV    real: oracle gain 0.01176; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.04232, of which noise var share 1.00
+  branch h=2   NLPD  GEN : oracle gain 0.1468; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 1.099, of which noise var share 1.00
+  branch h=2   NLPD  real: oracle gain 0.1052; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.1986, of which noise var share 1.00
+  branch h=2   COV   GEN : oracle gain 0.01564; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.04888, of which noise var share 1.00
+  branch h=2   COV   real: oracle gain 0.01268; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.03305, of which noise var share 1.00
+  branch h=4   HV    GEN : oracle gain 0.004077; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.04777, of which noise var share 1.00
+  branch h=4   HV    real: oracle gain 0.01597; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.05216, of which noise var share 1.00
+  branch h=4   NLPD  GEN : oracle gain 0.1582; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.9941, of which noise var share 1.00
+  branch h=4   NLPD  real: oracle gain 0.1043; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.336, of which noise var share 1.00
+  branch h=4   COV   GEN : oracle gain 0.01499; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.05, of which noise var share 1.00
+  branch h=4   COV   real: oracle gain 0.01649; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.04203, of which noise var share 1.00
+  branch h=9   HV    GEN : oracle gain 0.004293; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.05674, of which noise var share 1.00
+  branch h=9   HV    real: oracle gain 0.01047; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.05659, of which noise var share 1.00
+  branch h=9   NLPD  GEN : oracle gain 0.1831; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 1.534, of which noise var share 1.00
+  branch h=9   NLPD  real: oracle gain 0.1273; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.3919, of which noise var share 1.00
+  branch h=9   COV   GEN : oracle gain 0.01634; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.05135, of which noise var share 1.00
+  branch h=9   COV   real: oracle gain 0.02101; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.06663, of which noise var share 1.00
+  branch h=end HV    GEN : oracle gain 0.006927; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.05789, of which noise var share 1.00
+  branch h=end HV    real: oracle gain 0.007551; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.05881, of which noise var share 1.00
+  branch h=end NLPD  GEN : oracle gain 0.1777; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 2.01, of which noise var share 1.00
+  branch h=end NLPD  real: oracle gain 0.1403; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.5517, of which noise var share 1.00
+  branch h=end COV   GEN : oracle gain 0.01252; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.04367, of which noise var share 1.00
+  branch h=end COV   real: oracle gain 0.01519; random-number sd nan (pure-noise gain of the best of 3 ~ nan); sd of d10 0.04667, of which noise var share 1.00
+one-step: 7680 states, 9 targets, 41945 round-one features, 1557 columns
+  round two: 477360 features from 157 seeds
+
+=== T8 prescriptive, one-step effects (state level, within instance)
+target                        floorA   maxA  floorB   maxB  floorC   maxC  passing  best (rA, rB, rC)
+1step_HV_d10                   0.216  0.333   0.155  0.235   0.365  0.495     6567  z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(share_so_far) (-0.333, -0.203, -0.390)
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(share_so_far)  rA -0.333 rB -0.203 rC -0.390
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(opt0_p_improve)  rA -0.332 rB -0.232 rC -0.390
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(opt0_p_improve~lag1)  rA -0.332 rB -0.235 rC -0.388
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(opt0_ehvi~lag1)  rA -0.328 rB -0.206 rC -0.353
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(opt1_ehvi~lag1)  rA -0.324 rB -0.207 rC -0.353
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(opt0_p_improve~lag2)  rA -0.323 rB -0.231 rC -0.386
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(opt0_ehvi~lag2)  rA -0.323 rB -0.209 rC -0.374
+                               pass: z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(opt0_p_improve~ewm)  rA -0.321 rB -0.211 rC -0.393
+1step_HV_d21                   0.206  0.371   0.178  0.290   0.379  0.496    14740  z([z(opt1_ehvi) - z(opt2_ehvi)]) + z(opt1_p_improve) (-0.371, -0.289, -0.430)
+                               pass: z([z(opt1_ehvi) - z(opt2_ehvi)]) + z(opt1_p_improve)  rA -0.371 rB -0.289 rC -0.430
+                               pass: z([z(opt0_ehvi) - z(opt2_ehvi)]) + z(opt1_p_improve)  rA -0.369 rB -0.290 rC -0.419
+                               pass: z([z(opt1_ehvi) - z(opt2_ehvi)]) + z(opt0_p_improve)  rA -0.355 rB -0.282 rC -0.449
+                               pass: z([z(opt0_ehvi) - z(opt2_ehvi)]) + z(opt0_p_improve)  rA -0.354 rB -0.286 rC -0.427
+                               pass: z([z(opt1_ehvi) - z(opt2_ehvi)]) + z(opt1_p_improve~vs_runmean)  rA -0.347 rB -0.244 rC -0.399
+                               pass: z([z(opt0_ehvi) - z(opt2_ehvi)]) + z(opt1_p_improve~vs_runmean)  rA -0.347 rB -0.251 rC -0.388
+                               pass: z([z(opt0_ehvi) - z(opt2_ehvi)]) + z(opt1_p_improve~ewm)  rA -0.344 rB -0.258 rC -0.423
+                               pass: z([z(opt1_ehvi) - z(opt2_ehvi)]) + z(opt0_p_improve~lag1)  rA -0.344 rB -0.277 rC -0.413
+1step_HV_d20                   0.267  0.387   0.216  0.298   0.423  0.554     4601  z([hv_norm * opt0_ehvi]) + z(share_so_far) (-0.387, -0.254, -0.475)
+                               pass: z([hv_norm * opt0_ehvi]) + z(share_so_far)  rA -0.387 rB -0.254 rC -0.475
+                               pass: z([opt0_ehvi * t]) + z(opt0_p_improve)  rA -0.384 rB -0.239 rC -0.517
+                               pass: z([hv_norm * opt1_ehvi]) + z(share_so_far)  rA -0.384 rB -0.249 rC -0.473
+                               pass: z([opt0_ehvi * t]) + z(share_so_far)  rA -0.383 rB -0.255 rC -0.475
+                               pass: z([opt0_ehvi * t]) + z(opt0_p_improve~ewm)  rA -0.380 rB -0.241 rC -0.525
+                               pass: z([ivr1_dist / opt0_ehvi]) - z(share_so_far)  rA +0.379 rB +0.247 rC +0.416
+                               pass: z([opt0_ehvi / ivr1_dist]) + z(share_so_far)  rA -0.379 rB -0.247 rC -0.416
+                               pass: z([opt0_ehvi / ivr_dist_mean]) + z(share_so_far)  rA -0.379 rB -0.248 rC -0.423
+1step_NLPD_d10                 0.083  0.095   0.083  0.076   0.246  0.178        0  r([r(ls_min_maxobj) x r(front_mu_sd)]) x r(opt0_var_red_front~runmean) (+0.095, -0.013, +0.140)
+1step_NLPD_d21                 0.077  0.092   0.078  0.083   0.226  0.230        0  z([ls_min * ehvi_dist_mean]) + z(opt1_var_red~vs_runmean) (-0.092, -0.020, -0.083)
+1step_NLPD_d20                 0.084  0.114   0.090  0.093   0.226  0.209        0  z([z(ls_min_minobj) + z(ehvi_dist_mean)]) + z(ehvi0_sd~vs_runmean) (-0.114, -0.026, -0.042)
+1step_COV_d10                  0.080  0.105   0.080  0.074   0.222  0.250        0  z([z(opt2_var_red) + z(loo_absz_minobj)]) + z(ehvi1_mu_maxobj~ewm) (+0.105, -0.001, -0.005)
+1step_COV_d21                  0.083  0.097   0.084  0.082   0.211  0.224        0  z([ls_max * cum_var_red_queried]) - z(ls_min~vs_runmean) (+0.097, +0.034, +0.077)
+1step_COV_d20                  0.085  0.106   0.086  0.085   0.251  0.246        0  z([z(log opt0_mi) - z(log ls_max_minobj)]) - z(ehvi1_mu_maxobj~ewm) (-0.106, -0.003, -0.025)
+
+=== T5 plant recovery (one-step targets): smallest c recovered per form (size in outcome units)
+  history pool_var~slope4            1step_HV_d10     smallest c recovered: 0.025 (size 0.000423)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  history pool_var~slope4            1step_NLPD_d10   smallest c recovered: 0.025 (size 0.00785)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  interaction surprise_lag1 x t      1step_HV_d10     smallest c recovered: 0.025 (size 0.000423)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  interaction surprise_lag1 x t      1step_NLPD_d10   smallest c recovered: 0.025 (size 0.00785)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  per-point ivr_sd_mean              1step_HV_d10     smallest c recovered: 0.025 (size 0.000423)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  per-point ivr_sd_mean              1step_NLPD_d10   smallest c recovered: 0.025 (size 0.00785)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  ratio pool_var/opt0_ehvi           1step_HV_d10     smallest c recovered: 0.025 (size 0.000423)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  ratio pool_var/opt0_ehvi           1step_NLPD_d10   smallest c recovered: 0.025 (size 0.00785)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  single ls_min                      1step_HV_d10     smallest c recovered: 0.025 (size 0.000423)  [0.025:y 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  single ls_min                      1step_NLPD_d10   smallest c recovered: 0.05 (size 0.0157)  [0.025:n 0.05:y 0.1:y 0.2:y 0.4:y 0.8:y]
+  T6 floor 1step_HV_d10       A: 95th pct 0.216, max 0.225; by scheme state 0.075/0.078, shift 0.216/0.224
+  T6 floor 1step_HV_d21       A: 95th pct 0.206, max 0.210; by scheme state 0.075/0.078, shift 0.206/0.210
+  T6 floor 1step_HV_d20       A: 95th pct 0.267, max 0.272; by scheme state 0.072/0.074, shift 0.267/0.272
+  T6 floor 1step_NLPD_d10     A: 95th pct 0.083, max 0.092; by scheme state 0.079/0.081, shift 0.083/0.092
+  T6 floor 1step_NLPD_d21     A: 95th pct 0.077, max 0.082; by scheme state 0.076/0.082, shift 0.075/0.076
+  T6 floor 1step_NLPD_d20     A: 95th pct 0.084, max 0.092; by scheme state 0.073/0.074, shift 0.081/0.092
+  T6 floor 1step_COV_d10      A: 95th pct 0.080, max 0.094; by scheme state 0.076/0.078, shift 0.080/0.081
+  T6 floor 1step_COV_d21      A: 95th pct 0.083, max 0.086; by scheme state 0.074/0.075, shift 0.080/0.084
+  T6 floor 1step_COV_d20      A: 95th pct 0.085, max 0.100; by scheme state 0.082/0.085, shift 0.081/0.093
+prognostic: 7680 states, 6 targets, 41945 round-one features, 468 columns
+  round two: 318240 features from 118 seeds
+
+=== T7 prognostic: features at t vs final stats of the run (within instance)
+target                        floorA   maxA  floorB   maxB  floorC   maxC  passing  best (rA, rB, rC)
+final_HV_early                 0.317  0.361   0.298  0.355   0.740  0.733        3  z([r(hv_measured_raw) x r(share_so_far)]) - z(ls~runmean) (+0.361, +0.185, +0.255)
+                               pass: r([data_spread * share_so_far]) x r(opt2_ehvi~ewm)  rA -0.324 rB -0.326 rC -0.307
+                               pass: r([loo_cov90 * share_so_far]) x r(opt0_ehvi~runmean)  rA -0.321 rB -0.309 rC -0.344
+                               pass: r([share_so_far / loo_absz]) x r(opt0_ehvi~runmean)  rA -0.318 rB -0.299 rC -0.353
+final_HV_late                  0.353  0.514   0.352  0.445   0.820  0.798     1520  z([ehvi0_mu_maxobj~runmean]) - z(ls_max~runmean) (+0.514, +0.057, +0.698)
+                               pass: z([z(loo_nlpd) - z(share_so_far)]) + z(hv_measured_raw~runmean)  rA +0.491 rB +0.416 rC +0.627
+                               pass: z([share_so_far / hv_measured_raw]) - z(loo_nlpd_maxobj~runmean)  rA -0.477 rB -0.354 rC -0.590
+                               pass: z([z(loo_nlpd_maxobj) - z(share_so_far)]) + z(hv_measured_raw~runmean)  rA +0.477 rB +0.428 rC +0.710
+                               pass: z([z(ls_min_maxobj) + z(share_so_far)]) - z(ehvi0_mu_maxobj~runmean)  rA -0.471 rB -0.385 rC -0.562
+                               pass: z([z(ls_min) + z(share_so_far)]) - z(ehvi0_mu_maxobj~runmean)  rA -0.470 rB -0.384 rC -0.535
+                               pass: z([z(loo_nlpd) - z(share_so_far)]) + z(hv_measured_raw~ewm)  rA +0.466 rB +0.428 rC +0.656
+                               pass: z([z(loo_nlpd) - z(share_so_far)]) + z(hv_measured_raw~lag2)  rA +0.465 rB +0.424 rC +0.665
+                               pass: z([z(loo_nlpd) - z(share_so_far)]) + z(hv_measured_raw~lag1)  rA +0.464 rB +0.425 rC +0.661
+final_NLPD_early               0.278  0.282   0.317  0.241   0.676  0.624        0  r([hit_exploit * surprise_qehvi_cum]) x r(surprise_qehvi_cum~ewm) (+0.282, -0.069, -0.171)
+final_NLPD_late                0.332  0.459   0.343  0.339   0.771  0.870        0  z([ls_maxobj * ls_min_minobj]) - z(ehvi0_sd_maxobj~runmean) (-0.459, -0.135, -0.441)
+final_COV_early                0.300  0.295   0.308  0.285   0.697  0.629        0  z([z(pool_var) + z(cum_var_red_queried)]) + z(opt1_p_improve~runmean) (+0.295, +0.022, -0.114)
+final_COV_late                 0.364  0.368   0.368  0.341   0.816  0.827        0  z([loo_nlpd_maxobj * surprise_qehvi_cum]) + z(noise~runmean) (+0.368, -0.022, +0.271)
+branch: 768 states, 36 targets, 884 round-one features, 2880 columns
+
+=== T8 prescriptive, branch effects (2, 4, 9 batches later, end)
+target                        floorA   maxA  floorB   maxB  floorC   maxC  passing  best (rA, rB, rC)
+br2_HV_d10                     0.214  0.221   0.206  0.218   0.573  0.460        0  opt0_ehvi~lag1 (-0.221, +0.010, -0.206)
+br2_HV_d21                     0.209  0.232   0.208  0.174   0.499  0.404        0  k_lag1 (-0.232, -0.118, -0.352)
+br2_HV_d20                     0.215  0.248   0.217  0.274   0.556  0.449        2  k_lag1 (-0.248, -0.274, -0.288)
+                               pass: k_lag1  rA -0.248 rB -0.274 rC -0.288
+                               pass: share_so_far  rA -0.216 rB -0.247 rC -0.308
+br2_NLPD_d10                   0.212  0.223   0.208  0.228   0.489  0.465        0  opt1_p_improve (+0.223, -0.128, -0.465)
+br2_NLPD_d21                   0.183  0.142   0.207  0.168   0.525  0.357        0  ehvi_pair_dist~lag1 (-0.142, -0.010, -0.104)
+br2_NLPD_d20                   0.212  0.163   0.209  0.177   0.520  0.388        0  ehvi_mu_maxobj_mean (+0.163, -0.022, +0.081)
+br2_COV_d10                    0.200  0.222   0.205  0.152   0.474  0.478        0  ls_max_minobj~d1 (+0.222, -0.090, +0.037)
+br2_COV_d21                    0.210  0.160   0.208  0.172   0.536  0.452        0  surprise_lag1~vs_runmean (+0.160, +0.048, -0.010)
+br2_COV_d20                    0.190  0.182   0.208  0.188   0.514  0.484        0  member_total~d1 (-0.182, +0.042, +0.040)
+br4_HV_d10                     0.219  0.247   0.200  0.188   0.524  0.375        0  front_mu_sd (-0.247, -0.132, +0.014)
+br4_HV_d21                     0.211  0.146   0.215  0.207   0.526  0.415        0  ls_min_maxobj~lag1 (+0.146, +0.020, +0.201)
+br4_HV_d20                     0.210  0.228   0.207  0.213   0.518  0.541        0  k_lag1 (-0.228, -0.203, -0.224)
+br4_NLPD_d10                   0.200  0.170   0.223  0.219   0.480  0.445        0  ehvi1_sd_minobj~slope4 (-0.170, +0.029, -0.056)
+br4_NLPD_d21                   0.210  0.179   0.212  0.172   0.503  0.395        0  member_total~d1 (-0.179, -0.058, -0.002)
+br4_NLPD_d20                   0.208  0.169   0.205  0.183   0.572  0.416        0  k_lag1 (+0.169, -0.031, +0.141)
+br4_COV_d10                    0.189  0.177   0.223  0.169   0.519  0.455        0  pool_var~vs_runmean (-0.177, +0.035, -0.073)
+br4_COV_d21                    0.210  0.227   0.221  0.193   0.581  0.406        0  ls_min~slope4 (-0.227, +0.008, +0.163)
+br4_COV_d20                    0.217  0.166   0.192  0.172   0.533  0.536        0  ehvi_mu_maxobj_mean (+0.166, -0.045, +0.007)
+br9_HV_d10                     0.203  0.205   0.205  0.218   0.564  0.442        0  opt0_mi (-0.205, -0.170, +0.186)
+br9_HV_d21                     0.212  0.189   0.199  0.195   0.517  0.515        0  ehvi0_sd~vs_runmean (+0.189, -0.023, -0.150)
+br9_HV_d20                     0.209  0.235   0.207  0.162   0.524  0.338        0  k_lag1 (-0.235, -0.081, +0.252)
+br9_NLPD_d10                   0.220  0.227   0.198  0.195   0.536  0.515        0  member_total~lag1 (-0.227, +0.057, -0.103)
+br9_NLPD_d21                   0.196  0.190   0.202  0.196   0.512  0.392        0  ehvi1_mu_maxobj~ewm (-0.190, +0.008, +0.150)
+br9_NLPD_d20                   0.194  0.219   0.232  0.178   0.519  0.442        0  member_total~lag2 (-0.219, +0.005, -0.012)
+br9_COV_d10                    0.206  0.172   0.209  0.243   0.486  0.482        0  pareto_size~slope4 (-0.172, -0.079, +0.002)
+br9_COV_d21                    0.205  0.216   0.206  0.162   0.523  0.473        0  opt2_mi~ewm (+0.216, +0.073, +0.022)
+br9_COV_d20                    0.219  0.173   0.214  0.131   0.569  0.361        0  ehvi1_mu_minobj~slope4 (+0.173, +0.027, +0.141)
+brend_HV_d10                   0.220  0.199   0.212  0.221   0.532  0.458        0  ivr0_sd~vs_runmean (-0.199, +0.004, +0.119)
+brend_HV_d21                   0.202  0.147   0.198  0.162   0.528  0.435        0  ehvi0_mu~runmean (-0.147, +0.049, +0.152)
+brend_HV_d20                   0.201  0.250   0.215  0.159   0.534  0.417        0  ivr0_mu_maxobj~vs_runmean (+0.250, -0.019, +0.084)
+brend_NLPD_d10                 0.212  0.163   0.205  0.163   0.532  0.411        0  surprise_qehvi_cum~slope4 (+0.163, -0.065, -0.153)
+brend_NLPD_d21                 0.212  0.178   0.236  0.180   0.529  0.403        0  opt2_var_red_far~vs_runmean (-0.178, +0.028, -0.236)
+brend_NLPD_d20                 0.204  0.203   0.211  0.164   0.517  0.425        0  loo_nlpd_minobj (+0.203, -0.040, -0.023)
+brend_COV_d10                  0.209  0.163   0.226  0.188   0.523  0.460        0  loo_z_last2_minobj~runmean (-0.163, -0.039, +0.125)
+brend_COV_d21                  0.214  0.160   0.215  0.201   0.574  0.489        0  loo_z_last2_minobj~ewm (+0.160, +0.024, -0.190)
+brend_COV_d20                  0.211  0.201   0.225  0.196   0.550  0.557        0  ls_min_minobj~vs_runmean (+0.201, +0.038, +0.214)
+
+=== T5 plant recovery (branch end targets)
+  per-point ivr_sd_mean              brend_HV_d10     smallest c recovered: 0.025 (size 6.26e-05)
+  per-point ivr_sd_mean              brend_NLPD_d10   smallest c recovered: 0.4 (size 0.0712)
+  single ls_min                      brend_HV_d10     smallest c recovered: 0.025 (size 6.26e-05)
+  single ls_min                      brend_NLPD_d10   smallest c recovered: 0.4 (size 0.0712)
+
+=== T9 link: one-step effect vs later effect from the same branch state (within-instance r)
+  HV    d10 one-step vs h=2   GEN : r = +0.612 (n 720)
+  HV    d10 one-step vs h=2   real: r = +0.082 (n 48)
+  HV    d10 one-step vs h=4   GEN : r = +0.201 (n 720)
+  HV    d10 one-step vs h=4   real: r = -0.120 (n 48)
+  HV    d10 one-step vs h=9   GEN : r = +0.143 (n 720)
+  HV    d10 one-step vs h=9   real: r = -0.059 (n 48)
+  HV    d10 one-step vs h=end GEN : r = +0.131 (n 720)
+  HV    d10 one-step vs h=end real: r = +0.000 (n 48)
+  NLPD  d10 one-step vs h=2   GEN : r = +0.160 (n 720)
+  NLPD  d10 one-step vs h=2   real: r = +0.112 (n 48)
+  NLPD  d10 one-step vs h=4   GEN : r = +0.121 (n 720)
+  NLPD  d10 one-step vs h=4   real: r = -0.352 (n 48)
+  NLPD  d10 one-step vs h=9   GEN : r = +0.081 (n 720)
+  NLPD  d10 one-step vs h=9   real: r = +0.072 (n 48)
+  NLPD  d10 one-step vs h=end GEN : r = -0.004 (n 720)
+  NLPD  d10 one-step vs h=end real: r = +0.121 (n 48)
+  COV   d10 one-step vs h=2   GEN : r = +0.222 (n 720)
+  COV   d10 one-step vs h=2   real: r = +0.340 (n 48)
+  COV   d10 one-step vs h=4   GEN : r = +0.115 (n 720)
+  COV   d10 one-step vs h=4   real: r = -0.110 (n 48)
+  COV   d10 one-step vs h=9   GEN : r = +0.042 (n 720)
+  COV   d10 one-step vs h=9   real: r = +0.078 (n 48)
+  COV   d10 one-step vs h=end GEN : r = +0.050 (n 720)
+  COV   d10 one-step vs h=end real: r = +0.103 (n 48)
+  best one-step feature per metric (by |rA|) -> its r with the end effect and with the final stat (set A, B)
+  HV    z([z(opt0_ehvi) - z(opt1_ehvi)]) + z(share_so_far) (one-step rA -0.333): end d10 rA -0.110, end d10 rB +0.082, final(early t) rA +0.017, final(early t) rB -0.118
+  NLPD  r([r(ls_min_maxobj) x r(front_mu_sd)]) x r(opt0_var_red_fron (one-step rA +0.095): end d10 rA +0.066, end d10 rB +0.059, final(early t) rA +0.031, final(early t) rB +0.038
+  COV   z([z(opt2_var_red) + z(loo_absz_minobj)]) + z(ehvi1_mu_maxob (one-step rA +0.105): end d10 rA -0.040, end d10 rB -0.051, final(early t) rA -0.073, final(early t) rB +0.046
+
+=== Instance level (exploratory): early features vs the slope of the final outcome on the share (T3 runs)
+  slope sd across instances: HV 0.121 (mean -0.101), NLPD 1.67 (mean +1.08), COV 0.0514 (mean +0.0331)
+  t= 2 HV   : floor A 0.58 B 0.58; best in A ehvi1_sd_maxobj (rA +0.55, rB -0.32); passing 0
+  t= 2 NLPD : floor A 0.59 B 0.58; best in A loo_cov90 (rA -0.60, rB +0.01); passing 0
+  t= 2 COV  : floor A 0.57 B 0.55; best in A opt1_var_red_front (rA -0.52, rB -0.38); passing 0
+  t= 5 HV   : floor A 0.60 B 0.59; best in A opt2_mi (rA -0.30, rB +0.25); passing 0
+  t= 5 NLPD : floor A 0.57 B 0.55; best in A cum_var_red_queried (rA -0.66, rB -0.25); passing 3: opt0_var_red_front, opt1_var_red_front, ivr1_sd
+  t= 5 COV  : floor A 0.59 B 0.57; best in A opt2_member (rA +0.54, rB +0.10); passing 0
+  t=10 HV   : floor A 0.58 B 0.55; best in A k_lag1 (rA -0.44, rB +0.04); passing 0
+  t=10 NLPD : floor A 0.55 B 0.59; best in A ehvi1_sd_minobj (rA -0.69, rB -0.58); passing 5: loo_nlpd, loo_nlpd_maxobj, loo_nlpd_minobj, ehvi1_sd_maxobj, surprise_lag1
+  t=10 COV  : floor A 0.58 B 0.60; best in A surprise_qehvi_cum (rA -0.56, rB -0.32); passing 0

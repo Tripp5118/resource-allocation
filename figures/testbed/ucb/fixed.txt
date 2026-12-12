@@ -1,0 +1,11 @@
+UCB fixed shares, GEN 0-59 x seed 1 (python analysis/testbed_tests.py FIXED results/testbed/ucb/fixed)
+300 fixed-share runs, 60 instances
+  HV   (larger is better) mean by share {0.0: 0.8689, 0.25: 0.8739, 0.5: 0.8532, 0.75: 0.8638, 1.0: 0.8564}; best on average 0.25; best per instance {0.0: 32, 0.25: 17, 0.5: 5, 0.75: 4, 1.0: 2}; per-instance best minus share 0.25: 0.0267 +- 0.0098
+  NLPD (larger is better) mean by share {0.0: -0.8677, 0.25: -1.0749, 0.5: -1.1671, 0.75: -0.9152, 1.0: -1.0013}; best on average 0; best per instance {0.0: 16, 0.25: 18, 0.5: 5, 0.75: 10, 1.0: 11}; per-instance best minus share 0: 0.5843 +- 0.2114
+  COV  (larger is better) mean by share {0.0: -0.0758, 0.25: -0.0719, 0.5: -0.0827, 0.75: -0.0757, 1.0: -0.0797}; best on average 0.25; best per instance {0.0: 17, 0.25: 16, 0.5: 10, 0.75: 11, 1.0: 6}; per-instance best minus share 0.25: 0.0351 +- 0.0057
+
+IVR fixed shares, same instances and seed, for comparison (python analysis/testbed_tests.py FIXED results/testbed/fixed 1)
+300 fixed-share runs, 60 instances
+  HV   (larger is better) mean by share {0.0: 0.8678, 0.25: 0.8641, 0.5: 0.8494, 0.75: 0.8446, 1.0: 0.7515}; best on average 0; best per instance {0.0: 40, 0.25: 10, 0.5: 7, 0.75: 2, 1.0: 1}; per-instance best minus share 0: 0.0509 +- 0.0155
+  NLPD (larger is better) mean by share {0.0: -1.2427, 0.25: -0.8134, 0.5: 0.0536, 0.75: -0.0076, 1.0: 0.1174}; best on average 1; best per instance {0.0: 2, 0.25: 6, 0.5: 12, 0.75: 18, 1.0: 22}; per-instance best minus share 1: 0.1947 +- 0.0480
+  COV  (larger is better) mean by share {0.0: -0.0805, 0.25: -0.0587, 0.5: -0.0487, 0.75: -0.0496, 1.0: -0.0394}; best on average 1; best per instance {0.0: 10, 0.25: 11, 0.5: 11, 0.75: 10, 1.0: 18}; per-instance best minus share 1: 0.0222 +- 0.0030
