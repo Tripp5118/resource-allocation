@@ -255,3 +255,52 @@ from .9, with positive meaning the rule is closer. Mean +- SEM of the paired dif
 
 Against every share (33 units): HV rule minus share 0 / .25 / .5 / .75 / 1 = -.045 / -.045 / -.041 / -.021 / +.081;
 NLPD (positive = rule better) -.978 / -.308 / -.087 / -.014 / -.091; full lines with SEM and p in `figures/testbed/t10.txt`.
+
+## UCB test bed: frozen before any result was looked at (2026-12-12)
+
+A second benchmark, separate from the IVR one above. Question: when the explore points come from scalarized UCB
+(mean + 2 sd under random Dirichlet weights over the objectives, drawn fresh for each pick;
+`AcquisitionFunctionManager(explore_acq="ucb", ucb_beta=2.0)`, already in src) instead of IVR, does any feature that
+uses no true value predict when an explore point pays? k = the number of UCB points in the q = 2 batch, the rest
+qLogEHVI. Approved by the user: about 150-180 SU on account 132729168834, without Fe-Co-Ni.
+
+Frozen at the commit that adds this section (hash in the next line of this log, added by the following commit).
+Changes after this point are only bug fixes, logged below with their reason and what was rerun.
+
+- Code: `analysis/testbed.py` reads the environment variable `TESTBED_EXPLORE` ("varred" by default, so the IVR
+  benchmark is unchanged; "ucb" for this one). With "ucb" the continuation of the main run's own split with different
+  random numbers only (null = 1) is not run, to save SU; the IVR run already measured that spread (log section "Runs"
+  and `docs/testbed_proof.md` section 3), so the UCB results report no random-number share of their own.
+  `analysis/testbed_tests.py` T1 builds its fresh manager with the same explorer; `--mpd` runs the checks on GEN 3 and
+  MP-D 0. `analysis/testbed_search.py` is unchanged from the IVR run.
+- Everything else as in the IVR freeze above: generator, initial points, 40 iterations, q = 2, branch points t = 2, 8,
+  16, 26 (the two other splits continued to the end), shares drawn per campaign from {0, .25, .5, .75, 1}, outcomes,
+  targets (prognostic, one-step, branch at 2, 4, 9 batches and end), feature set, noise floor (25 shuffles and 25
+  circular shifts, 95th percentile of max |r|), pass rule (set A then set B with the same sign; set C reported beside),
+  T5 plant sizes c = .025-.8 sd, the secondary analyses (`--rank-targets --singles-branch --no-gbm`), the T9 link, the
+  per-state oracle gain and the gradient-boosted trees.
+- Campaigns: branching on GEN 0-59 x seeds 1-3 plus MP-D and SYN-PEAKS x seeds 1-6 (`hpc/testbed/ucb_main.txt`,
+  192 campaigns). Set C is now MP-D and SYN-PEAKS only. Fixed-share runs GEN 0-59 x seed 1 x shares 0, .25, .5, .75, 1
+  (`hpc/testbed/ucb_fixed.txt`, 300 runs), run on the local machine so they cost no SU; used only to compare the
+  per-state best split with the best fixed share (one seed, so no instance x share test as in T3).
+- Analysis commands: `TESTBED_EXPLORE=ucb` is not needed for analysis. Primary: `python analysis/testbed_search.py
+  results/testbed/ucb/main figures/testbed/ucb`; secondary: the same with `--rank-targets --singles-branch --no-gbm`
+  into `figures/testbed/ucb/secondary`.
+- No T10 unless a feature passes for an end-of-campaign effect, and then only after asking.
+- Checks before submitting (`TESTBED_EXPLORE=ucb python analysis/testbed_tests.py T1 T2 T4 --mpd`): T1 batches and
+  outcomes on GEN 3 and MP-D 0 equal those of a fresh UCB manager (difference 0); T2 branch continuation equals the
+  main run and a rerun is identical (difference 0, both problems); T4 82 features unchanged with the truth replaced by
+  garbage (both problems). All PASS. The IVR default was rechecked on GEN 3 after the change: all PASS, difference 0.
+- md5 of the files used (local; the Grace copy of acq_ucb.py has md5 d92a329d8162466ba22e57b6fe930682 and differs only
+  by additions, none in the UCB functions `_ucb_scores` and `_ucb_points`, checked by diff):
+  56a0363d8c6f99cfefa0226c13683123  analysis/testbed.py
+  209f2a82c45a72ed216fca3a3a879c35  analysis/testbed_search.py
+  48a16304e8d00b25f3be850f85fd286e  analysis/testbed_tests.py
+  d10c9b01548e4d19049532f8f8c050f4  src/resource_allocation/acq_ucb.py
+  2ba80ad64b1a15f125b5be1ee2511753  src/resource_allocation/gp_models.py
+  af9305d86362b63d31f2432a0b26f6c1  src/resource_allocation/menu_metrics.py
+  dd20e619e93a12bf0281184067e40815  src/resource_allocation/oracle_metrics.py
+  a93b07eef6468bdbfcf5142b11ca65ac  src/resource_allocation/pareto.py
+  16a4d5f80ca61bc12565f1464b65ed79  hpc/testbed.sbatch
+  5460a82e642891b3d449ec7282c63aae  hpc/testbed/ucb_main.txt
+  8d27c82461dd008619c01ea49cdaac5f  hpc/testbed/ucb_fixed.txt

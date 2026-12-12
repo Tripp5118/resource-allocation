@@ -42,7 +42,7 @@ def t1(problem, inst):
     torch.manual_seed(0)
     Yn = torch.tensor((c.Yobs[idx] - c.mean) / c.std)
     m2 = gpm.fit_model(torch.tensor(c.X[idx]), Yn)
-    acq = AcquisitionFunctionManager(bounds=c.bounds, n_objectives=c.M, explore_acq="varred")
+    acq = AcquisitionFunctionManager(bounds=c.bounds, n_objectives=c.M, explore_acq=tb.EXPLORE, ucb_beta=2.0)
     torch.manual_seed(len(idx))
     avail = np.setdiff1d(np.arange(len(c.X)), idx)
     Ynd = Yn.to(tb.DEV)
@@ -218,7 +218,7 @@ if __name__ == "__main__":
         t3(sys.argv[2]); sys.exit()
     which = sys.argv[1:] or ["T1", "T2", "T4"]
     ok = True
-    probs = [("GEN", 3)] if "--gen-only" in sys.argv else [("GEN", 3), ("Magnets", 0)]
+    probs = [("GEN", 3)] if "--gen-only" in sys.argv else [("GEN", 3), ("MP-D", 0)] if "--mpd" in sys.argv else [("GEN", 3), ("Magnets", 0)]
     for p, i in probs:
         if "T1" in which: ok &= t1(p, i)
         if "T4" in which: ok &= t4(p, i)

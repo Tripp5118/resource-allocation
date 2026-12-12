@@ -48,6 +48,9 @@ INIT, ITERS, Q, MC = 5, 40, 2, 128
 BRANCH_AT = (2, 8, 16, 26)
 SHARES = (0.0, 0.25, 0.5, 0.75, 1.0)
 CACHE = Path(os.environ.get("TESTBED_CACHE", "/tmp/claude-1002/s/403556383855/scratchpad/testbed_cache"))
+# Explore arm: "varred" (IVR, the frozen benchmark) or "ucb" (scalarized UCB, beta 2, random weights per pick).
+# With ucb the random-numbers-only continuation (null=1) is skipped: the IVR run already measured that spread.
+EXPLORE = os.environ.get("TESTBED_EXPLORE", "varred")
 
 
 # ---------------------------------------------------------------- problems
@@ -145,7 +148,7 @@ class Campaign:
         self.oracle = OracleMetrics(X, Y, Yn, self.ref_raw)
         self.gpm = GPModelManager(bounds=self.bounds)
         self.M = Y.shape[1]
-        self.acq = AcquisitionFunctionManager(bounds=self.bounds, n_objectives=self.M, explore_acq="varred")
+        self.acq = AcquisitionFunctionManager(bounds=self.bounds, n_objectives=self.M, explore_acq=EXPLORE)
         # observation noise is drawn once per pool point, so every branch sees the same measured value
         self.Yobs = Y + self.rng.normal(0, 1, Y.shape) * noise_sd
 
@@ -340,7 +343,7 @@ def run(problem, inst, seed, out_dir, check=False):
             # the other two splits, continued with the same later k's and random numbers; the main run is the third.
             # null=1: the main run's own split continued with different random numbers only (MC samples, posterior
             # paths), so main minus null is the spread that comes from the random numbers alone.
-            jobs = [(kk, 0) for kk in range(3) if kk != ks[t]] + [(int(ks[t]), 1)]
+            jobs = [(kk, 0) for kk in range(3) if kk != ks[t]] + ([(int(ks[t]), 1)] if EXPLORE == "varred" else [])
             if check and t == BRANCH_AT[0]:
                 jobs.append((int(ks[t]), -1))
             for kk, null in jobs:
