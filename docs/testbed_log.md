@@ -304,3 +304,5 @@ Changes after this point are only bug fixes, logged below with their reason and 
   16a4d5f80ca61bc12565f1464b65ed79  hpc/testbed.sbatch
   5460a82e642891b3d449ec7282c63aae  hpc/testbed/ucb_main.txt
   8d27c82461dd008619c01ea49cdaac5f  hpc/testbed/ucb_fixed.txt
+
+Frozen commit: 188dd052 (2026-12-12).
