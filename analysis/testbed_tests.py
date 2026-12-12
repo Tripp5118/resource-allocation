@@ -179,7 +179,7 @@ def t10(policy_dir, fixed_dir):
         arm = "rule" if kind == "policy" else f"share {float(parts[4]):g}"
         unit = f"{prob}_{inst}" if prob == "GEN" else prob
         y = d["final"]
-        rows.append(dict(unit=unit, seed=seed, arm=arm, HV=y["HV"], NLPD=-y["NLPD"], COV=-abs(y["COV"] - 0.9),
+        rows.append(dict(unit=unit, seed=seed, arm=arm, HV=y["HV"], NLPD=-y["NLPD"], COV=-abs(y["COV"] - 0.9), NLPDraw=y["NLPD"], COVraw=y["COV"],
                          share=np.mean(d["ks"]) / 2))
     D = pd.DataFrame(rows)
     print(f"{len(D)} runs, {D.unit.nunique()} units; rule's realized IVR share {D[D.arm == 'rule'].share.mean():.2f}")
@@ -191,6 +191,21 @@ def t10(policy_dir, fixed_dir):
             t, p = stats.ttest_1samp(d, 0)
             tag = "  <- best fixed share (T3)" if arm == best[m] else ""
             print(f"  {m:4s} rule - {arm:10s}: {d.mean():+.4f} +- {d.std(ddof=1) / np.sqrt(len(d)):.4f} (n {len(d)}, p {p:.2g}){tag}")
+    # Per problem, against the best fixed share: real problems paired by seed, generated instances paired by instance.
+    # Raw values (NLPD as lower-is-better, COV as the coverage itself) so the numbers read directly.
+    print("\nPer problem, rule vs best fixed share (mean +- SEM of the paired difference; paired t-test)")
+    D["prob"] = D.unit.str.split("_").str[0]
+    for prob in ["Magnets", "MP-D", "SYN-PEAKS", "GEN"]:
+        P = D[D.prob == prob]
+        key = "seed" if prob != "GEN" else "unit"
+        for m, raw in (("HV", "HV"), ("NLPD", "NLPDraw"), ("COV", "COVraw")):
+            U = P.groupby([key, "arm"])[m].mean().unstack()
+            R = P.groupby([key, "arm"])[raw].mean().unstack()
+            if "rule" not in U or best[m] not in U: continue
+            d = (U["rule"] - U[best[m]]).dropna()
+            t, p = stats.ttest_1samp(d, 0)
+            print(f"  {prob:9s} {m:4s} rule {R['rule'].mean():.4f} vs {best[m]} {R[best[m]].mean():.4f}: "
+                  f"oriented diff {d.mean():+.4f} +- {d.std(ddof=1) / np.sqrt(len(d)):.4f} (n {len(d)}, p {p:.2g})")
     return D
 
 

@@ -149,7 +149,7 @@ All on Grace, account 132729168834, CPU only, 2 threads per campaign. 198 branch
 Fixed-share campaigns: 600 GEN (T3) and 90 real (5 shares x 6 seeds). Grace use for this task, summed from sacct:
 412 core-hours = 412 SU (T3 77, real fixed shares 39, GEN branching 219, real branching 73, pilots and a failed first
 submission 4). Copies: `results/testbed/main/` (198 pickles), `results/testbed/fixed/` (690 pickles); results/ is
-git-ignored.
+git-ignored. T10 added 79.7 SU (job 20920611), so the task total is 492 SU; T10 pickles are in `results/testbed/policy/` (378).
 
 Analyses run, all reported here: (1) plants-only on the first 95 campaigns; (2) the full primary analysis on the first
 175 campaigns (interim, before the late-prognostic bug fix); (3) secondary (rank targets, single-feature branch
@@ -230,8 +230,28 @@ sd .015 (all of the variance of the end effect is reproduced by random numbers a
 
 ## T10 Policy test
 
-Awaiting the user's decision (about 60 SU on Grace). Ready: `run_policy` in testbed.py (rule: k = 2 when the second
-qEHVI point's mean x sd is below the median of its earlier values in the run, else k = 0; k = 1 for the first 3
-batches), check `python analysis/testbed_tests.py T10` (PASS: the rule value equals the feature the search scored,
-GEN 3 and GEN 7), task list `hpc/testbed/policy.txt` (GEN 1000-1029 x seeds 1, 2 x rule and 5 fixed shares; real
-problems x seeds 1-6 x rule), analysis `python analysis/testbed_tests.py T10results <policy dir> results/testbed/fixed`.
+Run: the user approved it on 2026-12-11. Grace job 20920611, 378 runs, all COMPLETED, 79.7 SU (estimate was about 60;
+the fixed-share runs on the generated instances ran slower than in T3). The rule (`run_policy` in testbed.py): k = 1
+for the first 3 batches, then k = 2 when the second qEHVI point's posterior mean x sd is below the median of its
+earlier values in the run, else k = 0. Its check `python analysis/testbed_tests.py T10` passed before the run. Analysis:
+`python analysis/testbed_tests.py T10results results/testbed/policy results/testbed/fixed`, output in
+`figures/testbed/t10.txt`. Nothing was dropped or rerun.
+
+Expected under the null: the rule does no better than the best fixed share. Result: FAIL (the rule does not beat the
+best fixed share on any outcome; on HV it is worse). The rule ended up putting 77% of points on IVR, so it behaves
+much like the fixed share .75 and does not differ from it on any outcome (all p > .1).
+
+Rule minus best fixed share (best share chosen from T3: share 0 for HV, share 1 for NLPD and coverage). For NLPD the
+difference shown is best minus rule, so positive means the rule is better; for coverage it is the change in distance
+from .9, with positive meaning the rule is closer. Mean +- SEM of the paired difference, paired t-test:
+
+| problem (units) | HV rule vs share 0 | NLPD rule vs share 1 | coverage rule vs share 1 |
+|---|---|---|---|
+| Fe-Co-Ni (Magnets, 6 seeds) | .859 vs .920, -.061 +- .028, p .08 | .303 vs .254, -.050 +- .054, p .40 | .855 vs .860, -.005 +- .017, p .78 |
+| MP-D (6 seeds) | .879 vs .989, -.110 +- .019, p .002 | -.221 vs -.230, -.009 +- .037, p .82 | .867 vs .852, +.025 +- .016, p .18 |
+| SYN-PEAKS (6 seeds) | .611 vs .704, -.093 +- .048, p .11 | -.025 vs .061, +.085 +- .064, p .24 | .933 vs .902, -.013 +- .012, p .33 |
+| GEN 1000-1029 (30 instances, mean of 2 seeds) | .797 vs .837, -.040 +- .018, p .035 | -.217 vs -.118, +.099 +- .068, p .16 | .926 vs .919, -.006 +- .003, p .08 |
+| all 33 units (pre-registered test) | -.045 +- .017, p .012 | +.091 +- .062, p .16 | -.005 +- .003, p .11 |
+
+Against every share (33 units): HV rule minus share 0 / .25 / .5 / .75 / 1 = -.045 / -.045 / -.041 / -.021 / +.081;
+NLPD (positive = rule better) -.978 / -.308 / -.087 / -.014 / -.091; full lines with SEM and p in `figures/testbed/t10.txt`.

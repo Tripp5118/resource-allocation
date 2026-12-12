@@ -184,9 +184,15 @@ tested reaches even that.
 
 Not covered: rules that compound over many decisions (the branch data measure one decision at a time). The direct
 test of that is the policy test T10, which runs a rule built from the surviving one-step feature as a real policy
-against every fixed share on 30 fresh generated instances and the real problems. T10 is awaiting the user's decision
-(about 60 SU on Grace); the rule, its check and the task list are ready (`run_policy` in `analysis/testbed.py`,
-`hpc/testbed/policy.txt`, `python analysis/testbed_tests.py T10results <policy dir> results/testbed/fixed`).
+against every fixed share on 30 fresh generated instances and the real problems. T10 ran on 2026-12-11 (Grace job 20920611, 79.7 SU).
+The rule does not beat the best fixed share on any outcome. Over the 33 pre-registered units (30 generated instances
+and 3 real problems), rule minus share 0 in final HV is -.045 +- .017 (p .012). Against share 1, the difference in
+NLPD is +.091 +- .062 in share 1's favour (p .16), and in distance from 90% coverage -.005 +- .003 (p .11). On Fe-Co-Ni
+the rule's final HV is .859 against .920 for share 0 (difference -.061 +- .028 over 6 seeds, p .08), its NLPD .303
+against .254 for share 1 (p .40), and its coverage .855 against .860 (p .78). The rule put 77% of points on IVR and
+does no better or worse than the fixed share .75 (all p > .1). So a rule built from the one feature that predicts the
+short-term cost of exploring does not carry that prediction into a better end result, as sections 2-4 predict. Full
+tables are in `docs/testbed_log.md` (T10).
 
 ## 7. Everything tried
 
