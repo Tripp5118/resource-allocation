@@ -262,6 +262,36 @@ def run_fixed(problem, inst, seed, share, out_dir):
     return out
 
 
+def cheap_explore_value(c, model, opts):
+    """The one-step search's passing feature ehvi1_mu * ehvi1_sd: posterior mean times sd of the second qEHVI point,
+    each averaged over objectives (testbed.features() names: ehvi1_mu{m}, ehvi1_sd{m})."""
+    P = c.acq._normalize_points(torch.as_tensor(opts[0].all_points, dtype=DTYPE))
+    with torch.no_grad():
+        post = model.posterior(P[1:2])
+    return float(post.mean.mean()) * float(post.variance.clamp_min(0).sqrt().mean())
+
+
+def run_policy(problem, inst, seed, out_dir):
+    """T10 rule: explore (k = 2) when the second qEHVI point's mean x sd is below the median of its earlier values in
+    this run, else exploit (k = 0); k = 1 for the first 3 batches. Final outcomes only, like run_fixed."""
+    t0 = time.time()
+    c, desc, idx = load(problem, inst, seed)
+    model = c.fit(idx)
+    vals, ks = [], []
+    for t in range(ITERS):
+        b, opts, *_ = c.options(model, idx)
+        v = cheap_explore_value(c, model, opts)
+        k = 1 if t < 3 else (2 if v < np.median(vals) else 0)
+        vals.append(v); ks.append(k)
+        idx = np.concatenate([idx, b[k]])
+        model = c.fit(idx)
+    out = dict(desc=desc, policy="cheap_explore", ks=np.array(ks), final=c.outcomes(model, idx), seconds=time.time() - t0)
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    with open(Path(out_dir) / f"policy_{problem}_{inst}_{seed}.pkl", "wb") as fh:
+        pickle.dump(out, fh)
+    return out
+
+
 def run(problem, inst, seed, out_dir, check=False):
     """check=True also continues the main run's own split from the first branch point with the same random numbers
     (stored with null=-1); it must reproduce the main run (test T2)."""
@@ -344,6 +374,10 @@ if __name__ == "__main__":
     if os.environ.get("TESTBED_ITERS"):
         ITERS = int(os.environ["TESTBED_ITERS"])
         BRANCH_AT = tuple(b for b in BRANCH_AT if b < ITERS - 1)
+    if len(sys.argv) > 5 and sys.argv[5] == "policy":  # T10 rule
+        r = run_policy(p, inst, seed, out)
+        print(f"policy {p} {inst} {seed} share {np.mean(r['ks']) / 2:.2f} final {r['final']} in {r['seconds']:.0f}s")
+        sys.exit()
     if len(sys.argv) > 5:  # fixed share
         r = run_fixed(p, inst, seed, float(sys.argv[5]), out)
         print(f"fixed {p} {inst} {seed} share {r['share']} final {r['final']} in {r['seconds']:.0f}s")

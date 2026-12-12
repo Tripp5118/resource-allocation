@@ -58,6 +58,11 @@ REPO = Path(__file__).resolve().parents[1]
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 RES = Path(args[0]) if args else REPO / "results/testbed/main"
 QUICK = "--quick" in sys.argv
+PLANTS_ONLY = "--plants-only" in sys.argv  # T5/T6 only: no result on a real target is printed
+# Secondary analyses, added after the partial T5 run showed low power and before any real-target result was printed:
+RANK_T = "--rank-targets" in sys.argv  # each target replaced by its centered rank within instance (robust to tails)
+NO_GBM = "--no-gbm" in sys.argv  # skip the nonlinear check (for the secondary runs)
+SINGLES_BRANCH = "--singles-branch" in sys.argv  # branch targets screened on single features only (lower floor)
 OUT = Path(args[1]) if len(args) > 1 else REPO / "figures/testbed"
 OUT.mkdir(parents=True, exist_ok=True)
 NPERM = 5 if QUICK else 25
@@ -68,7 +73,12 @@ t0 = time.time()
 LOG = []
 
 
+LOG_ON = True
+
+
 def log(m=""):
+    if not LOG_ON:
+        return
     print(f"[{time.time() - t0:6.0f}s] {m}", flush=True)
     LOG.append(m)
 
@@ -247,12 +257,16 @@ def shuffles(y, inst, run, t, kind, rng):
         for ix in inst:
             runs = pd.unique(RUN_OF[ix])
             perm = dict(zip(runs, rng.permutation(runs)))
-            first = {r: y[np.where(RUN_OF == r)[0][0]] for r in runs}
-            y2[ix] = [first[perm[r]] for r in RUN_OF[ix]]
+            first = {}
+            for r in runs:  # the campaign's value: its first finite entry (late targets are NaN for early t)
+                v = y[RUN_OF == r]
+                first[r] = v[np.isfinite(v)][0] if np.isfinite(v).any() else np.nan
+            mask = np.isfinite(y[ix])
+            y2[ix] = np.where(mask, [first[perm[r]] for r in RUN_OF[ix]], np.nan)
     return y2
 
 
-def run_target_family(label, S, FX, names, Y, ynames, kinds, plants=None, sets=("A", "B", "C"), round2=True):
+def run_target_family(label, S, FX, names, Y, ynames, kinds, plants=None, sets=("A", "B", "C"), round2=True, singles=False):
     """Score every feature against every target in Y (n x c), in each set, with permutation floors and plants."""
     n = len(S)
     inst_codes = pd.factorize(S.instance)[0]
@@ -276,7 +290,10 @@ def run_target_family(label, S, FX, names, Y, ynames, kinds, plants=None, sets=(
                 y2 = shuffles(y, groups, runs, S.t.values, kind, rng)
                 for s in sets:
                     cols.append((yn, s, f"{kind}{p}")); Ycols.append(y2); Mcols.append(setmask[s])
-    W, M = demean_cols(np.column_stack(Ycols), np.column_stack(Mcols), groups)
+    Yc = np.column_stack(Ycols)
+    if RANK_T:
+        Yc = np.where(np.isfinite(Yc), grank(Yc, groups), np.nan)
+    W, M = demean_cols(Yc, np.column_stack(Mcols), groups)
     sc = Screen(FX, names, groups)
     p = len(names)
     ar = np.arange(p)
@@ -287,6 +304,8 @@ def run_target_family(label, S, FX, names, Y, ynames, kinds, plants=None, sets=(
     divI = np.concatenate([iu, ju]); divJ = np.concatenate([ju, iu])
     recipes = [("single", ar, ar), ("mul", iu, ju), ("div", divI, divJ), ("zsum", iu, ju), ("zdiff", iu, ju),
                ("lzdiff", iu[both], ju[both]), ("rint", iu, ju)]
+    if singles:
+        recipes = recipes[:1]
     log(f"{label}: {n} states, {len(ynames)} targets, {sum(len(I) for _, I, _ in recipes)} round-one features, {len(cols)} columns")
     REC, R = sc.score(recipes, W, M)
     CI = {c: i for i, c in enumerate(cols)}
@@ -460,6 +479,50 @@ def choice_value(S, preds, ylev, inst):
     return np.nanmean(got - const), np.nanmean(oracle - const)
 
 
+# ------------------------------------------------------------------ instance level (exploratory, added after the first run)
+def instance_level(S, F0, fixed_dir, ts=(2, 5, 10), nperm=200):
+    """Does anything seen early in a campaign predict which share suits the instance? Target per generated instance:
+    the OLS slope of the final outcome on the share over the fixed-share runs (T3: 5 shares x 2 seeds). Features: the
+    harmonized single features at iteration t, averaged over the instance's branching campaigns. Floor: 95th
+    percentile of max |r| over features when instances are shuffled; reported in each half (A, B)."""
+    import glob
+    rows = []
+    for f in glob.glob(str(Path(fixed_dir) / "fixed_GEN_*.pkl")):
+        d = pickle.load(open(f, "rb"))
+        _, _, inst, seed, share = Path(f).stem.split("_")
+        rows.append(dict(inst=int(inst), share=float(share), **{m: float(better(m, d["final"][m])) for m in METRICS}))
+    T = pd.DataFrame(rows)
+    if T.empty:
+        return
+    slope = T.groupby("inst").apply(lambda g: pd.Series({m: np.polyfit(g.share, g[m], 1)[0] for m in METRICS}))
+    log("\n=== Instance level (exploratory): early features vs the slope of the final outcome on the share (T3 runs)")
+    log(f"  slope sd across instances: " + ", ".join(f"{m} {slope[m].std():.3g} (mean {slope[m].mean():+.3g})" for m in METRICS))
+    gen = (S.family == "GEN").values
+    rng = np.random.default_rng(3)
+    for t in ts:
+        mk = gen & (S.t == t).values
+        X = F0[mk].groupby(S.inst.values[mk]).mean()
+        X = X.loc[X.index.intersection(slope.index)]
+        R = X.rank().to_numpy(float)
+        R = (R - np.nanmean(R, 0)) / np.where(np.nanstd(R, 0) > 0, np.nanstd(R, 0), 1)
+        R = np.nan_to_num(R)
+        for m in METRICS:
+            y = slope.loc[X.index, m].rank().to_numpy(float)
+            out = []
+            for half in (0, 1):
+                h = (X.index % 2 == half)
+                Rh, yh = R[h], (y[h] - y[h].mean()) / y[h].std()
+                Rh = (Rh - Rh.mean(0)) / np.where(Rh.std(0) > 0, Rh.std(0), 1)
+                r = Rh.T @ yh / len(yh)
+                fl = np.percentile([np.abs(Rh.T @ rng.permutation(yh) / len(yh)).max() for _ in range(nperm)], 95)
+                out.append((r, fl))
+            (rA, fA), (rB, fB) = out
+            ok = (np.abs(rA) > fA) & (np.abs(rB) > fB) & (np.sign(rA) == np.sign(rB))
+            j = np.argmax(np.abs(rA))
+            log(f"  t={t:2d} {m:5s}: floor A {fA:.2f} B {fB:.2f}; best in A {X.columns[j]} (rA {rA[j]:+.2f}, rB {rB[j]:+.2f}); "
+                f"passing {int(ok.sum())}" + (": " + ", ".join(X.columns[ok][:5]) if ok.any() else ""))
+
+
 # ------------------------------------------------------------------ main
 if __name__ == "__main__":
     S, B = load()
@@ -489,6 +552,8 @@ if __name__ == "__main__":
     YP = np.column_stack([P[k] for k in prog_names])
 
     # ---- oracle gains (C2) from one-step outcomes
+    if PLANTS_ONLY:
+        LOG_ON = False
     log("\n=== Oracle gain: per-state best split vs best constant split per instance (outcome units, larger = better)")
     inst = S.instance.values
     for m in METRICS:
@@ -524,6 +589,7 @@ if __name__ == "__main__":
                         f"of which noise var share {min(1, 2 * sn ** 2 / max(np.nanvar(d10[mk]), 1e-30)):.2f}")
 
     # ---- T5 plants + T6 floors + T8 one-step search
+    LOG_ON = True
     sc_tmp = Screen(FX, names, [np.where(pd.factorize(S.instance)[0] == g)[0] for g in range(S.instance.nunique())])
     FORMS = {"single ls_min": ("single", "ls_min", "ls_min"),
              "ratio pool_var/opt0_ehvi": ("div", "pool_var", "opt0_ehvi"),
@@ -533,7 +599,9 @@ if __name__ == "__main__":
     plants = make_plants(sc_tmp, S, Y1, one_names, ["1step_HV_d10", "1step_NLPD_d10"], FORMS)
     del sc_tmp
     res1 = run_target_family("one-step", S, FX, names, Y1, one_names, ("state", "shift"), plants=plants)
+    LOG_ON = not PLANTS_ONLY
     rep1 = report_family(res1, one_names, "T8 prescriptive, one-step effects (state level, within instance)")
+    LOG_ON = True
     pr = plant_recovery(res1, plants)
     log("\n=== T5 plant recovery (one-step targets): smallest c recovered per form (size in outcome units)")
     for (form, tg), g in pr.groupby(["form", "target"]):
@@ -546,11 +614,52 @@ if __name__ == "__main__":
         log(f"  T6 floor {yn:18s} A: 95th pct {fl[0]:.3f}, max {fl[1]:.3f}; by scheme "
             + ", ".join(f"{k} {v[0]:.3f}/{v[1]:.3f}" for k, v in fl[2].items()))
 
+    if PLANTS_ONLY:
+        from sklearn.ensemble import HistGradientBoostingRegressor  # noqa: F401
+        sel = [p_ for p_ in plants if p_["from"] == "1step_HV_d10" and p_["form"] in ("single ls_min", "per-point ivr_sd_mean")]
+        gp = gbm_check(S, FX, np.column_stack([p_["y"] for p_ in sel]), [p_["name"] for p_ in sel], "plants", perms=1)
+        log("\n=== T5 plants through the nonlinear check (held-out r; shuffled max)")
+        for g in gp:
+            log(f"  {g['target']:50s} GEN {g['r_gen_heldout']:+.3f} ({g['null_gen_max']:.3f})  real {g['r_real']:+.3f} ({g['null_real_max']:.3f})")
     # ---- T7 prognostic
-    resP = run_target_family("prognostic", S, FX, names, YP, prog_names, ("campaign",), round2=not QUICK)
-    repP = report_family(resP, prog_names, "T7 prognostic: features at t vs final stats of the run (within instance)")
+    if PLANTS_ONLY:
+        resP = None
+    else:
+        resP = run_target_family("prognostic", S, FX, names, YP, prog_names, ("campaign",), round2=not QUICK)
+    if not PLANTS_ONLY:
+        repP = report_family(resP, prog_names, "T7 prognostic: features at t vs final stats of the run (within instance)")
 
     # ---- T8 branch effects
+    if len(B) and PLANTS_ONLY:
+        Bm = B.merge(S.reset_index()[["run", "t", "index"]], on=["run", "t"])
+        SB = S.loc[Bm["index"].values].reset_index(drop=True)
+        FXB = FX[Bm["index"].values]
+        TB = {}
+        for h in ("end",):
+            for m in METRICS:
+                y = [Bm[f"b{h}_{m}_k{k}"].to_numpy(float) for k in range(3)]
+                TB[f"br{h}_{m}_d10"] = y[1] - y[0]
+        br_names = list(TB)
+        YB = np.column_stack([TB[k] for k in br_names])
+        sc_tmp = Screen(FXB, names, [np.where(pd.factorize(SB.instance)[0] == g)[0] for g in range(SB.instance.nunique())])
+        plantsB = make_plants(sc_tmp, SB, YB, br_names, ["brend_HV_d10", "brend_NLPD_d10"],
+                              {k: FORMS[k] for k in ("single ls_min", "per-point ivr_sd_mean")})
+        resB = run_target_family("branch", SB, FXB, names, YB, br_names, ("state",), plants=plantsB, round2=False, singles=SINGLES_BRANCH)
+        prB = plant_recovery(resB, plantsB)
+        log("\n=== T5 plant recovery (branch end targets, round one only)")
+        for (form, tg), g in prB.groupby(["form", "target"]):
+            rec = g[g.recovered]
+            log(f"  {form:34s} {tg:16s} smallest c recovered: "
+                + (f"{rec.c.min()} (size {rec.loc[rec.c.idxmin(), 'size']:.3g})" if len(rec) else "none up to 0.8")
+                + "  [" + " ".join(f"{c}:{'y' if r else 'n'}" for c, r in zip(g.c, g.recovered)) + "]")
+        for yn in br_names:
+            fl = resB["floors"][(yn, "A")]
+            log(f"  T6 floor {yn:18s} A: 95th pct {fl[0]:.3f}, max {fl[1]:.3f}")
+        (OUT / "plants.txt").write_text("\n".join(LOG) + "\n")
+        sys.exit()
+    if PLANTS_ONLY:
+        (OUT / "plants.txt").write_text("\n".join(LOG) + "\n")
+        sys.exit()
     if len(B):
         Bm = B.merge(S.reset_index()[["run", "t", "index"]], on=["run", "t"])
         SB = S.loc[Bm["index"].values].reset_index(drop=True)
@@ -566,7 +675,8 @@ if __name__ == "__main__":
         plantsB = make_plants(sc_tmp, SB, YB, br_names, ["brend_HV_d10", "brend_NLPD_d10"],
                               {k: FORMS[k] for k in ("single ls_min", "per-point ivr_sd_mean")})
         del sc_tmp
-        resB = run_target_family("branch", SB, FXB, names, YB, br_names, ("state",), plants=plantsB, round2=not QUICK)
+        resB = run_target_family("branch", SB, FXB, names, YB, br_names, ("state",), plants=plantsB,
+                                 round2=not (QUICK or SINGLES_BRANCH), singles=SINGLES_BRANCH)
         repB = report_family(resB, br_names, "T8 prescriptive, branch effects (2, 4, 9 batches later, end)")
         prB = plant_recovery(resB, plantsB)
         log("\n=== T5 plant recovery (branch end targets)")
@@ -604,37 +714,40 @@ if __name__ == "__main__":
                 out.append(f"final(early t) r{s} {np.corrcoef(v[mk], ya)[0, 1]:+.3f}")
             log(f"  {m:5s} {r['name'][:60]} (one-step rA {res1['R'][j, res1['CI'][(yn, 'A', 'real')]]:+.3f}): " + ", ".join(out))
 
-    # ---- nonlinear held-out check and choice value
-    log("\n=== Nonlinear check: gradient-boosted trees on all single features, held-out instances")
-    g1 = gbm_check(S, FX, Y1, one_names, "one-step", perms=1 if QUICK else 3)
-    for g in g1:
-        log(f"  {g['target']:18s} held-out r GEN {g['r_gen_heldout']:+.3f} (shuffled max |r| {g['null_gen_max']:.3f}); "
-            f"real {g['r_real']:+.3f} (shuffled max {g['null_real_max']:.3f})")
-    for m in METRICS:
-        pd_ = {x: next(g["pred"] for g in g1 if g["target"] == f"1step_{m}_{x}") for x in ("d10", "d21")}
-        ylev = np.column_stack([better(m, S[f"y1_{m}_k{k}"]) for k in range(3)])
-        for fam in ("GEN", "real"):
-            mk = (S.family == fam).values
-            if not mk.any():
-                continue
-            v, o = choice_value(S[mk], {k: v_[mk] for k, v_ in pd_.items()}, ylev[mk], S.instance.values[mk])
-            log(f"  one-step {m:5s} {fam:4s}: choosing by the model gains {v:+.4g} over the best constant split; oracle {o:.4g}")
-    if len(B):
-        gB = gbm_check(SB, FXB, YB, br_names, "branch", perms=1 if QUICK else 3)
-        for g in gB:
-            if g["target"].startswith(("brend", "br9")):
-                log(f"  {g['target']:18s} held-out r GEN {g['r_gen_heldout']:+.3f} (shuffled max |r| {g['null_gen_max']:.3f}); "
-                    f"real {g['r_real']:+.3f} (shuffled max {g['null_real_max']:.3f})")
+    if not NO_GBM:
+        # ---- nonlinear held-out check and choice value
+        log("\n=== Nonlinear check: gradient-boosted trees on all single features, held-out instances")
+        g1 = gbm_check(S, FX, Y1, one_names, "one-step", perms=1 if QUICK else 3)
+        for g in g1:
+            log(f"  {g['target']:18s} held-out r GEN {g['r_gen_heldout']:+.3f} (shuffled max |r| {g['null_gen_max']:.3f}); "
+                f"real {g['r_real']:+.3f} (shuffled max {g['null_real_max']:.3f})")
         for m in METRICS:
-            pd_ = {x: next(g["pred"] for g in gB if g["target"] == f"brend_{m}_{x}") for x in ("d10", "d21")}
-            ylev = Bm[[f"bend_{m}_k{k}" for k in range(3)]].to_numpy(float)
+            pd_ = {x: next(g["pred"] for g in g1 if g["target"] == f"1step_{m}_{x}") for x in ("d10", "d21")}
+            ylev = np.column_stack([better(m, S[f"y1_{m}_k{k}"]) for k in range(3)])
             for fam in ("GEN", "real"):
-                mk = (SB.family == fam).values
+                mk = (S.family == fam).values
                 if not mk.any():
                     continue
-                v, o = choice_value(SB[mk], {k: v_[mk] for k, v_ in pd_.items()}, ylev[mk], SB.instance.values[mk])
-                log(f"  branch end {m:5s} {fam:4s}: choosing by the model gains {v:+.4g} over the best constant split; oracle {o:.4g}")
+                v, o = choice_value(S[mk], {k: v_[mk] for k, v_ in pd_.items()}, ylev[mk], S.instance.values[mk])
+                log(f"  one-step {m:5s} {fam:4s}: choosing by the model gains {v:+.4g} over the best constant split; oracle {o:.4g}")
+        if len(B):
+            keep = [j for j, n_ in enumerate(br_names) if n_.startswith(("brend", "br9"))]
+            gB = gbm_check(SB, FXB, YB[:, keep], [br_names[j] for j in keep], "branch", perms=1 if QUICK else 3)
+            for g in gB:
+                if g["target"].startswith(("brend", "br9")):
+                    log(f"  {g['target']:18s} held-out r GEN {g['r_gen_heldout']:+.3f} (shuffled max |r| {g['null_gen_max']:.3f}); "
+                        f"real {g['r_real']:+.3f} (shuffled max {g['null_real_max']:.3f})")
+            for m in METRICS:
+                pd_ = {x: next(g["pred"] for g in gB if g["target"] == f"brend_{m}_{x}") for x in ("d10", "d21")}
+                ylev = Bm[[f"bend_{m}_k{k}" for k in range(3)]].to_numpy(float)
+                for fam in ("GEN", "real"):
+                    mk = (SB.family == fam).values
+                    if not mk.any():
+                        continue
+                    v, o = choice_value(SB[mk], {k: v_[mk] for k, v_ in pd_.items()}, ylev[mk], SB.instance.values[mk])
+                    log(f"  branch end {m:5s} {fam:4s}: choosing by the model gains {v:+.4g} over the best constant split; oracle {o:.4g}")
 
+    instance_level(S, F0, REPO / "results/testbed/fixed")
     pd.concat([rep1.assign(family="one-step"), repP.assign(family="prognostic")]
               + ([repB.assign(family="branch")] if len(B) else [])).to_csv(OUT / "search_targets.csv", index=False)
     pd.concat([pr] + ([prB] if len(B) else [])).to_csv(OUT / "search_plants.csv", index=False)

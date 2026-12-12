@@ -1,0 +1,85 @@
+form,target,c,size,recovered,n_pass
+single ls_min,1step_HV_d10,0.025,0.0005012577003065271,False,696
+single ls_min,1step_HV_d10,0.05,0.0010025154006130543,False,686
+single ls_min,1step_HV_d10,0.1,0.0020050308012261086,True,645
+single ls_min,1step_HV_d10,0.2,0.004010061602452217,True,681
+single ls_min,1step_HV_d10,0.4,0.008020123204904434,True,833
+single ls_min,1step_HV_d10,0.8,0.01604024640980887,True,983
+single ls_min,1step_NLPD_d10,0.025,0.009131787593957413,False,0
+single ls_min,1step_NLPD_d10,0.05,0.018263575187914827,True,10
+single ls_min,1step_NLPD_d10,0.1,0.03652715037582965,True,511
+single ls_min,1step_NLPD_d10,0.2,0.0730543007516593,True,1656
+single ls_min,1step_NLPD_d10,0.4,0.1461086015033186,True,3175
+single ls_min,1step_NLPD_d10,0.8,0.2922172030066372,True,4442
+ratio pool_var/opt0_ehvi,1step_HV_d10,0.025,0.0005012577003065271,True,3017
+ratio pool_var/opt0_ehvi,1step_HV_d10,0.05,0.0010025154006130543,True,3261
+ratio pool_var/opt0_ehvi,1step_HV_d10,0.1,0.0020050308012261086,True,3526
+ratio pool_var/opt0_ehvi,1step_HV_d10,0.2,0.004010061602452217,True,3864
+ratio pool_var/opt0_ehvi,1step_HV_d10,0.4,0.008020123204904434,True,4166
+ratio pool_var/opt0_ehvi,1step_HV_d10,0.8,0.01604024640980887,True,4331
+ratio pool_var/opt0_ehvi,1step_NLPD_d10,0.025,0.009131787593957413,True,492
+ratio pool_var/opt0_ehvi,1step_NLPD_d10,0.05,0.018263575187914827,True,1209
+ratio pool_var/opt0_ehvi,1step_NLPD_d10,0.1,0.03652715037582965,True,3613
+ratio pool_var/opt0_ehvi,1step_NLPD_d10,0.2,0.0730543007516593,True,6929
+ratio pool_var/opt0_ehvi,1step_NLPD_d10,0.4,0.1461086015033186,True,9704
+ratio pool_var/opt0_ehvi,1step_NLPD_d10,0.8,0.2922172030066372,True,12790
+interaction surprise_lag1 x t,1step_HV_d10,0.025,0.0005012577003065271,False,548
+interaction surprise_lag1 x t,1step_HV_d10,0.05,0.0010025154006130543,True,436
+interaction surprise_lag1 x t,1step_HV_d10,0.1,0.0020050308012261086,True,76
+interaction surprise_lag1 x t,1step_HV_d10,0.2,0.004010061602452217,True,16
+interaction surprise_lag1 x t,1step_HV_d10,0.4,0.008020123204904434,True,29
+interaction surprise_lag1 x t,1step_HV_d10,0.8,0.01604024640980887,True,38
+interaction surprise_lag1 x t,1step_NLPD_d10,0.025,0.009131787593957413,False,0
+interaction surprise_lag1 x t,1step_NLPD_d10,0.05,0.018263575187914827,True,2
+interaction surprise_lag1 x t,1step_NLPD_d10,0.1,0.03652715037582965,True,29
+interaction surprise_lag1 x t,1step_NLPD_d10,0.2,0.0730543007516593,True,113
+interaction surprise_lag1 x t,1step_NLPD_d10,0.4,0.1461086015033186,True,240
+interaction surprise_lag1 x t,1step_NLPD_d10,0.8,0.2922172030066372,True,501
+history pool_var~slope4,1step_HV_d10,0.025,0.0005012577003065271,False,1017
+history pool_var~slope4,1step_HV_d10,0.05,0.0010025154006130543,True,1161
+history pool_var~slope4,1step_HV_d10,0.1,0.0020050308012261086,True,1037
+history pool_var~slope4,1step_HV_d10,0.2,0.004010061602452217,True,805
+history pool_var~slope4,1step_HV_d10,0.4,0.008020123204904434,True,839
+history pool_var~slope4,1step_HV_d10,0.8,0.01604024640980887,True,724
+history pool_var~slope4,1step_NLPD_d10,0.025,0.009131787593957413,False,0
+history pool_var~slope4,1step_NLPD_d10,0.05,0.018263575187914827,True,1
+history pool_var~slope4,1step_NLPD_d10,0.1,0.03652715037582965,True,22
+history pool_var~slope4,1step_NLPD_d10,0.2,0.0730543007516593,True,861
+history pool_var~slope4,1step_NLPD_d10,0.4,0.1461086015033186,True,3861
+history pool_var~slope4,1step_NLPD_d10,0.8,0.2922172030066372,True,6686
+per-point ivr_sd_mean,1step_HV_d10,0.025,0.0005012577003065271,False,863
+per-point ivr_sd_mean,1step_HV_d10,0.05,0.0010025154006130543,True,1048
+per-point ivr_sd_mean,1step_HV_d10,0.1,0.0020050308012261086,True,1891
+per-point ivr_sd_mean,1step_HV_d10,0.2,0.004010061602452217,True,3457
+per-point ivr_sd_mean,1step_HV_d10,0.4,0.008020123204904434,True,5113
+per-point ivr_sd_mean,1step_HV_d10,0.8,0.01604024640980887,True,6214
+per-point ivr_sd_mean,1step_NLPD_d10,0.025,0.009131787593957413,False,0
+per-point ivr_sd_mean,1step_NLPD_d10,0.05,0.018263575187914827,True,680
+per-point ivr_sd_mean,1step_NLPD_d10,0.1,0.03652715037582965,True,4976
+per-point ivr_sd_mean,1step_NLPD_d10,0.2,0.0730543007516593,True,8260
+per-point ivr_sd_mean,1step_NLPD_d10,0.4,0.1461086015033186,True,11117
+per-point ivr_sd_mean,1step_NLPD_d10,0.8,0.2922172030066372,True,14168
+single ls_min,brend_HV_d10,0.025,0.0006818723777656077,False,0
+single ls_min,brend_HV_d10,0.05,0.0013637447555312153,False,0
+single ls_min,brend_HV_d10,0.1,0.0027274895110624307,False,0
+single ls_min,brend_HV_d10,0.2,0.005454979022124861,True,1
+single ls_min,brend_HV_d10,0.4,0.010909958044249723,True,11
+single ls_min,brend_HV_d10,0.8,0.021819916088499446,True,20
+single ls_min,brend_NLPD_d10,0.025,0.005753513088034996,False,0
+single ls_min,brend_NLPD_d10,0.05,0.011507026176069992,False,0
+single ls_min,brend_NLPD_d10,0.1,0.023014052352139984,False,0
+single ls_min,brend_NLPD_d10,0.2,0.04602810470427997,False,0
+single ls_min,brend_NLPD_d10,0.4,0.09205620940855994,True,4
+single ls_min,brend_NLPD_d10,0.8,0.18411241881711987,True,15
+per-point ivr_sd_mean,brend_HV_d10,0.025,0.0006818723777656077,False,0
+per-point ivr_sd_mean,brend_HV_d10,0.05,0.0013637447555312153,False,0
+per-point ivr_sd_mean,brend_HV_d10,0.1,0.0027274895110624307,True,19
+per-point ivr_sd_mean,brend_HV_d10,0.2,0.005454979022124861,True,85
+per-point ivr_sd_mean,brend_HV_d10,0.4,0.010909958044249723,True,103
+per-point ivr_sd_mean,brend_HV_d10,0.8,0.021819916088499446,True,139
+per-point ivr_sd_mean,brend_NLPD_d10,0.025,0.005753513088034996,False,0
+per-point ivr_sd_mean,brend_NLPD_d10,0.05,0.011507026176069992,False,0
+per-point ivr_sd_mean,brend_NLPD_d10,0.1,0.023014052352139984,False,0
+per-point ivr_sd_mean,brend_NLPD_d10,0.2,0.04602810470427997,True,4
+per-point ivr_sd_mean,brend_NLPD_d10,0.4,0.09205620940855994,True,70
+per-point ivr_sd_mean,brend_NLPD_d10,0.8,0.18411241881711987,True,121

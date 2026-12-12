@@ -108,3 +108,130 @@ Changes after this point are only bug fixes, each logged below with its reason a
   a93b07eef6468bdbfcf5142b11ca65ac  src/resource_allocation/pareto.py
 
 Frozen commit: e2413dc4 (2026-12-11).
+
+## Checks rerun on the frozen commit
+
+`python analysis/testbed_tests.py T1 T2 T4 --gen-only` on e2413dc4 (the earlier runs used the version before the
+share seed was made to depend on instance and problem): T1 batches 0, outcomes 0; T2 continuation 0, rerun 0; T4
+82 features, largest change 0. All pass. (Magnets checks above ran on the earlier version; the change only affects
+which share a branching campaign draws.)
+
+## T5 on partial data (95 of 198 campaigns, generated instances only), and two secondary analyses
+
+`testbed_search.py --plants-only` prints only plant recovery and noise floors; no result on a real target. On the
+95 campaigns finished first: one-step plants were recovered at c = .4 sd (HV, all forms but the ratio) and c = .4-.8 sd
+(NLPD); branch-end plants (about 380 states) only at c = .8 sd for HV and not at all for NLPD. The ratio form
+pool_var / opt0_ehvi was "recovered" at every size for HV, which means a feature ranked like it already passes on the
+real one-step HV target (seen only through this recovery check). Floors (95th percentile of max |r|, set A): one-step
+.10-.27, branch end .29-.37; the circular-shift scheme sets the one-step HV floors (.19-.27 against .10-.11 for
+within-instance shuffles), because the one-step HV effect and many features both trend with t.
+
+Because the power is low, two secondary analyses were added before any real-target result was printed, and are
+reported beside the frozen primary analysis, never instead of it:
+- `--rank-targets`: each target replaced by its centered rank within instance, so the heavy tails of the NLPD
+  contrasts do not dominate Pearson r.
+- `--singles-branch`: branch targets screened on single features only (about 1,000 instead of 42,000), which lowers the
+  maximum-over-features floor.
+The T9 link test (features chosen on one-step targets, tested on branch and final targets) needs no new floor
+because the features are fixed before the branch data are scored.
+
+## Bug fix after freezing: noise floor of the late prognostic targets
+
+The first full run (175 campaigns) printed a floor of 0 for the prognostic targets with t >= 15. Cause: the
+whole-campaign shuffle took each campaign's value from its first row (t = 0), where the late target is undefined
+(NaN), so every shuffled copy was empty. Fix: take the campaign's first finite value and keep the NaN pattern.
+This touches only the late prognostic floor; the prognostic analysis is rerun in full with the final data.
+
+## Runs
+
+All on Grace, account 132729168834, CPU only, 2 threads per campaign. 198 branching campaigns (GEN 0-59 x seeds
+1-3, MP-D, Magnets, SYN-PEAKS x seeds 1-6): GEN 10-60 min each, MP-D and SYN-PEAKS 1-2 h, Magnets 3.3-4.6 h.
+Fixed-share campaigns: 600 GEN (T3) and 90 real (5 shares x 6 seeds). Grace use for this task, summed from sacct:
+412 core-hours = 412 SU (T3 77, real fixed shares 39, GEN branching 219, real branching 73, pilots and a failed first
+submission 4). Copies: `results/testbed/main/` (198 pickles), `results/testbed/fixed/` (690 pickles); results/ is
+git-ignored.
+
+Analyses run, all reported here: (1) plants-only on the first 95 campaigns; (2) the full primary analysis on the first
+175 campaigns (interim, before the late-prognostic bug fix); (3) secondary (rank targets, single-feature branch
+screen, no trees) on 191 campaigns (interim); (4) primary on all 198 (`figures/testbed/search.txt`); (5) secondary
+on all 198 (`figures/testbed/secondary/search.txt`); (6) instance-level exploratory analysis (inside 4 and 5);
+(7) mean end effect by branch time; (8) per-problem summary; (9) a diagnostic of generator settings against the
+share slope (settings are never used as features). Only (4) and (5) are quoted below; (2) and (3) agreed with them.
+
+## T6 Noise floor (all 198 campaigns, primary)
+
+95th percentile / maximum of the largest |r| over all features, 25 shuffles per scheme, set A (even GEN instances):
+one-step HV .16-.23 / .17-.23, NLPD .08-.09 / .09-.11, COV .09-.11 / .09-.12; prognostic .23-.38; branch (2, 4, 9
+batches later, end) .21-.28 / up to .32. The within-campaign circular shift sets the one-step HV floor (.16-.23 against
+.07-.08 for within-instance shuffles), because the one-step HV effect and many features both trend with t. Set C
+(18 real campaigns) floors .16-.23 one-step, .45-.54 branch. With rank targets: one-step HV .33-.38, NLPD .10-.13,
+COV .10; branch singles .20-.24.
+
+## T5 Detection power (all 198 campaigns)
+
+Planted effect +-c within-instance sd keyed to the sign of a chosen feature; recovered = the full pipeline (floor,
+A and B, same sign) passes that feature or one ranked like it (|r| > .8).
+
+| target | primary: smallest c recovered | secondary (rank targets; branch singles) |
+|---|---|---|
+| one-step HV k1-k0 | .4 (single, history, interaction, per-point); .1 (ratio) | .05 (all forms; ratio .025) |
+| one-step NLPD k1-k0 | .4 (.2 single) | .05 (ratio .025) |
+| end-of-campaign HV k1-k0 | .8 (size .022 HV ratio) | .1-.2 (size .0027-.0055) |
+| end-of-campaign NLPD k1-k0 | none up to .8 | .2-.4 (size .046-.092 nats) |
+
+The pipeline is valid by the frozen rule (plants recovered). Its power is much higher with rank targets, so the
+secondary analysis carries the null results for NLPD and end-of-campaign effects.
+
+## T7 Prognostic (features at t vs the campaign's final outcome, within instance)
+
+Primary: final HV passes from late states (t >= 15: 512 features; best hit_explore / opt2_var_red, rA -.46, rB -.30,
+real -.35) and barely from early states (1 feature). Final NLPD and COV: nothing passes. Secondary (rank targets):
+final HV early 1,903 and late 18,173 passing (best rA -.41, rB -.37 early; -.58, -.49 late), final NLPD early 108 and
+late 962 (best uses share_so_far, the IVR share of the run so far: rA .52, rB .31, real .27), COV none. The
+prognostic features are dominated by the run's own share so far and by hit rates of past batches: they say how the
+run has been allocated, which the final outcome depends on.
+
+## T8 Prescriptive
+
+One-step (outcome right after the batch), primary: HV passes (k1-k0: 26 features; k2-k1, k2-k0: about 11,000;
+best k2-k0 r -.37 in A, -.22 in B, -.23 real), coverage passes (k1-k0 2,374, k2-k0 11,706; best rA -.16, rB -.08),
+NLPD none. Secondary: HV r about -.5 in A and B, -.16 to -.31 real; best features are qEHVI's p_improve and EHVI of
+the exploit option: an IVR point costs more HV right now when qEHVI expects a larger gain. NLPD: one feature for k2-k0, a round-two combination of observation noise, qEHVI sd and a lagged qEHVI mean
+(rA .13, rB .11 against floors .12 and .11; real .06), none for k1-k0 or k2-k1, although plants of .05 sd are
+recovered.
+
+Branch (2, 4, 9 batches later, end of campaign), primary: passing only at 2 batches (HV k2-k0, 142) and 4 batches
+(HV k2-k0, 6). Nothing passes 9 batches later or at the end, for any outcome. Secondary (single features, rank
+targets): HV passes at 2 and 4 batches (EHVI of the previous batches, share_so_far), at 9 batches 1-2 features, at the
+end one feature for HV k2-k0: share_so_far (rA -.22, rB -.24, real -.06): when the run has explored more, two IVR
+points cost more end HV. NLPD and COV: nothing at 2, 4, 9 or end.
+
+## T9 Link
+
+Within-instance r between the one-step effect and the effect from the same branch state later (GEN, 720 states;
+real, 72): HV .59 (2 batches), .46 (4), .24 (9), .11 (end); real .47, .42, .37, .12. NLPD .09, .49, .13, -.01; COV
+.32, .18, .08, -.03. The best one-step feature for each outcome has r between -.05 and +.06 with the end effect, and
+-.22 to +.06 with the final outcome.
+
+## Nonlinear check (all 198, primary)
+
+Gradient-boosted trees on 884 single features, held out by instance, against 3 within-instance shuffles. One step:
+HV r .12-.21 (GEN held out), .14-.21 (real), above shuffled maxima; NLPD -.07 to .01; coverage .04-.09. End of
+campaign: GEN HV .00/.06/.08 (shuffled max .05-.07), NLPD and coverage at or below shuffled maxima; real problems:
+only NLPD k1-k0 above its shuffled maximum (.19 vs .12). Choosing the split by the model loses to the instance's best
+constant split at every horizon and outcome (end HV -.010 GEN, -.004 real; oracle .014, .010).
+
+## Oracle-choice gain, instance level, per problem
+
+In `docs/testbed_proof.md` sections 3 and 5. Fe-Co-Ni (Magnets, 6 campaigns): end HV k1-k0 sd .021, random-number
+sd .015 (all of the variance of the end effect is reproduced by random numbers alone); end oracle gains HV .006, NLPD
+.072, COV .016; the T10 rule's feature correlates +.13 with the one-step HV cost of two IVR points on Magnets, against
+-.15 (GEN), -.33 (MP-D), -.21 (SYN-PEAKS).
+
+## T10 Policy test
+
+Awaiting the user's decision (about 60 SU on Grace). Ready: `run_policy` in testbed.py (rule: k = 2 when the second
+qEHVI point's mean x sd is below the median of its earlier values in the run, else k = 0; k = 1 for the first 3
+batches), check `python analysis/testbed_tests.py T10` (PASS: the rule value equals the feature the search scored,
+GEN 3 and GEN 7), task list `hpc/testbed/policy.txt` (GEN 1000-1029 x seeds 1, 2 x rule and 5 fixed shares; real
+problems x seeds 1-6 x rule), analysis `python analysis/testbed_tests.py T10results <policy dir> results/testbed/fixed`.

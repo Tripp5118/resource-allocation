@@ -152,12 +152,59 @@ def t3(res_dir):
     return report("T3 generator gives instance-dependent best shares", ok, "see lines above")
 
 
+def t10_rule(problem, inst):
+    """The policy's rule value equals the feature the search scored (mean over objectives of ehvi1_mu times that of
+    ehvi1_sd), computed by features() on the same state."""
+    c, _, idx = tb.load(problem, inst, 1)
+    idx, model = advance(c, idx, 3)
+    hist = dict(src=["init"] * tb.INIT + ["qEHVI", "explore"] * 3, cum_var_red=0.3, hv_gain=[0.1], surprise=[1.0], sur_ivr=0.5, sur_q=0.5)
+    b, opts, front, ref, Yn = c.options(model, idx)
+    f = tb.features(c, model, idx, opts, front, ref, Yn, hist, [1, 1, 1])
+    want = np.mean([f[f"ehvi1_mu{m}"] for m in range(c.M)]) * np.mean([f[f"ehvi1_sd{m}"] for m in range(c.M)])
+    got = tb.cheap_explore_value(c, model, opts)
+    return report(f"T10 rule value = scored feature {problem} {inst}", abs(want - got) < 1e-9, f"{got:.6g} vs {want:.6g}")
+
+
+def t10(policy_dir, fixed_dir):
+    """Rule vs every fixed share, per outcome. Unit = generated instance (mean over its seeds) or real problem (mean
+    over seeds). Paired t-test across units; the best fixed share per outcome was fixed from the T3 runs."""
+    import glob, pickle
+    import pandas as pd
+    from scipy import stats
+    rows = []
+    for f in glob.glob(os.path.join(policy_dir, "*.pkl")) + glob.glob(os.path.join(fixed_dir, "fixed_[MS]*.pkl")):
+        d = pickle.load(open(f, "rb"))
+        parts = os.path.basename(f)[:-4].split("_")
+        kind, prob, inst, seed = parts[0], parts[1], int(parts[2]), int(parts[3])
+        arm = "rule" if kind == "policy" else f"share {float(parts[4]):g}"
+        unit = f"{prob}_{inst}" if prob == "GEN" else prob
+        y = d["final"]
+        rows.append(dict(unit=unit, seed=seed, arm=arm, HV=y["HV"], NLPD=-y["NLPD"], COV=-abs(y["COV"] - 0.9),
+                         share=np.mean(d["ks"]) / 2))
+    D = pd.DataFrame(rows)
+    print(f"{len(D)} runs, {D.unit.nunique()} units; rule's realized IVR share {D[D.arm == 'rule'].share.mean():.2f}")
+    best = {"HV": "share 0", "NLPD": "share 1", "COV": "share 1"}  # from T3 means
+    for m in ("HV", "NLPD", "COV"):
+        U = D.groupby(["unit", "arm"])[m].mean().unstack()
+        for arm in [a for a in U.columns if a != "rule"]:
+            d = (U["rule"] - U[arm]).dropna()
+            t, p = stats.ttest_1samp(d, 0)
+            tag = "  <- best fixed share (T3)" if arm == best[m] else ""
+            print(f"  {m:4s} rule - {arm:10s}: {d.mean():+.4f} +- {d.std(ddof=1) / np.sqrt(len(d)):.4f} (n {len(d)}, p {p:.2g}){tag}")
+    return D
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["T10results"]:
+        t10(sys.argv[2], sys.argv[3]); sys.exit()
+    if sys.argv[1:2] == ["T10"]:
+        t10_rule("GEN", 3); t10_rule("GEN", 7); sys.exit()
     if sys.argv[1:2] == ["T3"]:
         t3(sys.argv[2]); sys.exit()
     which = sys.argv[1:] or ["T1", "T2", "T4"]
     ok = True
-    for p, i in (("GEN", 3), ("Magnets", 0)):
+    probs = [("GEN", 3)] if "--gen-only" in sys.argv else [("GEN", 3), ("Magnets", 0)]
+    for p, i in probs:
         if "T1" in which: ok &= t1(p, i)
         if "T4" in which: ok &= t4(p, i)
         if "T2" in which: ok &= t2(p, i, 10 if p == "GEN" else 8)
