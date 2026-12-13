@@ -1,0 +1,22 @@
+% para: 7-D5
+The instructions given to the LLM agent name final hypervolume and model accuracy as the two outcomes on which a campaign is scored, and they give no rule for weighing one against the other (Section~\ref{app:prompts}).
+% num: steps
+The agent chooses the division that gives one point to each acquisition function in 86.5\% of its 11,232 decisions.
+We draw no conclusion about why it does so.
+% num: steps
+A choice that is the same in 86.5\% of decisions cannot depend much on the campaign state, which is consistent with the finding that no feature we searched predicts the effect of a division at the end of the campaign.
+Without a constraint, the one distinguishable difference between the agent and random allocation at 50\% exploration is that the agent gains hypervolume earlier on the refractory alloy problem (Table~\ref{tab:adaptive-full}).
+The two also differ in how often a batch has both points exploratory.
+% num: steps
+The agent chooses that division in 6.0\% of its decisions over all its campaigns, with and without a constraint, and random allocation at 50\% exploration produces it in 32.9\% of its batches in campaigns without a constraint.
+A batch of this kind has no point chosen to enlarge the Pareto front. Fewer such batches go with an earlier gain in hypervolume, and we do not test whether they are its cause.
+
+% para: 7-D6
+Our conclusions are limited to three problems, batches of two points, two exploratory acquisition functions and one type of surrogate model.
+The search covers a defined set of features of the campaign state, and a feature outside this set could still predict the end of a campaign.
+The comparison of divisions changes a single decision and does not bound what a whole sequence of decisions could gain.
+The ground truth models of the two alloy problems are random forests, so their response is piecewise constant, and a Gaussian process with a smooth kernel is not the right model for such a response.
+% num: balance
+The final surrogate models on the Fe-Co-Ni problem are overconfident, with 80\% to 84\% of true values inside the 90\% interval (Table~\ref{tab:outcomes-full}), and we do not claim that the piecewise constant response is the cause.
+The response of the synthetic problem is smooth, and on that problem as well the strategies that choose the balance from the campaign state end where a nearby fixed balance ends.
+The alloy ground truth models are test functions built from real data and are not validated predictors of alloys that have not been made.

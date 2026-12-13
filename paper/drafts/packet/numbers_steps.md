@@ -66,3 +66,9 @@ Numbers sheet `steps`. Put `% num: steps` on the line above any sentence that us
   Fe-Co-Ni problem, no constraint: exploration-first schedule minus random allocation at 50% exploration: final hypervolume -0.000 (t -0.1), NLPD +0.077 (t +1.3), n 25
   refractory alloy problem, no constraint: exploration-first schedule minus random allocation at 50% exploration: final hypervolume +0.009 (t +2.1), NLPD -0.001 (t -0.0), n 25
   synthetic problem, no constraint: exploration-first schedule minus random allocation at 50% exploration: final hypervolume +0.036 (t +1.5), NLPD +0.100 (t +0.5), n 25
+
+## 6. LLM agent: divisions chosen in campaigns without a constraint, by problem (added 2026-12-13)
+  Fe-Co-Ni problem, no constraint: both optimizing 0.049; one of each 0.931; both exploratory 0.020; decisions 1000
+  refractory alloy problem, no constraint: both optimizing 0.067; one of each 0.904; both exploratory 0.029; decisions 1000
+  synthetic problem, no constraint: both optimizing 0.085; one of each 0.856; both exploratory 0.059; decisions 1000
+  all three problems without a constraint: both optimizing 0.067; one of each 0.897; both exploratory 0.036; decisions 3000

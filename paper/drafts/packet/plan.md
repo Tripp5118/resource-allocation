@@ -351,6 +351,7 @@ Limit 1,500 words of prose. Three sections.
   - C2. Change between neighbouring balances (label `tab:steps`).
   - C3. Each strategy that reads the campaign state against the fixed balance nearest its own, the 39
     comparisons (label `tab:adaptive-full`).
+  - C3b. How often the LLM agent chose each division (label `tab:agent-choices`).
   - C4. Peaks of the synthetic problem evaluated (label `tab:peaks`).
   - C5. Feature families with the number of features in each (label `tab:features`), 114 base features of which
     111 vary.
@@ -393,7 +394,9 @@ Discussion, limit 1,200 words, six paragraphs.
   the campaign state, which is consistent with the test of what the state predicts. Its one
   distinguishable difference from random allocation at 50%, an earlier gain in hypervolume on the refractory
   alloy problem, goes with the fact that the agent gave both points to exploration in 6.0% of batches and random
-  allocation at 50% did so in 32.9% of batches (sheet `steps`, section 4). The paper does not claim this as the cause.
+  allocation at 50% did so in 32.9% of batches (sheet `steps`, section 4). The comparison is made like for like:
+  without a constraint on the refractory alloy problem the agent's figure is 2.9% (sheet `steps`, section 6, and
+  the appendix table `tab:agent-choices`). The paper does not claim this as the cause.
 - D6. Limits, each one specific. Three problems. Batches of two. Two exploratory acquisition functions. Features
   from a defined set. Single decisions, not all sequences. One surrogate model type. The two alloy ground truth
   models are random forests, so their response is piecewise constant and a Gaussian process with a smooth kernel

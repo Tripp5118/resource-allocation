@@ -53,7 +53,7 @@ Do not open any other file unless your task names it.
 | `fig:design-objectives`, `fig:design-synthetic` | Design and objective spaces of the alloy problems and of the synthetic problem |
 | `fig:balance`, `fig:placement`, `fig:adaptive`, `fig:predict` | Figures A, B, C and D of the plan |
 | `tab:experiments` | Methods table of which problem is run under which constraint |
-| `tab:outcomes-full`, `tab:steps`, `tab:adaptive-full`, `tab:peaks`, `tab:features`, `tab:search`, `tab:detection`, `tab:truth-checks` | Appendix tables |
+| `tab:outcomes-full`, `tab:steps`, `tab:adaptive-full`, `tab:agent-choices`, `tab:peaks`, `tab:features`, `tab:search`, `tab:detection`, `tab:truth-checks` | Appendix tables |
 | `fig:measured-imputed` | Appendix figure |
 | `sec:problems`, `sec:truth-models`, `sec:bo-framework`, `sec:allocation-framework`, `sec:strategies`, `sec:experimental-design`, `sec:predict-methods` | Methods subsections M1 to M6 and the last part of M6 |
 | `sec:results`, `sec:discussion` | Results and discussion |

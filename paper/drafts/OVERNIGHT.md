@@ -33,16 +33,20 @@ How a round works: `analysis/make_packet.py` after any skeleton change; writers 
 - v4 launched for methods, results (only 5.3 changed in the plan), discussion and appendix. Abstract,
   introduction and conclusion were copied from v3 to v4 unchanged.
 
+- v4: readers found 0 serious in the appendix, 1 in the discussion, 2 in the methods, 1 in the results. I
+  repaired those four sentences by hand. The PDF is built from v4 (35 pages in the reading layout: main text to
+  page 19, references to 24, appendix 11 pages).
+- Second proof of the skill: a fresh writer wrote discussion paragraphs D5 and D6 from nothing. First checker
+  run: 2 FAIL (a number with no table cited, 14 words over the limit), fixed in two more runs. Its notes showed
+  the agent's 6.0% and random allocation's 32.9% were not like for like, so the text now uses 2.9% for the
+  refractory alloy problem without a constraint, and the appendix has a small table of the agent's choices.
+- Response letter: the author's wording on graded difficulty is in, with 8 open notes left for the authors.
+
 ## Next steps, in order
-1. When v4 reports: save findings to `judge/v4_*.findings.md`, grade with the checker, point
-   `analysis/assemble_draft.py` PARTS at `v4/`, rebuild the PDF, commit and push.
-2. Read the assembled v4 text myself (results 5.2 to 5.5, discussion, conclusion). If any serious finding
-   remains that is a fault of the plan, fix the plan and run one more edit of that part only.
-3. Second proof of the skill on a different kind of text: a fresh writer with only the skill file and the packet
-   writes the discussion paragraphs D5 and D6 from nothing into `paper/drafts/proof/`. Record first-run checker
-   counts and reader serious and minor counts.
-4. Copy the current `analysis/grade_text.py` general checks into the skill's `lint_prose.py` if they changed.
-5. Write the morning report under "Report" here, commit, push, and delete the hourly scheduled job.
+1. A reader is reading all of v4 from abstract to conclusion for contradictions between parts
+   (`judge/v4_whole.findings.md`). Fix serious items: plan first if the plan is at fault, then the sentence.
+2. Rebuild the PDF, commit, push.
+3. Write the morning report under "Report", commit, push, delete the hourly scheduled job.
 
 ## Report
 (not yet written)

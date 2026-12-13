@@ -511,7 +511,7 @@ The agent chooses the division with one point from each acquisition function in 
 A choice repeated in 86.5\% of decisions cannot depend much on the campaign state. This is consistent with the test of what the campaign state predicts, which finds no feature that indicates the better division for the end of the campaign.
 Without a constraint, the one distinguishable difference between the agent and random allocation at 50\% exploration is that the agent gains hypervolume earlier on the refractory alloy problem (Table~\ref{tab:adaptive-full}).
 % num: steps
-The agent gives both points of a batch to exploration in 6.0\% of its decisions, and random allocation at 50\% exploration does so in 32.9\% of its batches.
+Without a constraint on the refractory alloy problem, the agent gives both points of a batch to exploration in 2.9\% of its decisions, and random allocation at 50\% exploration does so in 32.9\% of its batches (Table~\ref{tab:agent-choices}).
 Our tests do not show whether this difference causes the earlier gain.
 
 % para: 7-D6
@@ -893,6 +893,23 @@ Fe-Co-Ni & none & rule-based strategy & 10\% & random allocation at 12\% & $-0.0
 synthetic & none & LLM agent & 49\% & random allocation at 50\% & $+0.040 \pm 0.022$ & $+0.104 \pm 0.155$ & $-0.002 \pm 0.014$ \\
 synthetic & none & GP-Hedge & 7\% & random allocation at 12\% & $+0.022 \pm 0.036$ & $+8.623 \pm 7.565$ & $+0.008 \pm 0.016$ \\
 synthetic & none & rule-based strategy & 12\% & random allocation at 12\% & $+0.045 \pm 0.037$ & $+0.000 \pm 0.167$ & $+0.006 \pm 0.019$ \\
+\hline
+\end{longtable}
+
+
+Table~\ref{tab:agent-choices} gives how often the LLM agent chose each division of a batch. It chose one point of each kind in most decisions on every problem.
+
+\begin{longtable}{lrrrr}
+\caption{Divisions of a batch chosen by the LLM agent, as percentages of its decisions. For comparison, random allocation at 50\% exploration makes both points exploratory in 32.9\% of batches without a constraint.}\label{tab:agent-choices}\\
+\hline
+Campaigns & Both optimizing & One of each & Both exploratory & Decisions \\
+\hline
+\endhead
+Fe-Co-Ni, no constraint & 4.9 & 93.1 & 2.0 & 1000 \\
+refractory alloy, no constraint & 6.7 & 90.4 & 2.9 & 1000 \\
+synthetic, no constraint & 8.5 & 85.6 & 5.9 & 1000 \\
+all three problems, no constraint & 6.7 & 89.7 & 3.6 & 3000 \\
+all problems and constraints & 7.5 & 86.5 & 6.0 & 11232 \\
 \hline
 \end{longtable}
 
