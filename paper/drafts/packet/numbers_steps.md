@@ -61,3 +61,8 @@ Numbers sheet `steps`. Put `% num: steps` on the line above any sentence that us
 ## 4. LLM agent: divisions chosen over all 11232 decisions of 325 campaigns (added 2026-12-12)
   one point of each kind 0.865; both optimizing 0.075; both exploratory 0.060; decisions where it composed its own batch 0.032
   random allocation at 50% exploration, 75 campaigns without a constraint: both points exploratory in 0.329 of batches, one of each in 0.340, both optimizing in 0.331
+
+## 5. Exploration-first schedule minus random allocation at 50%, paired by seed, no constraint (added 2026-12-13)
+  Fe-Co-Ni problem, no constraint: exploration-first schedule minus random allocation at 50% exploration: final hypervolume -0.000 (t -0.1), NLPD +0.077 (t +1.3), n 25
+  refractory alloy problem, no constraint: exploration-first schedule minus random allocation at 50% exploration: final hypervolume +0.009 (t +2.1), NLPD -0.001 (t -0.0), n 25
+  synthetic problem, no constraint: exploration-first schedule minus random allocation at 50% exploration: final hypervolume +0.036 (t +1.5), NLPD +0.100 (t +0.5), n 25

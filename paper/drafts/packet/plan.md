@@ -203,12 +203,15 @@ Limit 550 words. Answers question 3.
 
 - P1. Knows: outcomes at 50% with random placement. Learns: on the alloy problems, exploring first or last at
   50% ends within about 0.01 in final hypervolume, with NLPD indistinguishable. That 0.01 is not distinguishable
-  on the Fe-Co-Ni problem and is on the refractory alloy problem, where it favours exploring first. Neither
-  order differs from random placement by more. Exploring first delays the gain in hypervolume.
+  on the Fe-Co-Ni problem and is on the refractory alloy problem, where it favours exploring first. Neither order differs from random placement by more than
+  about 0.01 (sheet `steps`, section 5). On the synthetic problem the two schedules at 50% end 0.030 apart, which
+  is not distinguishable, in one sentence so that all three panels of the top row are covered. Exploring first
+  delays the gain in hypervolume.
   Evidence: figure B, top row. Leaves open: whether any placement changes the end.
 - P2. Knows: placement at 50% changes little. Learns: on the synthetic problem the initial-exploration schedule
-  ends at 0.681, which is 0.165 above exploitation only and 0.099 above random allocation at 12%, both
-  distinguishable. On the alloy problems the same schedule is indistinguishable from exploitation only. Among
+  ends at 0.681, which is 0.165 above exploitation only and 0.099 above random allocation at 12%, both distinguishable. Its NLPD there is lower than that of exploitation only and indistinguishable from that of
+  random allocation at 12%. On the alloy problems the same schedule is indistinguishable from exploitation only
+  in final hypervolume, with a lower NLPD. Among
   the placements tested, placement changes final hypervolume by more than about 0.01 only on the synthetic
   problem. Evidence: figure B, bottom row. Leaves open: why the synthetic problem differs.
 - P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover. Under
@@ -216,8 +219,11 @@ Limit 550 words. Answers question 3.
   exploratory batches of the initial-exploration schedule evaluate no peak in any run. Campaigns that begin with
   them go on to evaluate 0.72 peaks per run against 0.32 for exploitation only, a distinguishable difference,
   and exploration only evaluates the fewest, 0.20. So under this schedule the peaks are found by the optimizing
-  acquisition function, more often when its model was first built from exploratory points. This is the sense in
-  which the two acquisition functions cooperate on this problem. The paper gives no further mechanism. In the
+  acquisition function, more often than under exploitation only when its model was first built from exploratory
+  points. This is the sense in which the two acquisition functions cooperate on this problem. Random allocation
+  at 12% evaluates about as many peaks, 0.64 per run, and still ends lower in final hypervolume, so the number
+  of peaks evaluated accounts for the schedule's gain over exploitation only and not for its gain over random
+  allocation at 12%. The paper says this in one sentence and gives no further mechanism. In the
   same sentence as the result, it says the schedule was not tuned, no other length of initial exploration was
   tested, and it was run only without a constraint. Evidence: figure B and the appendix table of peaks
   evaluated (label `tab:peaks`). Leaves open: whether a decision-maker can find such moments from the campaign

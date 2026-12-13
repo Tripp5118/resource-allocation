@@ -1,0 +1,37 @@
+\subsection{Effect of the placement of exploration and exploitation within a campaign}
+
+% para: 5.3-P1
+The placement of exploration is where in a campaign the exploratory experiments fall at a given balance between exploitation and exploration.
+The exploration-first schedule and the exploitation-first schedule fix the placement at a balance of 50\% exploration, and random allocation at 50\% exploration leaves the placement to chance (Fig.~\ref{fig:placement}, top row).
+% num: balance
+On the two alloy problems the two schedules end within about 0.01 of each other in final hypervolume, with the exploration-first schedule higher, and their NLPD is indistinguishable.
+The difference in final hypervolume is not distinguishable on the Fe-Co-Ni problem and is distinguishable on the refractory alloy problem.
+% num: balance
+Neither schedule differs from random allocation at 50\% exploration by more than about 0.01 in final hypervolume on either alloy problem.
+The order of the two acquisition functions does change when hypervolume is gained.
+The exploration-first schedule gains hypervolume later, and its mean hypervolume over the campaign is lower than that of the exploitation-first schedule on both alloy problems.
+
+% para: 5.3-P2
+The initial-exploration schedule places all of its exploration, a balance of 5\%, in the first two batches of the campaign (Fig.~\ref{fig:placement}, bottom row).
+% num: initial
+On the synthetic problem this schedule ends at a final hypervolume of 0.681, which is 0.165 above exploitation only and 0.099 above random allocation at 12\% exploration, and both differences are distinguishable.
+Its NLPD on the synthetic problem is lower than that of exploitation only and indistinguishable from that of random allocation at 12\% exploration.
+On the two alloy problems the same schedule ends indistinguishable from exploitation only in final hypervolume, and its NLPD is lower.
+% num: balance
+Among the placements we tested, placement changes final hypervolume by more than about 0.01 only on the synthetic problem.
+
+% para: 5.3-P3
+The optima of the synthetic problem are difficult to discover.
+We count a peak as evaluated when a campaign measures the composition at its centre or a neighbouring composition of the composition grid (Table~\ref{tab:peaks}).
+% num: peaks
+Under exploitation only a campaign evaluates a peak in about a quarter of the 25 runs.
+% num: peaks
+The two exploratory batches that open the initial-exploration schedule evaluate no peak in any run.
+% num: peaks
+Campaigns that begin with these two batches go on to evaluate 0.72 peaks per run against 0.32 under exploitation only, a distinguishable difference, and exploration only evaluates the fewest, 0.20 peaks per run.
+Under the initial-exploration schedule the peaks are therefore found by the optimizing acquisition function, and it finds them more often when its first model is fitted to exploratory points.
+In this sense the two acquisition functions cooperate on the synthetic problem, for a schedule that we did not tune, tested at no other length of initial exploration and ran only without a constraint.
+
+% caption: fig:placement
+\caption{Hypervolume against iteration for different placements of exploration within a campaign. Each panel shows one problem, with the iteration on the horizontal axis and the hypervolume of the evaluated Pareto front, divided by that of the Pareto front of the full design space, on the vertical axis. The top row compares the exploration-first schedule, the exploitation-first schedule and random allocation at 50\% exploration, which all have a balance of 50\% exploration. The bottom row compares the initial-exploration schedule, which has a balance of 5\% exploration, with exploitation only and random allocation at 12\% exploration. Each line is the mean over 25 seeds and each band is one standard error of that mean. The bands are not the paired comparison that decides whether two outcomes differ distinguishably. On the two alloy problems the lines separate in the middle of the campaign and end close together. The line of the initial-exploration schedule ends above the other two on the synthetic problem.}
+\label{fig:placement}
