@@ -162,3 +162,64 @@ Sheet `numbers_state.md` describes the test and its counts. For the methods:
   division and differ only in those samples.
 - A decision rule built from the best next-batch feature was also run as a strategy on 30 new generated
   problems and the three named problems. Its results are supplementary.
+
+## Corrections from a check of the methods against the code (2026-12-13)
+
+Where this section and anything above differ, this section is right.
+
+- Candidate pool: at each iteration, 5,000 compositions are drawn from the design space with a Sobol sequence,
+  and compositions already evaluated are removed.
+- Initial points: 5 compositions drawn at random from the design space, one draw per seed, shared by all
+  strategies.
+- Seeds: 25 per problem and constraint. The campaigns without a constraint, with the budget cut, and with the
+  budget and time cut use different lists of 25 seeds. The stock limit campaigns use the seeds of the campaigns
+  without a constraint.
+- Reference point: the hypervolume that is reported uses the fixed reference point of the submitted text. Inside
+  EHVI the reference point is recomputed at each iteration as the smallest value of each standardized objective
+  on the current Pareto front, minus 0.1.
+- IVR averages the reduction of predictive variance over 1,000 compositions of the candidate pool, summed over
+  the objectives.
+- Random allocation at 12, 25 and 75%: each of the two points of a batch is given to IVR with that probability.
+  At 50%: one of the three divisions is drawn with equal probability. Both give the stated balance on average.
+- Rule-based strategy, exact rules, checked in this order at each iteration. (1) After an iteration that used
+  IVR, both points go to EHVI. (2) When fewer than 25 evaluations will be left after the current batch, both
+  points go to EHVI. (3) If the Pareto front has the same number of points as it had before the last two
+  iterations that used EHVI only, both points go to IVR. (4) If the hypervolume gained per point added to the
+  Pareto front has fallen in each of the last two such iterations, one point goes to IVR. (5) Otherwise both
+  points go to EHVI. The rule looks back over at most 8 iterations.
+- GP-Hedge: after each iteration the model is refitted, and each division is credited with the hypervolume
+  gain, in percent, that the refitted model's mean prediction gives for the batch that division proposed at the
+  previous iteration. A division is drawn with probability proportional to the exponential of its cumulative
+  credit. It reads no budget, time or announced cut.
+- LLM agent: it makes one decision per iteration, in up to six calls to the model, because it may run code and
+  score batches before it commits. It returns the number of exploratory points, or two candidate compositions
+  of its own choice, with a written reason and a prediction.
+- What the adaptive strategies are told: the rule-based strategy and the LLM agent are told of a cut one
+  iteration before it takes effect, through the number of evaluations left. GP-Hedge is not. Do not write that
+  all three receive the same information. Write what each receives.
+- Budget and time: the budget is 100 units per evaluated composition and the time limit counts iterations. Both
+  start at values that allow 40 iterations. The budget cut reduces the budget at iteration 15 so that the
+  campaign ends after iteration 25, with 55 evaluations. The budget and time cut reduces the time limit at
+  iteration 11 and the budget at iteration 16, and the campaign ends after iteration 24, with 53 evaluations.
+- Schedules under a cut: the exploration-first and exploitation-first schedules measure their phases against
+  the resources that remain and never return to an earlier phase.
+- Element stock limit: the starting stock of an element is the mean, over all compositions of the design space,
+  of the mass of that element in one 10 g sample, times 85 samples. The less restrictive limit is 1.25 times
+  that. A composition leaves the candidate pool when a batch of it would use more of an element than remains.
+  A campaign ends when no more than two compositions remain in the pool, so campaigns under a stock limit
+  evaluate fewer than 85 compositions: between 53 and 83 under the default limit (median 81 on the Fe-Co-Ni
+  problem, 63 on the refractory alloy problem, 83 on the synthetic problem) and between 67 and 85 under the less
+  restrictive limit.
+- NLPD: the surrogate model is refitted to all evaluated compositions of a campaign. For objective $m$ and test
+  composition $i$, with predictive mean $\mu_{im}$ and predictive variance $v_{im}$ (including the fitted noise)
+  on the standardized objectives and true value $y_{im}$, NLPD is the mean over test compositions and objectives
+  of $\tfrac{1}{2}\ln(2\pi v_{im}) + (y_{im}-\mu_{im})^2/(2 v_{im})$. Coverage of the 90% interval is computed
+  from the same predictive distributions.
+- Test set: every composition of the design space on the refractory alloy problem (9,454) and the synthetic
+  problem (10,626). On the Fe-Co-Ni problem, 5,000 compositions drawn once with a Sobol sequence from its 331,227
+  compositions. The test set is the same for every seed and strategy and may include evaluated compositions.
+- Mean hypervolume over the campaign: the hypervolume ratio at the start of each iteration, averaged from the
+  initial points to the start of the last iteration.
+- The rule-based strategy replayed from another seed uses the sequence of divisions that the rule-based
+  strategy produced on the next seed in the list, on the synthetic problem without a constraint. Its result
+  belongs to the appendix only: final hypervolume and NLPD indistinguishable from the rule-based strategy.

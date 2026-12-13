@@ -55,10 +55,10 @@ a = a.loc[a.groupby(["level", "problem", "strategy"]).gap.idxmin()]        # the
 rows = []
 for _, r in a.iterrows():
     prob, con = P[r.problem]
-    con = con if r.level == "none" else f"stock limit, level {r.level}"
+    con = con if r.level == "none" else ("element stock limit" if r.level == "1.0" else "less restrictive stock limit")
     rows.append((prob, con, S[r.strategy], f"{100 * r['share']:.0f}\\%", S[r.against], pmd(r.HV_diff, r.HV_t), pmd(r.NLPD_diff, r.NLPD_t), pmd(r.speed_diff, r.speed_t)))
 table("tab_adaptive.tex", "tab:adaptive-full",
-      "Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balance nearest its own, "
+      "Each adaptive strategy compared with the fixed balance nearest its own, "
       "for every problem and constraint. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, "
       "with its standard error. The fourth column is the percentage of exploration the strategy chose. An asterisk marks a distinguishable difference, "
       "one larger than two of its standard errors before rounding.",

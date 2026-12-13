@@ -12,7 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 D = REPO / "paper/drafts"
 OUT = D / "full"
-PARTS = ["v5/introduction", "v5/methods", "v5/5.1", "v5/5.2", "v5/5.3", "v5/5.4", "v5/5.5", "v5/discussion", "v5/conclusion"]
+PARTS = ["v6/introduction", "v6/methods", "v6/5.1", "v6/5.2", "v6/5.3", "v6/5.4", "v6/5.5", "v6/discussion", "v6/conclusion"]
 FIG = {"fig:balance": "fig_balance.pdf", "fig:placement": "fig_placement.pdf", "fig:adaptive": "fig_adaptive.pdf",
        "fig:predict": "fig_predict.pdf"}
 PROMPT = REPO.parent / "resource-allocation-agent/prompts/agent_split.md"
@@ -46,7 +46,7 @@ def main():
 """
     old = (REPO / "paper/00_abstract.tex").read_text()
     title = re.search(r"\\title\{(.*?)\}\s*\n", old, re.S).group(1)
-    abstract = "\n".join(l for l in (D / "v5/abstract.tex").read_text().splitlines() if not l.startswith("%")).strip()
+    abstract = "\n".join(l for l in (D / "v6/abstract.tex").read_text().splitlines() if not l.startswith("%")).strip()
     front = (f"\\title{{{title}\\\\[4pt]\\large Revised draft assembled from section drafts, reading copy}}\n\\author{{}}\\date{{\\today}}\n"
              f"\\maketitle\n\\begin{{abstract}}\n{abstract}\n\\end{{abstract}}")
     body = [front, "\\linenumbers"]
@@ -59,7 +59,7 @@ def main():
     for s in ["05_statements", "06_acknowledgement"]:
         body.append((REPO / f"paper/{s}.tex").read_text())
     body.append("\\nolinenumbers\n\\bibliography{../../mybibfile,../../extra}\n\\appendix")
-    app = D / "v5/appendix.tex"
+    app = D / "v6/appendix.tex"
     if app.exists():
         a = app.read_text()
         a = re.sub(r"\\input\{supp/(\w+)\}", lambda m: (D / f"supp/{m.group(1)}.tex").read_text(), a)

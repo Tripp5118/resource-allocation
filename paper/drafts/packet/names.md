@@ -6,8 +6,8 @@ internal names never appear in the paper.
 
 | Name in the paper | Definition for the methods |
 |---|---|
-| optimizing acquisition function | Expected hypervolume improvement for a batch, in its logarithmic form. It selects points expected to enlarge the Pareto front. |
-| exploratory acquisition function | Integrated variance reduction. It selects points that most reduce the model's predictive variance averaged over the candidate pool. |
+| EHVI (the optimizing acquisition function) | Expected hypervolume improvement for a batch, in its logarithmic form. Introduced once as "expected hypervolume improvement (EHVI)" and called EHVI after that. It selects points expected to enlarge the Pareto front. |
+| IVR (the exploratory acquisition function) | Integrated variance reduction. Introduced once as "integrated variance reduction (IVR)" and called IVR after that. It selects points that most reduce the model's predictive variance averaged over the candidate pool. |
 | balance between exploitation and exploration | The percentage of a campaign's experiments chosen by the exploratory acquisition function, with the rest chosen by the optimizing one. "A balance of 25% exploration" is the only form used. The word "share" is not used. |
 | division of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. |
 | exploitation only | Every point is chosen by the optimizing acquisition function. |
@@ -25,12 +25,13 @@ internal names never appear in the paper.
 | synthetic problem | A test function with narrow peaks, built so that optima are difficult to discover. |
 | generated problems | Problems drawn from a random generator, used only to test which features of the campaign state predict the effect of a division. |
 | budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, announced during a campaign. |
-| element stock limit | A fixed mass of each element available for the whole campaign. At level 1.0 the stock of an element equals the mass that the campaign's experiments would use if every sample had the average composition of the design space. Level 1.25 is 25% more. Each sample is 10 g. |
+| element stock limit | A fixed mass of each element available for the whole campaign. Each sample is 10 g. The default limit gives each element the mean mass of that element in one sample, averaged over all compositions of the design space, times the 85 samples of a campaign. The less restrictive stock limit gives 25% more. The word "level" is not used. |
 | final hypervolume | Hypervolume of the evaluated Pareto front at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. |
 | negative log predictive density (NLPD) | The average negative log probability density the final model assigns to the true values over a fixed test set of compositions, in nats. The test set is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions on the Fe-Co-Ni problem. Lower is a more accurate model. |
 | surrogate model accuracy | The general term for how well the final model predicts the test set. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. |
 | tradeoff between hypervolume and model accuracy | The loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration. Defined at first use in section 5.2. The words "exchange" and "price" are not used for it. |
 | coverage of the 90% interval | The fraction of true values that fall inside the model's 90% predictive interval. A calibrated model gives 0.90. |
+| resource allocation policy | The rule that governs how experimental effort is allocated over a campaign. Used in the introduction and discussion for the general idea. In this paper the policy is reduced to the balance between exploitation and exploration and the division of each batch, and the methods and results use those terms. (Author, 2026-12-13.) |
 | the six balances | 0% (exploitation only), 12%, 25%, 50%, 75% (random allocation) and 100% (exploration only). |
 | distinguishable difference | A difference between two strategies, paired by seed, larger than about two of its standard errors over the 25 seeds. The methods define it once. After that the text says two outcomes "differ" or "do not differ distinguishably". The phrase "seed-to-seed variation" appears in the methods definition and at most once per subsection. |
 | placement | Where in a campaign the exploratory experiments fall, at a given balance. |

@@ -17,8 +17,10 @@ division over the best constant division for each problem are on sheet `steps`, 
   the fitted model, with 770 quantities that describe their history, 884 in all. Families: model
   hyperparameters and leave-one-out errors, Pareto front quantities, quantities for each division (expected
   hypervolume improvement, probability of improvement, variance reduction), properties of the candidate
-  points, and the history of past decisions and their outcomes. Pairs of features are combined by product,
-  ratio, sum and difference, which gives 41,945 candidates, and the best of those are combined again with
+  points, and the history of past decisions and their outcomes. Each of the 6,441 pairs of the 114 base features is combined in
+  six ways (product, ratio in each order, sum and difference of standardized values, product of ranks), and the
+  2,415 pairs whose values are all positive also by the difference of their logarithms. With the 884 single
+  features this gives 41,945 candidates, and the best of those are combined again with
   every single feature, up to 1.9 million candidates.
 - A feature passes when its correlation with the effect is above the largest correlation that the same search
   reaches on shuffled data, in each of three separate groups of problems. Half of the generated problems are

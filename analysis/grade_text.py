@@ -34,10 +34,10 @@ WORDS = {
     "D4 'significant' without a test": ("WARN", r"\bsignificant(ly)?\b"),
     "A2 second name for a defined thing": ("FAIL", r"\bexploration (fraction|share|ratio|rate)\b|\bshare of exploration\b|"
                                                    r"\bhidden optim\w+|\bspeed\b|\bperfect (choice|decision)\b|"
-                                                   r"\bearly burst\b|\bbranching experiment\b|\bexploit(ation)?[- ]explor\w+ split\b|"
+                                                   r"\bearly burst\b|\bbranching experiment\b|\bstock (limit )?(at )?level\b|\blevel 1\.\d+\b|\bexploit(ation)?[- ]explor\w+ split\b|"
                                                    r"\bthe (price|exchange) (of|between)\b|\ballocator\b"),
     "A3 internal name or technical execution": ("FAIL",
-        r"qEHVI|qLogEHVI|\bIVR\b|Fixed-Mixed|Exploit-First|Seq-22|Rule-Based\b|Agentic-RA|Random-\d+|"
+        r"qEHVI|qLogEHVI|Fixed-Mixed|Exploit-First|Seq-22|Rule-Based\b|Agentic-RA|Random-\d+|"
         r"\bMagnets\b|MP-D|SYN-PEAKS|\bGEN\b|\bcov90\b|\bv4\b|\btestbed\b|test bed|\bT10\b|\bDUAL\b|\bBUDGET\b|"
         r"\w+\.(py|csv|json|jsonl|md|txt)\b|\w+_\w+|results/|\bscripts?\b|\bcommits?\b|\bbranch(es)?\b(?! of)|"
         r"\b[Gg]it[Hh]ub\b|\b[Rr]epositor(y|ies)\b|\bfolders?\b|\b[Pp]ilot\w*|\bSpark\b|\bGrace\b|\b[Ss]lurm\b|Claude Code"),

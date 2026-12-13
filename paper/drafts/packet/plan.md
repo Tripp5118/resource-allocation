@@ -29,8 +29,8 @@ internal names never appear in the paper.
 
 | Name in the paper | Definition for the methods |
 |---|---|
-| optimizing acquisition function | Expected hypervolume improvement for a batch, in its logarithmic form. It selects points expected to enlarge the Pareto front. |
-| exploratory acquisition function | Integrated variance reduction. It selects points that most reduce the model's predictive variance averaged over the candidate pool. |
+| EHVI (the optimizing acquisition function) | Expected hypervolume improvement for a batch, in its logarithmic form. Introduced once as "expected hypervolume improvement (EHVI)" and called EHVI after that. It selects points expected to enlarge the Pareto front. |
+| IVR (the exploratory acquisition function) | Integrated variance reduction. Introduced once as "integrated variance reduction (IVR)" and called IVR after that. It selects points that most reduce the model's predictive variance averaged over the candidate pool. |
 | balance between exploitation and exploration | The percentage of a campaign's experiments chosen by the exploratory acquisition function, with the rest chosen by the optimizing one. "A balance of 25% exploration" is the only form used. The word "share" is not used. |
 | division of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. |
 | exploitation only | Every point is chosen by the optimizing acquisition function. |
@@ -48,7 +48,7 @@ internal names never appear in the paper.
 | synthetic problem | A test function with narrow peaks, built so that optima are difficult to discover. |
 | generated problems | Problems drawn from a random generator, used only to test which features of the campaign state predict the effect of a division. |
 | budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, announced during a campaign. |
-| element stock limit | A fixed mass of each element available for the whole campaign. At level 1.0 the stock of an element equals the mass that the campaign's experiments would use if every sample had the average composition of the design space. Level 1.25 is 25% more. Each sample is 10 g. |
+| element stock limit | A fixed mass of each element available for the whole campaign. Each sample is 10 g. The default limit gives each element the mean mass of that element in one sample, averaged over all compositions of the design space, times the 85 samples of a campaign. The less restrictive stock limit gives 25% more. The word "level" is not used. |
 | final hypervolume | Hypervolume of the evaluated Pareto front at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. |
 | negative log predictive density (NLPD) | The average negative log probability density the final model assigns to the true values over a fixed test set of compositions, in nats. The test set is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions on the Fe-Co-Ni problem. Lower is a more accurate model. |
 | surrogate model accuracy | The general term for how well the final model predicts the test set. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. |
@@ -416,3 +416,54 @@ campaign. Then what a practitioner can take from it, in two sentences that the r
 amount of exploration improves the model at little cost in hypervolume, and the balance can be chosen before
 the campaign. Last, one sentence on where adaptive choice is expected to help, limited to the two conditions and worded as
   what our results and the two studies suggest, without "only".
+
+
+## 9. Author's corrections of 2026-12-13 to the methods (these decide wherever anything above differs)
+
+Names.
+- After its definition in the methods, the optimizing acquisition function is called EHVI and the exploratory
+  acquisition function is called IVR, everywhere in the paper. The definitions introduce the acronyms: expected
+  hypervolume improvement (EHVI) and integrated variance reduction (IVR).
+- The rule-based strategy, GP-Hedge and the LLM agent are together "the adaptive strategies".
+- A stock limit is never called a "level". The default element stock limit gives each element the mass that the
+  85 samples of a campaign, 10 g each, would use at the average composition of the design space. A second,
+  less restrictive limit gives 25% more. The text says "the element stock limit" and "the less restrictive
+  stock limit".
+
+Methods, in order.
+1. The opening paragraph of the methods is two sentences. It does not repeat what the last two paragraphs of the
+   introduction say about what is tested and how.
+2. The generated problems are not mentioned in the methods. Neither is the test of what the campaign state
+   predicts (item 14).
+3. The table of random forest settings moves to the appendix, beside the table of search ranges, with a caption
+   that only says what it is. The methods keep one sentence pointing to it.
+4. The sentence that no observation noise is added is removed.
+5. The description of the optimization engine is checked against the code (report in the project notes) and
+   corrected where the check found a difference.
+6. The sentence that begins "The balance between exploitation and exploration" is rewritten so that it reads on
+   one pass: the balance of a campaign is the percentage of its experiments chosen by IVR.
+7. The balance of 12% is introduced with its reason: it was added because the rule-based strategy and GP-Hedge
+   explore about that often, so that each has a fixed balance near its own to be compared with. It is run without
+   a constraint and under the two cuts, and not under stock limits.
+8. Before the schedules are described, one or two sentences give the reason for them: the same overall balance
+   can be reached in more than one way, with exploration spread through the campaign or gathered at its start or
+   its end, so we also vary when exploration happens while the balance of the whole campaign stays the same.
+   Only then does the text define placement and the three schedules.
+9. The control in which the rule-based strategy is replayed from another seed is removed from the methods and
+   from the results. Its result is one sentence in the appendix.
+10. The division of a batch is defined before the adaptive strategies are described, and that subsection uses
+    the term only after the definition.
+11. GP-Hedge stays, because a referee asked for an established adaptive method. Its description adds one sentence:
+    its credit is the predicted hypervolume gain alone, so nothing in it rewards model accuracy.
+12. The caption of the table of problems and constraints only says what the table is.
+13. Outcome measures. NLPD is given as a formula. The test set on the Fe-Co-Ni problem is described as it is
+    (from the code check). Mean hypervolume over the campaign stays, in one sentence, because results 5.3 and
+    5.4 each use it once.
+14. The test of what the campaign state predicts is an analysis made after the campaigns, in response to their
+    results. It is not in the methods. Results 5.5 opens with why it was done and how, in one paragraph of at most
+    170 words: the adaptive strategies gained nothing, so we asked whether the campaign state contains anything
+    a decision could have used. From saved states of campaigns on the three problems, each division of the next
+    batch is replayed and the campaign continued to its end. The paragraph leads with the three problems of the
+    paper. The 60 generated problems are named in one clause as added to widen the test. Remaining detail (the
+    shuffled level, what passes, planted effects, the gain that random numbers alone produce) is in one appendix
+    item, "How the test of the campaign state was run", of at most 250 words. The limit for 5.5 is 900 words.

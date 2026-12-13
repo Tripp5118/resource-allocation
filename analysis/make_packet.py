@@ -28,7 +28,7 @@ NAMES = [  # longest first
     (r"GEN \(generated\)|\bGEN\b", "generated problems"), (r"\bMagnets\b", "Fe-Co-Ni problem"), (r"MP-D", "refractory alloy problem"),
     (r"stock (\d\.\d+)x", r"element stock limit at level \1"), (r"stock none", "no stock limit"),
     (r"k=0/1/2", "both optimizing / one of each / both exploratory"), (r"Test bed", "Test of predictability"),
-    (r"qEHVI", "exploitation only"), (r"\bIVR share\b", "balance (fraction of exploration)"), (r"\bIVR\b", "exploration"),
+    (r"qEHVI", "exploitation only"), (r"\bIVR share\b", "balance (fraction of exploration)"),
     (r"\bspeed\b", "mean hypervolume over the campaign"), (r"\bcov90\b|\bCOV\b", "coverage of the 90% interval"),
     (r"\bHV\b", "final hypervolume"), (r"\bMI\b", "mutual information"), (r"\boracle\b", "ground truth"),
     (r" *\(see figures/[^)]*\)", ""), (r"`?(figures|docs|analysis|paper|results)/[\w./]+`?", "(another table)"),
@@ -37,7 +37,7 @@ NAMES = [  # longest first
 SHEETS = {"balance": "figures/v4/claims_numbers.md", "agent": "figures/v4/agent_compare_opus.txt",
           "initial": "figures/v4/burst_compare.txt", "steps": "figures/v4/storyline_checks.txt",
           "peaks": "figures/v4/peaks_found.txt", "adaptive": "figures/v4/adaptive_table.txt"}
-LEFT = re.compile(r"qEHVI|\bIVR\b|Seq-22|Fixed-Mixed|Magnets|MP-D|SYN-PEAKS|\bGEN\b|\.py\b|\.csv\b|\.md\b|\.txt\b|figures/|results/")
+LEFT = re.compile(r"qEHVI|Seq-22|Fixed-Mixed|Magnets|MP-D|SYN-PEAKS|\bGEN\b|\.py\b|\.csv\b|\.md\b|\.txt\b|figures/|results/")
 
 
 def tr(s):
@@ -48,7 +48,7 @@ def tr(s):
 
 def plan(skel):
     skel = re.sub(r"\nNumbers come from.*?\n\n", "\n\n", skel, flags=re.S)
-    skel = re.sub(r"\n## 8\. Open items.*", "\n", skel, flags=re.S)
+    skel = re.sub(r"\n## 8\. Open items.*?(?=\n## |\Z)", "\n", skel, flags=re.S)
     skel = re.sub(r"^Script:.*\n", "", skel, flags=re.M)
     out = []
     for line in skel.splitlines():
