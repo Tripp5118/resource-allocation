@@ -42,11 +42,61 @@ How a round works: `analysis/make_packet.py` after any skeleton change; writers 
   refractory alloy problem without a constraint, and the appendix has a small table of the agent's choices.
 - Response letter: the author's wording on graded difficulty is in, with 8 open notes left for the authors.
 
-## Next steps, in order
-1. A reader is reading all of v4 from abstract to conclusion for contradictions between parts
-   (`judge/v4_whole.findings.md`). Fix serious items: plan first if the plan is at fault, then the sentence.
-2. Rebuild the PDF, commit, push.
-3. Write the morning report under "Report", commit, push, delete the hourly scheduled job.
+- Whole-paper read of v4 by one reader: 4 serious, 14 minor. The four are repaired (random allocation's 32.9%
+  removed from the text, the second exploratory function introduced where the results first use it, the
+  statement about what strategies are told under a stock limit corrected, the conclusion citing only Sinha for
+  the two conditions). The discussion is a section again, as in the submitted paper. Minor items are in
+  `judge/v4_whole.findings.md` and were not acted on.
 
-## Report
-(not yet written)
+## Next steps, in order
+None scheduled. The loop is stopped. See the report.
+
+## Report (written 2026-12-13, early morning)
+
+**Where the draft is.** `paper/drafts/full/main_draft.pdf`, built from `paper/drafts/v4/`. It has the structure of
+the submitted paper: introduction, six methods subsections, five results subsections, discussion, conclusion,
+and an appendix of results. Words of prose: abstract 250, introduction 1,299, methods about 3,520, results
+about 2,700, discussion about 1,220, conclusion 341, appendix about 1,600. In the reading layout the main text
+ends on page 19 and the appendix is 11 pages. The manuscript files in `paper/*.tex` are untouched.
+
+**How it was graded.** Every part passes `analysis/grade_text.py` with its word limit (what still fails in the
+methods and appendix are settings and punctuation inside text kept from the submitted paper). Readers who had
+not seen the plan graded each finding serious or minor. Serious findings by version: v3 had 0 in the results, 1
+in the discussion and conclusion, 3 in the methods, 2 in the appendix, 1 in a kept paragraph of the
+introduction. v4 had 0, 1, 2, 0, and 1 in the results, all repaired. A reader of the whole paper then found 4
+contradictions between sections, all repaired.
+
+**The skill.** `~/.claude/skills/research-paper-writing/SKILL.md` holds the general rules, with a standalone
+checker `lint_prose.py` beside it. What is particular to this paper is in `paper/drafts/packet/brief.md` and
+`paper/skeleton.md`. Two tests with a fresh writer who saw only the skill file and the packet:
+- Results 5.3 from nothing: 0 FAIL on the first run of the checker, 455 words against a limit of 550. Reader: 1
+  serious finding, which was a fault of my plan, and 12 minor.
+- Discussion D5 and D6 from nothing: 2 FAIL on the first run (a number with no table cited, 14 words over),
+  fixed in two more runs.
+- For comparison, on 2026-12-12 before the skill existed, writers of single subsections needed several runs,
+  worked around two checks in ways that made the prose worse, and readers reported 26 findings on three
+  subsections with three paragraphs unclear.
+
+**What changed in what the paper says, found during the rounds.**
+- The initial-exploration schedule lowers NLPD on all three problems, so it is indistinguishable from
+  exploitation only in final hypervolume only.
+- Random allocation at 12% evaluates about as many peaks of the synthetic problem as that schedule (0.64 against
+  0.72 per run) and still ends 0.099 lower in final hypervolume. The peak count accounts for the schedule's gain
+  over exploitation only and not for its gain over random allocation at 12%. The text says so.
+- NLPD is distinguishably worse than the nearest fixed balance in 4 of the 39 comparisons, not 3.
+- Without a constraint the LLM agent gives both points to exploration in 3.6% of decisions (2.9% on the
+  refractory alloy problem), and chooses one of each in about 90%.
+
+**Decisions waiting for the author.**
+1. Random allocation at 50%. A whole-paper reader worked out from "32.9% of batches" that this strategy does not
+   assign each point independently. I removed the number, following the decision not to discuss the two random
+   rules. One clause in the methods ("at 50% each of the three divisions is drawn with equal probability") would
+   let the number back in and would be the more exact description.
+2. The introduction's kept paragraphs still hold sentences a reader marked as overclaims ("inherently
+   non-stationary"). They are untouched.
+3. Kept text in the methods on the ground truth models has a repeated clause and past tense. Only the repeated
+   clause was removed.
+4. The response letter (`rebuttal/response_draft_2026-12-13.md`) has 8 "OPEN FOR AUTHORS" notes.
+5. Figures A to D are drawn by `analysis/paper_figures.py` and need a look for layout. The workflow figure has
+   not been redrawn for one agent and two acquisition functions.
+6. Merging `paper/drafts/v4/` into `paper/*.tex` with change markers has not been done.

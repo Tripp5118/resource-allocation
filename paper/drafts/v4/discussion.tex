@@ -1,4 +1,4 @@
-\subsection{Discussion}
+\section{Discussion}
 \label{sec:discussion}
 
 % para: 7-D1
@@ -43,12 +43,12 @@ The agent chooses the division with one point from each acquisition function in 
 A choice repeated in 86.5\% of decisions cannot depend much on the campaign state. This is consistent with the test of what the campaign state predicts, which finds no feature that indicates the better division for the end of the campaign.
 Without a constraint, the one distinguishable difference between the agent and random allocation at 50\% exploration is that the agent gains hypervolume earlier on the refractory alloy problem (Table~\ref{tab:adaptive-full}).
 % num: steps
-Without a constraint on the refractory alloy problem, the agent gives both points of a batch to exploration in 2.9\% of its decisions, and random allocation at 50\% exploration does so in 32.9\% of its batches (Table~\ref{tab:agent-choices}).
+Without a constraint on the refractory alloy problem, the agent gives both points of a batch to exploration in 2.9\% of its decisions, and random allocation at 50\% exploration does so far more often (Table~\ref{tab:agent-choices}).
 Our tests do not show whether this difference causes the earlier gain.
 
 % para: 7-D6
 We test three problems, and every campaign uses batches of two points.
-Outside the test of what the campaign state predicts, every campaign uses one exploratory acquisition function, and that test adds only the upper-confidence-bound explorer.
+Outside the test of what the campaign state predicts, every campaign uses one exploratory acquisition function, and that test adds only one other, an upper confidence bound (Appendix~\ref{app:ucb}).
 Its search covers only the candidate features we define (Table~\ref{tab:features}), so a feature outside them is not ruled out.
 The test changes a single decision and continues the campaign, so it does not bound what a whole sequence of better decisions could gain.
 The surrogate model is of one type in every campaign, one Gaussian process for each objective.

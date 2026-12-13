@@ -411,7 +411,7 @@ Without a constraint, the agent and random allocation at 50\% exploration differ
 On the refractory alloy problem the agent's mean hypervolume over the campaign is higher than that of random allocation at 50\% exploration by 0.012 (Table~\ref{tab:adaptive-full}). The NLPD of the agent is not lower than that of random allocation at 50\% exploration on any problem.
 
 % para: 5.4-P4
-A budget cut or a budget and time cut is announced part of the way through a campaign, and under an element stock limit the stock of each element falls as samples are made. Every strategy that chooses the balance from the campaign state is told of the cut and of the remaining stock, whereas a fixed balance cannot respond to them. Of the conditions we test, a campaign under a constraint is therefore the one that should most favour such a strategy. Under a budget cut and under an element stock limit, the curve of fixed balances on the two alloy problems is lower in final hypervolume than the curve without the constraint at every balance up to 75\% exploration (Fig.~\ref{fig:adaptive}, bottom row). The three markers lie along the lowered curve.
+A budget cut or a budget and time cut is announced part of the way through a campaign, and under an element stock limit the stock of each element falls as samples are made. Every strategy that chooses the balance from the campaign state is told of an announced cut, and under a stock limit its candidate pool holds only compositions that the remaining stock allows, whereas a fixed balance cannot respond to either. Of the conditions we test, a campaign under a constraint is therefore the one that should most favour such a strategy. Under a budget cut and under an element stock limit, the curve of fixed balances on the two alloy problems is lower in final hypervolume than the curve without the constraint at every balance up to 75\% exploration (Fig.~\ref{fig:adaptive}, bottom row). The three markers lie along the lowered curve.
 % num: adaptive
 On the Fe-Co-Ni problem, exploitation only ends at a final hypervolume of 0.859 without a constraint, 0.801 under the budget cut and 0.826 under the element stock limit at level 1.0.
 % num: adaptive
@@ -447,7 +447,7 @@ For NLPD, one candidate passes four batches later, and none passes at any other 
 % num: state
 For coverage of the 90\% interval, 4,114 candidates pass for the next batch and none passes later. A count of zero could also mean that the search fails to detect an effect that exists. To test this we add an effect of known size to the data, tie it to one feature and run the search again.
 % num: state
-At the end of the campaign the search recovers every added effect of 0.0055 or more in final hypervolume and of 0.092 nats or more in NLPD (Table~\ref{tab:detection}). For these two outcomes at the end of the campaign, a count of zero is therefore not a failure to detect an effect of these sizes. These results are for integrated variance reduction as the exploratory acquisition function. With the upper-confidence-bound explorer in its place, the same features predict the effect on hypervolume for the next batch, and no candidate passes for any outcome from four batches later to the end of the campaign (Section~\ref{app:ucb}).
+At the end of the campaign the search recovers every added effect of 0.0055 or more in final hypervolume and of 0.092 nats or more in NLPD (Table~\ref{tab:detection}). For these two outcomes at the end of the campaign, a count of zero is therefore not a failure to detect an effect of these sizes. These results are for integrated variance reduction as the exploratory acquisition function. With a second exploratory acquisition function in its place, an upper confidence bound defined in Appendix~\ref{app:ucb}, the same features predict the effect on hypervolume for the next batch, and no candidate passes for any outcome from four batches later to the end of the campaign .
 
 % para: 5.5-P3
 The middle panel of Fig.~\ref{fig:predict} shows how much one better decision could have gained. At each state we pick the best of the three divisions played, after the campaigns have ended.
@@ -466,7 +466,7 @@ The gain in final hypervolume that random numbers alone produce is 0.012 on the 
 
 
 % ===== v4/discussion
-\subsection{Discussion}
+\section{Discussion}
 \label{sec:discussion}
 
 % para: 7-D1
@@ -511,12 +511,12 @@ The agent chooses the division with one point from each acquisition function in 
 A choice repeated in 86.5\% of decisions cannot depend much on the campaign state. This is consistent with the test of what the campaign state predicts, which finds no feature that indicates the better division for the end of the campaign.
 Without a constraint, the one distinguishable difference between the agent and random allocation at 50\% exploration is that the agent gains hypervolume earlier on the refractory alloy problem (Table~\ref{tab:adaptive-full}).
 % num: steps
-Without a constraint on the refractory alloy problem, the agent gives both points of a batch to exploration in 2.9\% of its decisions, and random allocation at 50\% exploration does so in 32.9\% of its batches (Table~\ref{tab:agent-choices}).
+Without a constraint on the refractory alloy problem, the agent gives both points of a batch to exploration in 2.9\% of its decisions, and random allocation at 50\% exploration does so far more often (Table~\ref{tab:agent-choices}).
 Our tests do not show whether this difference causes the earlier gain.
 
 % para: 7-D6
 We test three problems, and every campaign uses batches of two points.
-Outside the test of what the campaign state predicts, every campaign uses one exploratory acquisition function, and that test adds only the upper-confidence-bound explorer.
+Outside the test of what the campaign state predicts, every campaign uses one exploratory acquisition function, and that test adds only one other, an upper confidence bound (Appendix~\ref{app:ucb}).
 Its search covers only the candidate features we define (Table~\ref{tab:features}), so a feature outside them is not ruled out.
 The test changes a single decision and continues the campaign, so it does not bound what a whole sequence of better decisions could gain.
 The surrogate model is of one type in every campaign, one Gaussian process for each objective.
@@ -539,7 +539,7 @@ Choosing the balance from the campaign state, by fixed rules, by a portfolio met
 
 % para: conclusion-P2
 For a practitioner, a balance of 12\% exploration gives a more accurate surrogate model than exploitation only and loses no distinguishable final hypervolume on any of the three problems (Fig.~\ref{fig:balance}). The balance can be chosen before the campaign, according to how much an accurate model is worth after the campaign ends.
-Our results and the studies of Sinha and co-authors and of Ngo and co-authors~\cite{sinha2026portfolio,ngo2026adaptive} suggest that a decision-maker that adapts during a campaign helps under two conditions. The right balance or placement of exploration is not known before the campaign, and the campaign state indicates which decision improves the end of the campaign in a way the decision-maker can act on at each step.
+Our results and the study of Sinha and co-authors~\cite{sinha2026portfolio} suggest that a decision-maker that adapts during a campaign helps under two conditions. The right balance or placement of exploration is not known before the campaign, and the campaign state indicates which decision improves the end of the campaign in a way the decision-maker can act on at each step.
 
 
 \section*{Author contributions}
@@ -900,7 +900,7 @@ synthetic & none & rule-based strategy & 12\% & random allocation at 12\% & $+0.
 Table~\ref{tab:agent-choices} gives how often the LLM agent chose each division of a batch. It chose one point of each kind in most decisions on every problem.
 
 \begin{longtable}{lrrrr}
-\caption{Divisions of a batch chosen by the LLM agent, as percentages of its decisions. For comparison, random allocation at 50\% exploration makes both points exploratory in 32.9\% of batches without a constraint.}\label{tab:agent-choices}\\
+\caption{Divisions of a batch chosen by the LLM agent, as percentages of its decisions.}\label{tab:agent-choices}\\
 \hline
 Campaigns & Both optimizing & One of each & Both exploratory & Decisions \\
 \hline
