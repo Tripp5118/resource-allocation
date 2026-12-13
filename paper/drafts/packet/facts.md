@@ -54,7 +54,8 @@ Defined in the plan's table of names. Additional facts:
 - Random allocation: every decision comes from a seeded random number generator and uses nothing from the
   campaign. The percentages are 12, 25, 50 and 75%. The methods describe random allocation in one sentence:
   the experiments of each batch are assigned to the two acquisition functions at random so that the stated
-  percentage is exploratory on average.
+  percentage is exploratory on average. Do not state how often a batch is of one kind. At 50% each of the
+  three divisions is drawn in about a third of the batches.
 - Exploration-first schedule: both points exploratory while more than 75% of the budget and time remains, one
   of each down to 25%, both optimizing below 25%. After a cut it plans again over what remains and never moves
   back to an earlier phase. The fraction remaining is the smaller of budget remaining over starting budget and

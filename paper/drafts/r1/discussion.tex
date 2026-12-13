@@ -1,0 +1,73 @@
+\subsection{Discussion}
+\label{sec:discussion}
+
+% para: 7-D1
+The balance between exploitation and exploration sets both outcomes of a campaign, and in every panel of Fig.~\ref{fig:balance} the balance with the highest mean final hypervolume is not the balance with the lowest mean NLPD.
+A balance of 12\% exploration loses no distinguishable final hypervolume on any of the three problems, and the final hypervolume lost at higher balances depends on the problem.
+Placement at a fixed balance changes the end of a campaign on one problem. On the synthetic problem the initial-exploration schedule ends distinguishably higher in final hypervolume than exploitation only and than random allocation at 12\% exploration, and on the two alloy problems the same schedule does not differ distinguishably from exploitation only (Fig.~\ref{fig:placement}).
+% num: adaptive
+The rule-based strategy, GP-Hedge and the LLM agent differ distinguishably in final hypervolume from the fixed balance nearest their own in 3 of 39 comparisons, higher in two and lower in one (Table~\ref{tab:adaptive-full}).
+The test of what the campaign state predicts gives a reason for this outcome. Candidate features predict the hypervolume lost in the next batch when one point is given to exploration, and none of them passes for that effect at the end of the campaign (Fig.~\ref{fig:predict}).
+
+% para: 7-D2
+We read these results, together with the two studies compared below, as pointing to two conditions under which a decision-maker that adapts during a campaign can be expected to help.
+The first condition is that the right balance, or the right order of exploration and exploitation, is not known before the campaign starts.
+The second condition is that the campaign state carries a signal about the end of the campaign, and that the decision-maker can act on this signal at each step.
+On our problems the first condition holds weakly. A balance of 12\% exploration can be chosen in advance and loses no distinguishable final hypervolume on any of the three problems, and at 25\% the only distinguishable loss is on the refractory alloy problem (Fig.~\ref{fig:balance}).
+The second condition does not hold in our tests, because among the features we search no feature passes at the end of the campaign for the effect of giving one point of a batch to exploration.
+
+% para: 7-D3
+Sinha and co-authors study constrained multi-objective Bayesian optimization for alloy design~\cite{sinha2026portfolio}. Each decision in their study serves two goals, which are to find feasible candidates and to improve the Pareto front of the feasible candidates.
+They choose the acquisition function adaptively in two ways, with a bandit algorithm and with an LLM.
+In their study no fixed acquisition function does well on both the number of feasible candidates found and the hypervolume of the feasible candidates. The best fixed choice differs by problem, and two fixed choices find no feasible alloy in their alloy study.
+Their adaptive methods stay close to the best fixed choice on both measures.
+Both conditions hold in that setting. The first condition holds because a wrong fixed choice is costly and the best one is not the same on every problem.
+The second condition holds because, as they state, the hypervolume of the feasible candidates cannot grow until feasible points have been found, and whether feasible points have been found is known at every step.
+Their bandit algorithm and their LLM perform alike, which fits a signal that is simple enough for a bandit algorithm to use.
+
+% para: 7-D4
+Ngo and co-authors let an LLM select one of twelve acquisition functions at each iteration from a summary of the optimization state, with a single objective and one point per iteration~\cite{ngo2026adaptive}.
+They measure performance as the area under the regret curve over 50 benchmark problems, and in their results a fixed acquisition function takes a rank between first and thirty-fifth depending on the problem.
+The first condition therefore holds more strongly in their setting than in ours.
+Their LLM does better than random selection among the acquisition functions. Our LLM agent does not differ distinguishably from random allocation at 50\% exploration in final hypervolume or in NLPD on any of the three problems (Fig.~\ref{fig:adaptive}).
+On the one measure we report that covers the whole campaign, the mean hypervolume over the campaign, the agent is higher than random allocation at 50\% exploration on the refractory alloy problem only (Table~\ref{tab:adaptive-full}).
+The two studies differ in setup in several ways. Their problems have one objective and ours have two or three. They evaluate one point per iteration and we evaluate batches of two. Their LLM chooses among twelve options and ours chooses among three divisions of a batch. Their measure is regret over the whole run and our main outcomes are read at the end of the campaign, and they report no measure of model accuracy.
+We do not know which of these differences explains the different result.
+
+% para: 7-D5
+De Ath and co-authors conclude, for single-objective Bayesian optimization, that an effective strategy is to be mostly greedy and occasionally select a random exploratory solution, and that the result is not sensitive to how often~\cite{de2021greed}.
+Our final hypervolume at balances of 12\% and 25\% exploration agrees with this conclusion on two or three objectives, with the one exception of the distinguishable loss at 25\% on the refractory alloy problem.
+What we add is the second outcome.
+% num: balance
+On the Fe-Co-Ni problem the same small amount of exploration that loses no distinguishable final hypervolume lowers NLPD from 0.84 at 0\% to 0.62 at 25\% (Fig.~\ref{fig:balance}).
+Hoffman and co-authors, who introduce GP-Hedge, report that adaptive portfolios of acquisition functions often perform substantially better, and almost never worse, than the best individual acquisition function~\cite{hoffman2011portfolio}.
+In our tests GP-Hedge ends along the curve of fixed balances near its own balance (Fig.~\ref{fig:adaptive}).
+Their tests use a single objective, one point per iteration, standard test functions and a portfolio of three or nine acquisition functions, each rewarded for the points it nominated. Ours use two or three objectives, batches of two, three divisions of a batch between two acquisition functions, and a credit equal to the hypervolume gain that the surrogate model predicts.
+They compare with the best individual acquisition function, and we compare with a fixed balance that mixes the two.
+We do not know which of these differences explains the different result.
+
+% para: 7-D6
+In some campaigns the surrogate model is itself a product, because it is used after the campaign ends, and model accuracy is then an objective beside final hypervolume.
+Under the tradeoff between hypervolume and model accuracy no single balance is best for both, so the balance has to be chosen with both outcomes in view.
+Since we find nothing in the campaign state that improves on a fixed balance, this choice is made before the campaign, from a curve like the one in Fig.~\ref{fig:balance}.
+The curve shows what each balance gives in final hypervolume and in NLPD on a problem, and it does not say which of the two outcomes is worth more.
+That weighing belongs to the person who runs the campaign.
+
+% para: 7-D7
+The instructions given to the LLM agent name final hypervolume and model accuracy as the two outcomes on which a campaign is scored, and they give no rule for weighing one against the other.
+% num: steps
+The agent chooses one point of each kind in 86.5\% of its 11,232 decisions, both points optimizing in 7.5\% and both points exploratory in 6.0\%, and in 3.2\% of its decisions it composes a batch of its own.
+In most batches the agent gives one point to each of the two outcomes named in its instructions.
+This is a reasonable answer to instructions that name two outcomes without a weighting, and it is the same answer at nearly every campaign state, so it is not a use of the campaign state.
+The choice is consistent with the test of what the campaign state predicts, in which we find no feature that the agent could have used to improve the end of the campaign (Fig.~\ref{fig:predict}).
+The agent does gain hypervolume earlier than random allocation at 50\% exploration on the refractory alloy problem (Table~\ref{tab:adaptive-full}), and the divisions offer a likely source for this difference.
+% num: steps
+Random allocation at 50\% exploration gives both points of a batch to exploration in about one batch of three, and the agent does so in 6.0\% of its decisions.
+
+% para: 7-D8
+We test three problems, two with alloy design spaces and one synthetic, and the generated problems enter only the test of what the campaign state predicts.
+Every campaign uses batches of two points, so a decision has three possible divisions, and we do not test larger batches in which a decision-maker would have more divisions to choose from.
+The exploratory acquisition function is integrated variance reduction in all campaigns, and the upper-confidence-bound explorer is tested only in the test of what the campaign state predicts and not on the Fe-Co-Ni problem (Fig.~\ref{fig:ucb}).
+The features in that test come from a defined list with their histories and pairwise combinations (Table~\ref{tab:features}), and a feature outside this list, or a combination of more than two features, is not tested.
+The test changes a single decision and continues the campaign, and it does not bound what a whole sequence of better decisions could gain.
+The surrogate model is of one type in every campaign, one Gaussian process for each objective, and we do not test whether a different type of model changes any of these results.

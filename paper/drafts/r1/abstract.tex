@@ -1,0 +1,8 @@
+% \title{Agentic Resource Allocation for Batch Multi-Objective Bayesian Optimization in Autonomous Materials Discovery}
+
+% para: abstract
+The discovery and development of advanced materials is a challenging process constrained by the high time and monetary costs associated with the synthesis, processing, and characterization. Experimentation and high-fidelity simulations are both expensive and time-intensive, and the underlying design spaces can be enormous, often with multiple competing objectives. We test how a batch Bayesian optimization campaign should balance exploitation, by an acquisition function that optimizes the objectives, and exploration, by one that improves the surrogate model. On two alloy problems and a synthetic problem we compare fixed balances, schedules that place exploration early or late, and strategies that choose the balance from the campaign state, including a large language model agent, with and without budget and stock constraints. The balance sets final hypervolume and model accuracy, and their tradeoff differs between problems.
+% num: balance
+On the Fe-Co-Ni problem, 25\% exploration lowers the negative log predictive density from 0.84 to 0.62 with no distinguishable loss of final hypervolume. Placement of exploration matters most on the synthetic problem, where two initial exploratory batches raise final hypervolume above that of exploitation only.
+% num: adaptive
+Strategies that read the campaign state, the agent included, show no consistent gain over the nearest fixed balance, and final hypervolume differs distinguishably in 3 of 39 comparisons. The campaign state does not predict a decision's effect at the end of the campaign.

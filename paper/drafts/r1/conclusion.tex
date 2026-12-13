@@ -1,0 +1,21 @@
+\section{Conclusion}
+
+% para: conclusion-P1
+The balance between exploitation and exploration sets both the final hypervolume of a campaign and the accuracy of its final surrogate model, and the tradeoff between hypervolume and model accuracy differs between the three problems (Fig.~\ref{fig:balance}).
+% num: balance
+On the Fe-Co-Ni problem, final hypervolume at a balance of 25\% exploration does not differ distinguishably from that of exploitation only, while NLPD falls from 0.84 at 0\% to 0.62 at 25\%.
+Final hypervolume at 25\% is distinguishably lower than that at 0\% on the refractory alloy problem, and a balance of 12\% exploration loses no distinguishable final hypervolume on any of the three problems.
+% num: balance
+At a fixed balance, placement changes final hypervolume by more than about 0.01 only on the synthetic problem, whose optima are difficult to discover (Fig.~\ref{fig:placement}).
+% num: initial
+On that problem the initial-exploration schedule ends at a final hypervolume of 0.681, which is 0.165 above exploitation only, and this result is shown only for two exploratory batches.
+
+% para: conclusion-P2
+The rule-based strategy, GP-Hedge and the LLM agent choose the balance from the campaign state, and their markers lie along the curve of fixed balances with and without a constraint (Fig.~\ref{fig:adaptive} and Fig.~\ref{fig:constraints}).
+% num: adaptive
+Final hypervolume differs distinguishably between a strategy and the fixed balance nearest its own in 3 of 39 comparisons, and the strategy ends higher in two of them and lower in one (Table~\ref{tab:adaptive-full}).
+The LLM agent chooses a balance close to 50\% exploration on every problem, and it does not differ distinguishably from random allocation at 50\% exploration in final hypervolume or in NLPD on any of them.
+% num: state
+The campaign state predicts the effect of a division on hypervolume for the next batch, and at most one of the 41,945 candidates passes for any outcome at the end of the campaign (Fig.~\ref{fig:predict}).
+These statements are limited to the three problems, the constraints and the features that we test.
+We expect adaptive choice of the balance to help where the right balance or placement is not known before the campaign and the campaign state carries a signal about the end of the campaign that the decision-maker can act on at each step.

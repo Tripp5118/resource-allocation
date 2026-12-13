@@ -21,11 +21,13 @@ SOURCES = ["figures/v4/claims_numbers.md", "figures/v4/agent_compare_opus.txt", 
            "figures/v4/storyline_checks.txt", "figures/v4/lasso_v4.txt", "figures/testbed/search.txt",
            "figures/testbed/secondary/search.txt", "figures/testbed/t10.txt", "figures/testbed/ucb/search.txt",
            "figures/testbed/ucb/fixed.txt", "docs/testbed_log.md", "docs/testbed_proof.md", "figures/v4/peaks_found.txt",
-           "figures/v4/adaptive_table.txt", "figures/testbed/secondary/search_targets.csv"]
+           "figures/v4/adaptive_table.txt", "figures/testbed/secondary/search_targets.csv",
+           "figures/ground_truth/fe_co_ni_checks.txt", "figures/v4/outcomes_table.csv"]
 # Short tags a writer can put after "% num:" without knowing a file name. Each stands for one or more source files.
 ALIASES = {"balance": ["figures/v4/claims_numbers.md"], "agent": ["figures/v4/agent_compare_opus.txt"],
            "initial": ["figures/v4/burst_compare.txt"], "peaks": ["figures/v4/peaks_found.txt"],
-           "adaptive": ["figures/v4/adaptive_table.txt"], "steps": ["figures/v4/storyline_checks.txt"],
+           "adaptive": ["figures/v4/adaptive_table.txt"],
+           "truth": ["figures/ground_truth/fe_co_ni_checks.txt"], "outcomes": ["figures/v4/outcomes_table.csv"], "steps": ["figures/v4/storyline_checks.txt"],
            "state": ["docs/testbed_log.md", "docs/testbed_proof.md", "figures/testbed/search.txt",
                      "figures/testbed/secondary/search.txt", "figures/testbed/t10.txt", "figures/testbed/ucb/search.txt",
                      "figures/testbed/ucb/fixed.txt", "figures/v4/lasso_v4.txt", "figures/testbed/secondary/search_targets.csv"]}

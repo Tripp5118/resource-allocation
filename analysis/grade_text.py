@@ -192,8 +192,10 @@ def main(argv):
         found = grade(tex, f, section)
         r = subprocess.run([sys.executable, str(REPO / "analysis/check_numbers.py"), "--strict", f], capture_output=True, text=True)
         if r.returncode:
-            found.append({"level": "FAIL", "rule": "numbers: no source (check_numbers.py --strict)", "line": 0,
-                          "text": " | ".join(l for l in r.stdout.splitlines() if "NO SOURCE" in l.upper() or "no source" in l)[:600]})
+            for l in r.stdout.splitlines():        # one finding per number, so none is cut off
+                m = re.match(r"NO SOURCE\s+\S+:(\d+)\s+(.*)", l)
+                if m:
+                    found.append({"level": "FAIL", "rule": "number with no source", "line": int(m.group(1)), "text": m.group(2)})
         fails = [x for x in found if x["level"] == "FAIL"]
         if "--json" in argv:
             print(json.dumps({"file": f, "fails": len(fails), "warns": len(found) - len(fails), "findings": found}, indent=1))

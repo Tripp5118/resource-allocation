@@ -1,0 +1,41 @@
+% ---------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+% ---------------------------------------------------------------------------
+
+% ---------------------------------------------------------------------------
+\subsection{Design space and objective space structure}
+\label{sec:ground-truth-objectives}
+% ---------------------------------------------------------------------------
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/fig3_design_space.png}
+    \caption{Ground-truth design and objective spaces of the two alloy problems.
+             Panel a shows the training data and Pareto-optimal compositions of the refractory alloy problem in the septenary composition simplex.
+             Panel b shows the objective space of the refractory alloy problem as density against melting temperature for all compositions, with Pareto-optimal points marked.
+             Panel c shows the training data of the Fe-Co-Ni problem projected onto the Fe-Co-Ni ternary, with Pareto-optimal compositions marked.
+             Panels d to f show the objective space of the Fe-Co-Ni problem as pairwise projections of the three objectives, in which the Pareto front forms several separate clusters.}
+    \label{fig:design-objectives}
+\end{figure}
+
+The refractory alloy problem and Fe-Co-Ni problem design spaces were evaluated using the developed ground truth models to explore the actual Pareto fronts the strategies tried to discover. Fig.~\ref{fig:design-objectives} shows the composition and objective spaces for the two alloy problems.
+
+The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in panel a. This spatial concentration carries over directly into the objective space in panel b, where the Pareto front of density and melting temperature spans a smooth and nearly linear tradeoff, with all optimal compositions grouped in a compact cluster. The optimization problem here is essentially one of locating and refining within a focused, well-connected region of the design space, a characteristic that distinguishes it from the Fe-Co-Ni problem and will bear on interpreting the performance differences between them.
+
+In contrast, the Fe-Co-Ni problem looks quite different. Training data, shown in panel c, is extensive along the binary edges of the ternary representation but becomes sparse in the interior. Despite this uneven coverage, the Pareto-optimal points clustered along specific binary edges and within isolated regions of the ternary interior, with clear discontinuities between groups. The three objective-space projections in panels d to f reinforce this picture, with every projection showing multiple distinct clusters of Pareto-optimal points rather than a continuous front. The optimization problem here involves finding and navigating a fragmented, multi-modal design space substantially larger than the refractory alloy design space, representative of materials systems where the Pareto front is discontinuous and difficult to discover in full.
+
+% para: 5.1-P1
+The synthetic problem is a test function of five components, each varied from 0 to 100\% in steps of 5\%, with two objectives that are both maximized (Fig.~\ref{fig:design-synthetic}). Its response is smooth, whereas the random forest ground truth models of the two alloy problems give a piecewise-constant response. Three narrow Gaussian peaks are added to both objectives, and each peak lies on the Pareto front. The standard deviation of a peak is 0.05 in units of composition fraction, which is just under the distance of 0.071 between neighbouring compositions of the composition grid. A model built from few points therefore misses the peaks. We include the synthetic problem for this reason, as a problem whose optima are difficult to discover.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/fig_design_synthetic.png}
+    \caption{Objective space of the synthetic problem.
+             The left panel shows the two objectives of every composition, with the compositions of the Pareto front marked.
+             The right panel shows one objective along a line of compositions that passes through a peak.
+             In the left panel, the peaks stand apart from the rest of the Pareto front.}
+    \label{fig:design-synthetic}
+\end{figure}
+
+The three problems differ in the size of the design space and in how difficult their optima are to discover.

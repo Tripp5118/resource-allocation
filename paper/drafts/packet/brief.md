@@ -82,7 +82,7 @@ not read any code, any results file, or the old manuscript unless your task name
 | `tab:search` | Supplementary table of the largest correlations found by the search and the shuffled level, for each outcome and number of batches |
 | `tab:detection` | Supplementary table of planted effects recovered by the search |
 | `tab:features` | Supplementary list of features of the campaign state |
-| `fig:ucb` | Supplementary figure, the test of predictability with an upper-confidence-bound explorer |
+| `app:ucb` | Supplementary section, the test of predictability with an upper-confidence-bound explorer (cite as Section) |
 | `sec:methods`, `sec:strategies`, `sec:measures`, `sec:predict-methods` | Methods sections |
 
 ## What to return

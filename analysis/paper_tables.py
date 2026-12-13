@@ -96,3 +96,18 @@ table("tab_detection.tex", "tab:detection",
       "Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and "
       "tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome.",
       ["Form of the feature", "Outcome", "After", "Smallest size recovered (s.d.)", "In outcome units"], rows)
+
+# every strategy, no constraint: final hypervolume, NLPD over the test set, NLPD at the true Pareto front, coverage
+fm = pd.concat([pd.read_csv(REPO / f"results/{r}/final_metrics.csv") for r in ["v4", "v4_controls", "burst22", "v4_agent_opus"]])
+fm = fm[fm.strategy.isin(S) & fm.problem.str.endswith("MAIN")].drop_duplicates(["problem", "strategy", "seed"])
+g = fm.groupby(["problem", "strategy"])[["HV", "NLPD", "front_NLPD", "cov90"]]
+m, e = g.mean(), g.sem()
+order = list(S)
+rows = [(P[p][0], S[s], *(f"${m.loc[(p, s), c]:.3f} \\pm {e.loc[(p, s), c]:.3f}$" for c in ["HV", "NLPD", "front_NLPD", "cov90"]))
+        for p in ["Magnets-MAIN", "MP-D_MAIN", "SYN-PEAKS_MAIN"] for s in sorted(m.loc[p].index, key=order.index)]
+table("tab_outcomes.tex", "tab:outcomes-full",
+      "Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final "
+      "model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function "
+      "included for comparison.",
+      ["Problem", "Strategy", "Final hypervolume", "NLPD (nats)", "NLPD at the Pareto front", "Coverage of the 90\\% interval"], rows, "p{1.6cm}p{4.2cm}llll")
+m.round(4).to_csv(REPO / "figures/v4/outcomes_table.csv")

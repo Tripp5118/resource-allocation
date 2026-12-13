@@ -1,0 +1,20 @@
+\subsection{Effects of budget and stock constraints on strategy performance}
+
+% para: 5.7-P1
+Without a constraint, the only thing that changes during a campaign is the data. Under a constraint, the budget, the time limit or the stock of elements changes as well. A budget cut or a budget and time cut is announced part of the way through, and under an element stock limit the stock of each element falls as samples are made. A strategy that chooses the balance from the campaign state is given each of these changes, and a fixed balance cannot respond to them. Of the conditions we test, a campaign under a constraint is therefore the one that most favours such a strategy. We run the fixed balances, the rule-based strategy, GP-Hedge and the LLM agent under each constraint (Section~\ref{sec:methods}).
+
+% para: 5.7-P2
+Under a budget cut and under an element stock limit, the curve of fixed balances on the two alloy problems is lower in final hypervolume at every balance up to 75\% exploration (Fig.~\ref{fig:constraints}).
+% num: adaptive
+On the Fe-Co-Ni problem, exploitation only ends at a final hypervolume of 0.859 without a constraint, 0.801 under the budget cut and 0.826 under the element stock limit at level 1.0. The three markers lie along the lowered curve.
+% num: adaptive
+Under a constraint, a strategy ends distinguishably higher in final hypervolume than the fixed balance nearest its own in two comparisons only (Table~\ref{tab:adaptive-full}). These are GP-Hedge under the budget cut on the refractory alloy problem and the rule-based strategy under the element stock limit at level 1.25 on the synthetic problem. A constraint gives the three strategies no advantage in final hypervolume on these problems.
+% num: adaptive
+In NLPD, a strategy is distinguishably worse than the fixed balance nearest its own in three comparisons under a constraint. They are the rule-based strategy and the LLM agent under the budget and time cut on the Fe-Co-Ni problem, and GP-Hedge under the budget cut on the refractory alloy problem.
+% num: adaptive
+A strategy has a distinguishably lower NLPD than the fixed balance nearest its own only under the element stock limits, where random allocation at 12\% exploration is not run and that nearest fixed balance is exploitation only.
+
+% caption: fig:constraints
+\caption{Final hypervolume and NLPD of fixed balances and of the strategies that choose the balance from the campaign state, under constraints.
+% num: adaptive
+The four panels show the Fe-Co-Ni problem and the refractory alloy problem, each under the budget cut and under the element stock limit at level 1.0. The axes are those of Fig.~\ref{fig:adaptive}. The grey curve joins the fixed balances without the constraint, and the black curve joins the fixed balances under the constraint. The square is the rule-based strategy, the triangle is GP-Hedge and the star is the LLM agent, all three under the constraint. Error bars are standard errors over the seeds. The distance of the black curve below the grey curve is how far the constraint lowers final hypervolume. The markers lie along the black curve, and none lies above and to the right of it.}

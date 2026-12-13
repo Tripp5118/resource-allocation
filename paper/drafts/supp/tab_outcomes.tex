@@ -1,0 +1,48 @@
+\begin{longtable}{p{1.6cm}p{4.2cm}llll}
+\caption{Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison.}\label{tab:outcomes-full}\\
+\hline
+Problem & Strategy & Final hypervolume & NLPD (nats) & NLPD at the Pareto front & Coverage of the 90\% interval \\
+\hline
+\endhead
+Fe-Co-Ni & exploitation only & $0.859 \pm 0.006$ & $0.842 \pm 0.043$ & $0.862 \pm 0.083$ & $0.799 \pm 0.009$ \\
+Fe-Co-Ni & exploration only & $0.775 \pm 0.008$ & $0.381 \pm 0.020$ & $0.849 \pm 0.064$ & $0.838 \pm 0.006$ \\
+Fe-Co-Ni & exploration-first schedule & $0.849 \pm 0.005$ & $0.525 \pm 0.036$ & $0.822 \pm 0.141$ & $0.819 \pm 0.008$ \\
+Fe-Co-Ni & exploitation-first schedule & $0.837 \pm 0.007$ & $0.480 \pm 0.032$ & $1.041 \pm 0.097$ & $0.810 \pm 0.007$ \\
+Fe-Co-Ni & initial-exploration schedule & $0.856 \pm 0.005$ & $0.727 \pm 0.045$ & $0.893 \pm 0.138$ & $0.827 \pm 0.009$ \\
+Fe-Co-Ni & rule-based strategy & $0.857 \pm 0.004$ & $0.767 \pm 0.070$ & $1.028 \pm 0.144$ & $0.797 \pm 0.011$ \\
+Fe-Co-Ni & GP-Hedge & $0.851 \pm 0.006$ & $0.790 \pm 0.139$ & $1.293 \pm 0.443$ & $0.821 \pm 0.009$ \\
+Fe-Co-Ni & LLM agent & $0.855 \pm 0.004$ & $0.517 \pm 0.037$ & $0.858 \pm 0.098$ & $0.809 \pm 0.007$ \\
+Fe-Co-Ni & joint entropy search only & $0.849 \pm 0.006$ & $0.431 \pm 0.028$ & $0.544 \pm 0.068$ & $0.825 \pm 0.008$ \\
+Fe-Co-Ni & random allocation at 12\% & $0.857 \pm 0.004$ & $0.671 \pm 0.043$ & $0.880 \pm 0.103$ & $0.798 \pm 0.007$ \\
+Fe-Co-Ni & random allocation at 25\% & $0.858 \pm 0.003$ & $0.620 \pm 0.037$ & $0.818 \pm 0.097$ & $0.796 \pm 0.006$ \\
+Fe-Co-Ni & random allocation at 50\% & $0.849 \pm 0.005$ & $0.448 \pm 0.034$ & $0.787 \pm 0.074$ & $0.817 \pm 0.007$ \\
+Fe-Co-Ni & random allocation at 75\% & $0.827 \pm 0.007$ & $0.344 \pm 0.023$ & $0.697 \pm 0.056$ & $0.840 \pm 0.006$ \\
+refractory alloy & exploitation only & $0.972 \pm 0.002$ & $0.411 \pm 0.025$ & $-0.131 \pm 0.034$ & $0.880 \pm 0.010$ \\
+refractory alloy & exploration only & $0.750 \pm 0.006$ & $-0.126 \pm 0.011$ & $0.453 \pm 0.062$ & $0.863 \pm 0.007$ \\
+refractory alloy & exploration-first schedule & $0.957 \pm 0.003$ & $-0.021 \pm 0.011$ & $0.170 \pm 0.048$ & $0.896 \pm 0.006$ \\
+refractory alloy & exploitation-first schedule & $0.946 \pm 0.002$ & $-0.015 \pm 0.020$ & $0.100 \pm 0.047$ & $0.881 \pm 0.007$ \\
+refractory alloy & initial-exploration schedule & $0.966 \pm 0.007$ & $0.323 \pm 0.021$ & $-0.019 \pm 0.047$ & $0.886 \pm 0.006$ \\
+refractory alloy & rule-based strategy & $0.970 \pm 0.002$ & $0.261 \pm 0.012$ & $-0.105 \pm 0.034$ & $0.885 \pm 0.004$ \\
+refractory alloy & GP-Hedge & $0.972 \pm 0.002$ & $0.328 \pm 0.020$ & $-0.113 \pm 0.036$ & $0.883 \pm 0.006$ \\
+refractory alloy & LLM agent & $0.950 \pm 0.003$ & $-0.013 \pm 0.016$ & $0.175 \pm 0.057$ & $0.882 \pm 0.006$ \\
+refractory alloy & joint entropy search only & $0.928 \pm 0.002$ & $0.198 \pm 0.023$ & $0.310 \pm 0.049$ & $0.844 \pm 0.007$ \\
+refractory alloy & random allocation at 12\% & $0.969 \pm 0.002$ & $0.218 \pm 0.017$ & $-0.039 \pm 0.029$ & $0.873 \pm 0.006$ \\
+refractory alloy & random allocation at 25\% & $0.962 \pm 0.002$ & $0.126 \pm 0.015$ & $0.061 \pm 0.037$ & $0.882 \pm 0.005$ \\
+refractory alloy & random allocation at 50\% & $0.948 \pm 0.003$ & $-0.020 \pm 0.015$ & $0.139 \pm 0.043$ & $0.885 \pm 0.007$ \\
+refractory alloy & random allocation at 75\% & $0.916 \pm 0.005$ & $-0.090 \pm 0.014$ & $0.330 \pm 0.054$ & $0.880 \pm 0.006$ \\
+synthetic & exploitation only & $0.516 \pm 0.031$ & $20.923 \pm 6.432$ & $1145.946 \pm 313.361$ & $0.743 \pm 0.027$ \\
+synthetic & exploration only & $0.489 \pm 0.012$ & $0.219 \pm 0.091$ & $249.086 \pm 27.677$ & $0.906 \pm 0.007$ \\
+synthetic & exploration-first schedule & $0.553 \pm 0.025$ & $0.533 \pm 0.143$ & $240.086 \pm 47.581$ & $0.895 \pm 0.011$ \\
+synthetic & exploitation-first schedule & $0.523 \pm 0.017$ & $0.541 \pm 0.179$ & $278.066 \pm 44.072$ & $0.898 \pm 0.009$ \\
+synthetic & initial-exploration schedule & $0.681 \pm 0.032$ & $1.414 \pm 0.699$ & $211.053 \pm 58.114$ & $0.889 \pm 0.014$ \\
+synthetic & rule-based strategy & $0.626 \pm 0.025$ & $0.497 \pm 0.098$ & $187.747 \pm 39.325$ & $0.892 \pm 0.009$ \\
+synthetic & rule-based strategy replayed from another seed & $0.608 \pm 0.027$ & $0.831 \pm 0.248$ & $257.554 \pm 54.300$ & $0.885 \pm 0.012$ \\
+synthetic & GP-Hedge & $0.604 \pm 0.029$ & $9.120 \pm 7.600$ & $610.808 \pm 270.961$ & $0.852 \pm 0.018$ \\
+synthetic & LLM agent & $0.557 \pm 0.019$ & $0.537 \pm 0.138$ & $266.427 \pm 43.369$ & $0.903 \pm 0.009$ \\
+synthetic & joint entropy search only & $0.518 \pm 0.021$ & $1.348 \pm 0.207$ & $241.894 \pm 35.981$ & $0.878 \pm 0.011$ \\
+synthetic & random allocation at 12\% & $0.582 \pm 0.025$ & $0.496 \pm 0.113$ & $180.782 \pm 41.547$ & $0.899 \pm 0.012$ \\
+synthetic & random allocation at 25\% & $0.545 \pm 0.021$ & $0.885 \pm 0.167$ & $352.535 \pm 57.605$ & $0.882 \pm 0.008$ \\
+synthetic & random allocation at 50\% & $0.516 \pm 0.013$ & $0.433 \pm 0.141$ & $274.022 \pm 48.651$ & $0.900 \pm 0.009$ \\
+synthetic & random allocation at 75\% & $0.533 \pm 0.017$ & $0.238 \pm 0.092$ & $234.867 \pm 35.365$ & $0.918 \pm 0.008$ \\
+\hline
+\end{longtable}
