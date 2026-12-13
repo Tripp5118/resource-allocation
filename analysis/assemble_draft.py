@@ -65,6 +65,10 @@ def main():
         a = re.sub(r"\\input\{supp/(\w+)\}", lambda m: (D / f"supp/{m.group(1)}.tex").read_text(), a)
         a = a.replace("% INSERT PROMPT HERE", "\\begin{lstlisting}[basicstyle=\\scriptsize\\ttfamily,breaklines=true,columns=fullflexible]\n"
                       + PROMPT.read_text() + "\\end{lstlisting}")
+        a = a.replace("\\label{app:truth_checks}", "\\label{app:truth_checks}\n\\begin{figure}[htbp]\n\\centering\n"
+                      "\\includegraphics[width=0.8\\linewidth]{figures/fig_measured_imputed.png}\n"
+                      "\\caption{Distributions of measured and imputed property values in the data behind the Fe-Co-Ni ground truth model.}"
+                      "\n\\label{fig:measured-imputed}\n\\end{figure}", 1)
         body.append(a)
     else:
         missing.append("r1/appendix")

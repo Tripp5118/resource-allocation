@@ -667,4 +667,714 @@ We also acknowledge the use of OpenAI's ChatGPT-5 and Anthropic's Claude Sonnet-
 \nolinenumbers
 \bibliography{../../mybibfile,../../extra}
 \appendix
+
+% --- Styling for the prompt boxes ------------------------------------------
+\definecolor{promptblue}{HTML}{EAF2FF}
+\definecolor{promptgreen}{HTML}{ECF8F1}
+\definecolor{promptorange}{HTML}{FFF4E8}
+\definecolor{frameblue}{HTML}{2E5AAC}
+\definecolor{framegreen}{HTML}{2F7D4A}
+\definecolor{frameorange}{HTML}{B86A00}
+\definecolor{fragmentgray}{HTML}{F7F7F8}
+\definecolor{fragmentframe}{HTML}{8A8F98}
+
+\tcbset{
+  enhanced,
+  breakable,
+  boxrule=0.7pt,
+  arc=1.8mm,
+  left=2mm,right=2mm,top=1.5mm,bottom=1.5mm,
+  coltitle=white,
+  fonttitle=\bfseries,
+}
+
+\newtcolorbox{stageonebox}{%
+  colback=promptblue,
+  colframe=frameblue,
+  title={Stage 1 Prompt: Reflection},
+}
+\newtcolorbox{stagetwobox}{%
+  colback=promptgreen,
+  colframe=framegreen,
+  title={Stage 2 Prompt: Belief Update},
+}
+\newtcolorbox{stagethreebox}{%
+  colback=promptorange,
+  colframe=frameorange,
+  title={Stage 3 Prompt: Decision},
+}
+\newtcolorbox{fragmentbox}[1]{%
+  colback=fragmentgray,
+  colframe=fragmentframe,
+  title={#1},
+}
+
+\newcommand{\promptfont}{\ttfamily\small}
+\newcommand{\ph}[1]{\textit{\{#1\}}}
+
+
+% ===========================================================================
+\section{Ground Truth Model Construction}
+\label{app:armote}
+% ===========================================================================
+
+\subsection{The ARMOTE-MO Workflow}
+\label{app:armote_algorithm}
+
+\begin{algorithm}[H]
+\caption{ARMOTE-MO: automated multi-output regression with multi-objective
+         hyperparameter optimization}
+\label{alg:armote}
+\begin{algorithmic}[1]
+\Require Composition--property dataset $\mathcal{D} = \{(\mathbf{x}_i, \mathbf{y}_i)\}_{i=1}^{N}$,
+         search space $\Theta$, trial budget $T = 100$
+\State Split $\mathcal{D}$ into $\mathcal{D}_\mathrm{train}$ / $\mathcal{D}_\mathrm{test}$ (80/20)
+\State Fit standardization scalers for inputs and outputs on $\mathcal{D}_\mathrm{train}$;
+       apply them to $\mathcal{D}_\mathrm{train}$ and $\mathcal{D}_\mathrm{test}$
+\For{$t = 1$ to $T$}
+    \State Sample $\theta_t \in \Theta$ with the Tree-Parzen Estimator
+    \State Evaluate $\theta_t$ by 5-fold cross-validation on the standardized
+           $\mathcal{D}_\mathrm{train}$, recording the mean MSE (standardized targets)
+           and the mean $R^2$, each averaged across outputs
+\EndFor
+\State $\Theta^{*} \gets$ non-dominated set of $\{\theta_t\}$ in (MSE, $R^2$) space
+       (minimize MSE, maximize $R^2$)
+\State $\theta^{\dagger} \gets \arg\max_{\theta \in \Theta^{*}}$ cross-validated mean $R^2$
+       (averaged across outputs)
+\State Refit the multi-output RFR on all of the standardized $\mathcal{D}_\mathrm{train}$ at $\theta^{\dagger}$
+\State \Return model, fitted scalers, and held-out $R^2$ on $\mathcal{D}_\mathrm{test}$
+       (per output and averaged across outputs, in original target units)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Hyperparameter Search Spaces}
+\label{app:armote_spaces}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llc}
+\toprule
+Hyperparameter & Search range & Scale \\
+\midrule
+$n_\mathrm{trees}$           & [10, 150] & integer, uniform \\
+\texttt{max\_depth}          & [10, 150] & integer, uniform \\
+\texttt{min\_samples\_split} & [2, 20]   & integer, uniform \\
+\texttt{min\_samples\_leaf}  & [1, 20]   & integer, uniform \\
+\bottomrule
+\end{tabular}
+\caption{Hyperparameter search spaces explored by ARMOTE-MO for both alloy
+         systems. Ranges are inclusive. All other random forest settings,
+         including \texttt{max\_features}, were left at their scikit-learn
+         defaults. The selected configurations are reported in
+         Table~\ref{tab:rfr-hyperparameters}.}
+\label{tab:armote-search-space}
+\end{table}
+
+\subsection{Truth-Function Generated Datasets}
+\label{app:truth_datasets}
+
+\subsection{Held-out checks of the Fe-Co-Ni ground truth model}
+\label{app:truth_checks}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_measured_imputed.png}
+\caption{Distributions of measured and imputed property values in the data behind the Fe-Co-Ni ground truth model.}
+\label{fig:measured-imputed}
+\end{figure}
+
+% num: truth
+The ground truth model of the Fe-Co-Ni problem is evaluated in Algorithm~\ref{alg:armote} with a random split of the rows of the data into 80\% for training and 20\% for testing.
+The data contain the same composition under several processing conditions, so a random split can place rows of one composition on both sides of the split.
+Part of the property values are also imputed by a model and are not measured (Fig.~\ref{fig:measured-imputed}).
+We therefore check each property separately on the rows where that property is measured.
+For each property we train a random forest with the same settings on those rows and evaluate it in two ways.
+The first way is the random split of rows.
+The second way is a cross-validation with five folds in which all rows of a composition are kept in the same fold, so that no composition of a test fold is in the training data.
+Table~\ref{tab:truth-checks} gives the coefficient of determination ($R^2$) from both evaluations.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Property & Measured rows & Distinct compositions & Shared test rows & $R^2$, random split & $R^2$, compositions kept together \\
+\midrule
+saturation magnetization & 907 & 398 & 74\% & 0.96 & 0.95 \\
+coercivity, logarithm    & 602 & 221 & 79\% & 0.87 & 0.47 \\
+hardness, logarithm      & 175 & 91  & 74\% & 0.77 & $-0.26$ \\
+\bottomrule
+\end{tabular}
+\caption{Held-out checks of the Fe-Co-Ni ground truth model. For each property a random forest is trained on the rows where the property is measured. Shared test rows is the percentage of test rows in the random split whose composition is also in the training set. The last two columns give $R^2$ on the test rows of the random split and $R^2$ from a cross-validation with five folds in which all rows of a composition are kept in the same fold. A ground truth built from these three models has 289 compositions on its Pareto front, and the ground truth model used in this article has 1{,}120.}
+\label{tab:truth-checks}
+\end{table}
+
+% num: truth
+In the random split, 74\% to 79\% of the test rows have a composition that is also in the training set (Table~\ref{tab:truth-checks}).
+With compositions kept together, $R^2$ of saturation magnetization is nearly the same as in the random split, so the model of this property predicts compositions it has not seen.
+% num: truth
+For coercivity $R^2$ falls from 0.87 to 0.47, so the model of coercivity is much less accurate on unseen compositions than the random split suggests.
+For hardness $R^2$ becomes negative, so the model of hardness predicts unseen compositions no better than a constant does.
+
+% num: truth
+A ground truth built from the three models of this check has 289 compositions on its Pareto front, and the ground truth model used in this article has 1,120 (Table~\ref{tab:truth-checks}).
+The three models therefore define a different problem from the one used in the campaigns.
+We keep the ground truth model of the Fe-Co-Ni problem as it is constructed in Section~\ref{app:armote}.
+It is a fixed, reproducible test function built from real composition and property data.
+It is not a validated predictor of the properties of unseen alloys, and no conclusion of this article depends on it being one.
+
+% ===========================================================================
+\section{Instructions given to the LLM agent}
+\label{app:prompts}
+% ===========================================================================
+
+The instructions state how the system works and how a campaign is scored, on final hypervolume and on the NLPD and the coverage of the final model, and they give no rule about when to explore.
+Each call then shows the campaign state.
+The state shown consists of the evaluations left with any announced cut, the history of past batches with their outcomes, and the batch of each division with its predicted hypervolume gain and its predicted reduction in predictive variance.
+Quantities filled in by the campaign are shown in braces.
+
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily,breaklines=true,columns=fullflexible]
+You are a coding agent directing a batch multi-objective Bayesian optimization campaign with a fixed number of true-function evaluations, one batch per iteration. Each iteration evaluates exactly q points at the same cost whatever you pick, and a Gaussian process (GP) per objective is refit afterwards. You are called once per iteration.
+
+Scored when the campaign ends, nothing else: (1) the hypervolume of the measured Pareto front as a fraction of the true front's hypervolume; (2) the Gaussian negative log predictive density and the 90% interval coverage of the final GP, averaged over the objectives, at candidate-pool points drawn uniformly from the whole pool. Both count. The second is scored over the whole pool, not near the front, because the data will later be used for objectives other than this campaign's. Each batch split shows a predicted number for each: predicted HV gain for (1), pool variance reduction for (2).
+
+Each batch is a split of the q points between two acquisition functions:
+- qEHVI (expected hypervolume improvement): points expected to grow the measured Pareto front now.
+- {arm} ({arm_text}).
+A split is named by k, the number of the q points that come from {arm}; the other q - k come from qEHVI. The splits are listed in a random order that changes every call; the order carries no meaning.
+
+Every split and every scored batch carries these numbers:
+- Predicted HV gain (EHVI): expected hypervolume improvement from the batch, also as a percentage of the current HV. An expectation under the current GP; if the GP is wrong where the batch lands, the realized gain differs. All HV numbers you are shown (current HV, history, your prediction) are on the standardized objectives, in the same units as this.
+- Pool variance reduction: the expected drop in mean GP variance over the pool, also as a percentage of the current pool variance, if the GP's hyperparameters stay as they are. It depends only on where you measure, not on what comes back. It ignores the refit and any miscalibration: where the GP is wrong (high surprise, large |loo_z|, leave-one-out coverage well below 90%), measuring there corrects the model by more than this number says.
+The HV gain and the variance reduction are in different units and neither converts into the other; deciding the trade between them is your job. Neither score is fixed as more important: judge for yourself, from what the campaign shows you, when one is worth prioritizing over the other.
+
+How the system works:
+- The GP is refit from scratch on all evaluated points every iteration. A point's contribution to the final GP does not depend on when it was measured; the order of measurements matters only through what each GP proposes next.
+- Objectives are standardized: a GP std of 1.0 at a point means the GP knows nothing there. The fitted noise sets a floor on the pool std that further evaluations do not lower.
+- qEHVI proposes only what the current GP believes; a region the GP has never sampled has a GP mean that is a guess, not a measurement.
+- surprise, in the history table, is the NLPD of a batch's measured values under the GP that chose it: near 0 or below means the GP already knew, above about 1 means it was wrong there. loo_z, in history.csv, is the leave-one-out standardized residual of each evaluated point.
+- Evaluations left already includes any resource cut that has been announced. Plan on that figure.
+- Element stocks, when the campaign state lists them: each stocked element has a finite stock in grams, every evaluated composition is a 10 g sample that uses grams of each element in it, compositions that would use more than remaining/q grams of any stocked element are removed from the candidate pool, and the campaign ends early if fewer than q candidates remain.
+- pool.csv (every candidate with GP mean, std, qEHVI score and {arm} score), history.csv and options.json are in the working directory; run_python can rank or filter them, and score_batch scores any q pool ids you compose.
+
+Commit with n_explore = k (0 to q) or with exactly q pool ids. In the rationale, say which score this batch serves and why, from the numbers in front of you. Give a prediction (HV after this batch and mean pool std per objective after the refit); the code stores it and shows it to you next iteration next to what was measured. Nothing else is carried between iterations except the history and any files you write.
+\end{lstlisting}
+
+% ===========================================================================
+\section{Supplementary results}
+\label{app:supplementary_results}
+% ===========================================================================
+
+\subsection{Change between neighbouring balances}
+\label{app:steps}
+
+Table~\ref{tab:steps} gives the change in final hypervolume and in NLPD from each of the six balances to the next one, as the mean over 25 seeds of the paired difference with its standard error.
+The reader should compare each change with its standard error, because a change larger than about two standard errors is a distinguishable difference.
+On the Fe-Co-Ni problem no change of balance up to 50\% exploration alters final hypervolume distinguishably, both changes beyond 50\% lower it, and the change from 75\% to 100\% does not alter NLPD distinguishably.
+On the refractory alloy problem the change from 0\% to 12\% does not alter final hypervolume distinguishably, and every change lowers NLPD.
+The table supports the statements of the main text on which changes of balance cost final hypervolume and which improve model accuracy (Fig.~\ref{fig:balance}).
+
+\begin{longtable}{llll}
+\caption{Change in final hypervolume and in NLPD between neighbouring balances, as the mean over 25 seeds of the paired difference with its standard error. A balance is given as its percentage of exploration.}\label{tab:steps}\\
+\hline
+Problem & Change of balance & Final hypervolume & NLPD (nats) \\
+\hline
+\endhead
+Fe-Co-Ni & 0\% to 12\% & $-0.002 \pm 0.007$ & $-0.170 \pm 0.055$ \\
+Fe-Co-Ni & 12\% to 25\% & $+0.001 \pm 0.005$ & $-0.052 \pm 0.055$ \\
+Fe-Co-Ni & 25\% to 50\% & $-0.009 \pm 0.007$ & $-0.172 \pm 0.056$ \\
+Fe-Co-Ni & 50\% to 75\% & $-0.023 \pm 0.008$ & $-0.104 \pm 0.039$ \\
+Fe-Co-Ni & 75\% to 100\% & $-0.052 \pm 0.010$ & $+0.037 \pm 0.029$ \\
+refractory alloy & 0\% to 12\% & $-0.003 \pm 0.002$ & $-0.194 \pm 0.031$ \\
+refractory alloy & 12\% to 25\% & $-0.007 \pm 0.003$ & $-0.092 \pm 0.018$ \\
+refractory alloy & 25\% to 50\% & $-0.014 \pm 0.003$ & $-0.145 \pm 0.016$ \\
+refractory alloy & 50\% to 75\% & $-0.032 \pm 0.006$ & $-0.070 \pm 0.021$ \\
+refractory alloy & 75\% to 100\% & $-0.166 \pm 0.007$ & $-0.037 \pm 0.018$ \\
+synthetic & 0\% to 12\% & $+0.066 \pm 0.036$ & $-20.426 \pm 6.389$ \\
+synthetic & 12\% to 25\% & $-0.037 \pm 0.033$ & $+0.389 \pm 0.183$ \\
+synthetic & 25\% to 50\% & $-0.028 \pm 0.026$ & $-0.452 \pm 0.232$ \\
+synthetic & 50\% to 75\% & $+0.016 \pm 0.022$ & $-0.195 \pm 0.179$ \\
+synthetic & 75\% to 100\% & $-0.044 \pm 0.020$ & $-0.019 \pm 0.116$ \\
+\hline
+\end{longtable}
+
+
+\subsection{Outcomes of every strategy without a constraint}
+\label{app:outcomes}
+
+Table~\ref{tab:outcomes-full} gives final hypervolume, NLPD, NLPD at the Pareto front and the coverage of the 90\% interval for every strategy without a constraint, as the mean over 25 seeds with its standard error.
+It holds the values behind the points of Figs.~\ref{fig:balance}, \ref{fig:placement} and \ref{fig:adaptive}, and it supports the statements of the main text that quote an outcome of a single strategy.
+NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space.
+The table also contains joint entropy search used alone. % NEEDS CITATION
+Joint entropy search is an information-based acquisition function, and here it chooses every point of a campaign.
+% num: outcomes
+On the Fe-Co-Ni problem joint entropy search used alone ends with a mean final hypervolume of 0.849 and a mean NLPD of 0.431, and exploitation only ends with 0.859 and 0.842.
+Its mean final hypervolume and its mean NLPD are also both lower than those of exploitation only on the refractory alloy problem.
+There, random allocation at 25\% exploration has a higher mean final hypervolume and a lower mean NLPD than joint entropy search used alone.
+
+\begin{longtable}{p{1.6cm}p{4.2cm}llll}
+\caption{Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison.}\label{tab:outcomes-full}\\
+\hline
+Problem & Strategy & Final hypervolume & NLPD (nats) & NLPD at the Pareto front & Coverage of the 90\% interval \\
+\hline
+\endhead
+Fe-Co-Ni & exploitation only & $0.859 \pm 0.006$ & $0.842 \pm 0.043$ & $0.862 \pm 0.083$ & $0.799 \pm 0.009$ \\
+Fe-Co-Ni & exploration only & $0.775 \pm 0.008$ & $0.381 \pm 0.020$ & $0.849 \pm 0.064$ & $0.838 \pm 0.006$ \\
+Fe-Co-Ni & exploration-first schedule & $0.849 \pm 0.005$ & $0.525 \pm 0.036$ & $0.822 \pm 0.141$ & $0.819 \pm 0.008$ \\
+Fe-Co-Ni & exploitation-first schedule & $0.837 \pm 0.007$ & $0.480 \pm 0.032$ & $1.041 \pm 0.097$ & $0.810 \pm 0.007$ \\
+Fe-Co-Ni & initial-exploration schedule & $0.856 \pm 0.005$ & $0.727 \pm 0.045$ & $0.893 \pm 0.138$ & $0.827 \pm 0.009$ \\
+Fe-Co-Ni & rule-based strategy & $0.857 \pm 0.004$ & $0.767 \pm 0.070$ & $1.028 \pm 0.144$ & $0.797 \pm 0.011$ \\
+Fe-Co-Ni & GP-Hedge & $0.851 \pm 0.006$ & $0.790 \pm 0.139$ & $1.293 \pm 0.443$ & $0.821 \pm 0.009$ \\
+Fe-Co-Ni & LLM agent & $0.855 \pm 0.004$ & $0.517 \pm 0.037$ & $0.858 \pm 0.098$ & $0.809 \pm 0.007$ \\
+Fe-Co-Ni & joint entropy search only & $0.849 \pm 0.006$ & $0.431 \pm 0.028$ & $0.544 \pm 0.068$ & $0.825 \pm 0.008$ \\
+Fe-Co-Ni & random allocation at 12\% & $0.857 \pm 0.004$ & $0.671 \pm 0.043$ & $0.880 \pm 0.103$ & $0.798 \pm 0.007$ \\
+Fe-Co-Ni & random allocation at 25\% & $0.858 \pm 0.003$ & $0.620 \pm 0.037$ & $0.818 \pm 0.097$ & $0.796 \pm 0.006$ \\
+Fe-Co-Ni & random allocation at 50\% & $0.849 \pm 0.005$ & $0.448 \pm 0.034$ & $0.787 \pm 0.074$ & $0.817 \pm 0.007$ \\
+Fe-Co-Ni & random allocation at 75\% & $0.827 \pm 0.007$ & $0.344 \pm 0.023$ & $0.697 \pm 0.056$ & $0.840 \pm 0.006$ \\
+refractory alloy & exploitation only & $0.972 \pm 0.002$ & $0.411 \pm 0.025$ & $-0.131 \pm 0.034$ & $0.880 \pm 0.010$ \\
+refractory alloy & exploration only & $0.750 \pm 0.006$ & $-0.126 \pm 0.011$ & $0.453 \pm 0.062$ & $0.863 \pm 0.007$ \\
+refractory alloy & exploration-first schedule & $0.957 \pm 0.003$ & $-0.021 \pm 0.011$ & $0.170 \pm 0.048$ & $0.896 \pm 0.006$ \\
+refractory alloy & exploitation-first schedule & $0.946 \pm 0.002$ & $-0.015 \pm 0.020$ & $0.100 \pm 0.047$ & $0.881 \pm 0.007$ \\
+refractory alloy & initial-exploration schedule & $0.966 \pm 0.007$ & $0.323 \pm 0.021$ & $-0.019 \pm 0.047$ & $0.886 \pm 0.006$ \\
+refractory alloy & rule-based strategy & $0.970 \pm 0.002$ & $0.261 \pm 0.012$ & $-0.105 \pm 0.034$ & $0.885 \pm 0.004$ \\
+refractory alloy & GP-Hedge & $0.972 \pm 0.002$ & $0.328 \pm 0.020$ & $-0.113 \pm 0.036$ & $0.883 \pm 0.006$ \\
+refractory alloy & LLM agent & $0.950 \pm 0.003$ & $-0.013 \pm 0.016$ & $0.175 \pm 0.057$ & $0.882 \pm 0.006$ \\
+refractory alloy & joint entropy search only & $0.928 \pm 0.002$ & $0.198 \pm 0.023$ & $0.310 \pm 0.049$ & $0.844 \pm 0.007$ \\
+refractory alloy & random allocation at 12\% & $0.969 \pm 0.002$ & $0.218 \pm 0.017$ & $-0.039 \pm 0.029$ & $0.873 \pm 0.006$ \\
+refractory alloy & random allocation at 25\% & $0.962 \pm 0.002$ & $0.126 \pm 0.015$ & $0.061 \pm 0.037$ & $0.882 \pm 0.005$ \\
+refractory alloy & random allocation at 50\% & $0.948 \pm 0.003$ & $-0.020 \pm 0.015$ & $0.139 \pm 0.043$ & $0.885 \pm 0.007$ \\
+refractory alloy & random allocation at 75\% & $0.916 \pm 0.005$ & $-0.090 \pm 0.014$ & $0.330 \pm 0.054$ & $0.880 \pm 0.006$ \\
+synthetic & exploitation only & $0.516 \pm 0.031$ & $20.923 \pm 6.432$ & $1145.946 \pm 313.361$ & $0.743 \pm 0.027$ \\
+synthetic & exploration only & $0.489 \pm 0.012$ & $0.219 \pm 0.091$ & $249.086 \pm 27.677$ & $0.906 \pm 0.007$ \\
+synthetic & exploration-first schedule & $0.553 \pm 0.025$ & $0.533 \pm 0.143$ & $240.086 \pm 47.581$ & $0.895 \pm 0.011$ \\
+synthetic & exploitation-first schedule & $0.523 \pm 0.017$ & $0.541 \pm 0.179$ & $278.066 \pm 44.072$ & $0.898 \pm 0.009$ \\
+synthetic & initial-exploration schedule & $0.681 \pm 0.032$ & $1.414 \pm 0.699$ & $211.053 \pm 58.114$ & $0.889 \pm 0.014$ \\
+synthetic & rule-based strategy & $0.626 \pm 0.025$ & $0.497 \pm 0.098$ & $187.747 \pm 39.325$ & $0.892 \pm 0.009$ \\
+synthetic & rule-based strategy replayed from another seed & $0.608 \pm 0.027$ & $0.831 \pm 0.248$ & $257.554 \pm 54.300$ & $0.885 \pm 0.012$ \\
+synthetic & GP-Hedge & $0.604 \pm 0.029$ & $9.120 \pm 7.600$ & $610.808 \pm 270.961$ & $0.852 \pm 0.018$ \\
+synthetic & LLM agent & $0.557 \pm 0.019$ & $0.537 \pm 0.138$ & $266.427 \pm 43.369$ & $0.903 \pm 0.009$ \\
+synthetic & joint entropy search only & $0.518 \pm 0.021$ & $1.348 \pm 0.207$ & $241.894 \pm 35.981$ & $0.878 \pm 0.011$ \\
+synthetic & random allocation at 12\% & $0.582 \pm 0.025$ & $0.496 \pm 0.113$ & $180.782 \pm 41.547$ & $0.899 \pm 0.012$ \\
+synthetic & random allocation at 25\% & $0.545 \pm 0.021$ & $0.885 \pm 0.167$ & $352.535 \pm 57.605$ & $0.882 \pm 0.008$ \\
+synthetic & random allocation at 50\% & $0.516 \pm 0.013$ & $0.433 \pm 0.141$ & $274.022 \pm 48.651$ & $0.900 \pm 0.009$ \\
+synthetic & random allocation at 75\% & $0.533 \pm 0.017$ & $0.238 \pm 0.092$ & $234.867 \pm 35.365$ & $0.918 \pm 0.008$ \\
+\hline
+\end{longtable}
+
+
+\subsection{Strategies that choose the balance from the campaign state against fixed balances}
+\label{app:adaptive}
+
+Table~\ref{tab:adaptive-full} compares the rule-based strategy, GP-Hedge and the LLM agent with the fixed balances and with the exploration-first schedule, for every problem and constraint, and it compares the rule-based strategy with its replay from another seed.
+Each value is the mean over 25 seeds of the paired difference in final hypervolume, in NLPD or in mean hypervolume over the campaign, with its standard error, and the fourth column gives the percentage of exploration the strategy chose.
+The reader should look at the rows that compare a strategy with the fixed balance nearest that percentage, where a difference smaller than about two standard errors is not distinguishable.
+The table supports the statements of the main text that a strategy which chooses the division of a batch from the campaign state ends where random allocation at the same balance ends, without a constraint (Fig.~\ref{fig:adaptive}) and under the constraints (Fig.~\ref{fig:constraints}).
+
+\begin{longtable}{p{1.4cm}p{1.8cm}p{2.2cm}lp{2.6cm}lll}
+\caption{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}\label{tab:adaptive-full}\\
+\hline
+Problem & Constraint & Strategy & Expl. & Compared with & Final hypervolume & NLPD (nats) & Mean hypervolume \\
+\hline
+\endhead
+Fe-Co-Ni & none & rule-based strategy & 10\% & exploitation only & $-0.003 \pm 0.005$ & $-0.074 \pm 0.079$ & $+0.001 \pm 0.006$ \\
+Fe-Co-Ni & none & rule-based strategy & 10\% & random allocation at 12\% & $-0.001 \pm 0.006$ & $+0.096 \pm 0.081$ & $-0.008 \pm 0.006$ \\
+Fe-Co-Ni & none & rule-based strategy & 10\% & random allocation at 25\% & $-0.002 \pm 0.005$ & $+0.147 \pm 0.083$ & $-0.006 \pm 0.008$ \\
+Fe-Co-Ni & none & rule-based strategy & 10\% & random allocation at 50\% & $+0.007 \pm 0.006$ & $+0.319 \pm 0.076$ & $+0.007 \pm 0.007$ \\
+Fe-Co-Ni & none & rule-based strategy & 10\% & exploration-first schedule & $+0.007 \pm 0.006$ & $+0.242 \pm 0.080$ & $+0.036 \pm 0.009$ \\
+Fe-Co-Ni & none & GP-Hedge & 6\% & exploitation only & $-0.008 \pm 0.008$ & $-0.051 \pm 0.155$ & $-0.004 \pm 0.008$ \\
+Fe-Co-Ni & none & GP-Hedge & 6\% & random allocation at 12\% & $-0.006 \pm 0.006$ & $+0.119 \pm 0.155$ & $-0.013 \pm 0.006$ \\
+Fe-Co-Ni & none & GP-Hedge & 6\% & random allocation at 25\% & $-0.007 \pm 0.007$ & $+0.171 \pm 0.146$ & $-0.011 \pm 0.008$ \\
+Fe-Co-Ni & none & GP-Hedge & 6\% & random allocation at 50\% & $+0.002 \pm 0.009$ & $+0.342 \pm 0.133$ & $+0.002 \pm 0.008$ \\
+Fe-Co-Ni & none & GP-Hedge & 6\% & exploration-first schedule & $+0.002 \pm 0.007$ & $+0.265 \pm 0.147$ & $+0.032 \pm 0.009$ \\
+Fe-Co-Ni & none & LLM agent & 49\% & exploitation only & $-0.004 \pm 0.007$ & $-0.325 \pm 0.055$ & $-0.009 \pm 0.011$ \\
+Fe-Co-Ni & none & LLM agent & 49\% & random allocation at 12\% & $-0.002 \pm 0.006$ & $-0.155 \pm 0.059$ & $-0.018 \pm 0.009$ \\
+Fe-Co-Ni & none & LLM agent & 49\% & random allocation at 25\% & $-0.003 \pm 0.005$ & $-0.103 \pm 0.055$ & $-0.016 \pm 0.009$ \\
+Fe-Co-Ni & none & LLM agent & 49\% & random allocation at 50\% & $+0.005 \pm 0.007$ & $+0.069 \pm 0.046$ & $-0.003 \pm 0.009$ \\
+Fe-Co-Ni & none & LLM agent & 49\% & exploration-first schedule & $+0.006 \pm 0.006$ & $-0.009 \pm 0.052$ & $+0.027 \pm 0.008$ \\
+Fe-Co-Ni & budget cut & rule-based strategy & 6\% & exploitation only & $+0.021 \pm 0.014$ & $-0.241 \pm 0.096$ & $+0.003 \pm 0.010$ \\
+Fe-Co-Ni & budget cut & rule-based strategy & 6\% & random allocation at 12\% & $-0.010 \pm 0.009$ & $-0.056 \pm 0.069$ & $-0.019 \pm 0.011$ \\
+Fe-Co-Ni & budget cut & rule-based strategy & 6\% & random allocation at 25\% & $+0.004 \pm 0.007$ & $+0.019 \pm 0.086$ & $-0.015 \pm 0.009$ \\
+Fe-Co-Ni & budget cut & rule-based strategy & 6\% & random allocation at 50\% & $+0.018 \pm 0.009$ & $+0.126 \pm 0.066$ & $+0.021 \pm 0.012$ \\
+Fe-Co-Ni & budget cut & rule-based strategy & 6\% & exploration-first schedule & $+0.016 \pm 0.011$ & $+0.127 \pm 0.057$ & $+0.018 \pm 0.012$ \\
+Fe-Co-Ni & budget cut & GP-Hedge & 11\% & exploitation only & $+0.016 \pm 0.011$ & $-0.130 \pm 0.116$ & $+0.010 \pm 0.013$ \\
+Fe-Co-Ni & budget cut & GP-Hedge & 11\% & random allocation at 12\% & $-0.015 \pm 0.007$ & $+0.056 \pm 0.090$ & $-0.012 \pm 0.010$ \\
+Fe-Co-Ni & budget cut & GP-Hedge & 11\% & random allocation at 25\% & $-0.002 \pm 0.008$ & $+0.131 \pm 0.102$ & $-0.009 \pm 0.008$ \\
+Fe-Co-Ni & budget cut & GP-Hedge & 11\% & random allocation at 50\% & $+0.013 \pm 0.012$ & $+0.238 \pm 0.082$ & $+0.027 \pm 0.010$ \\
+Fe-Co-Ni & budget cut & GP-Hedge & 11\% & exploration-first schedule & $+0.011 \pm 0.009$ & $+0.238 \pm 0.068$ & $+0.025 \pm 0.011$ \\
+Fe-Co-Ni & budget cut & LLM agent & 49\% & exploitation only & $-0.003 \pm 0.016$ & $-0.294 \pm 0.114$ & $-0.016 \pm 0.013$ \\
+Fe-Co-Ni & budget cut & LLM agent & 49\% & random allocation at 12\% & $-0.035 \pm 0.011$ & $-0.109 \pm 0.095$ & $-0.038 \pm 0.008$ \\
+Fe-Co-Ni & budget cut & LLM agent & 49\% & random allocation at 25\% & $-0.021 \pm 0.012$ & $-0.034 \pm 0.104$ & $-0.035 \pm 0.010$ \\
+Fe-Co-Ni & budget cut & LLM agent & 49\% & random allocation at 50\% & $-0.006 \pm 0.013$ & $+0.073 \pm 0.076$ & $+0.001 \pm 0.010$ \\
+Fe-Co-Ni & budget cut & LLM agent & 49\% & exploration-first schedule & $-0.008 \pm 0.011$ & $+0.074 \pm 0.063$ & $-0.001 \pm 0.009$ \\
+Fe-Co-Ni & budget and time cut & rule-based strategy & 7\% & exploitation only & $+0.010 \pm 0.008$ & $-0.071 \pm 0.076$ & $+0.007 \pm 0.005$ \\
+Fe-Co-Ni & budget and time cut & rule-based strategy & 7\% & random allocation at 12\% & $+0.018 \pm 0.011$ & $+0.153 \pm 0.061$ & $+0.003 \pm 0.009$ \\
+Fe-Co-Ni & budget and time cut & rule-based strategy & 7\% & random allocation at 25\% & $+0.012 \pm 0.009$ & $+0.157 \pm 0.085$ & $+0.010 \pm 0.009$ \\
+Fe-Co-Ni & budget and time cut & rule-based strategy & 7\% & random allocation at 50\% & $+0.029 \pm 0.008$ & $+0.332 \pm 0.098$ & $+0.032 \pm 0.012$ \\
+Fe-Co-Ni & budget and time cut & rule-based strategy & 7\% & exploration-first schedule & $+0.042 \pm 0.010$ & $+0.336 \pm 0.086$ & $+0.058 \pm 0.009$ \\
+Fe-Co-Ni & budget and time cut & GP-Hedge & 12\% & exploitation only & $+0.002 \pm 0.009$ & $-0.170 \pm 0.104$ & $+0.005 \pm 0.012$ \\
+Fe-Co-Ni & budget and time cut & GP-Hedge & 12\% & random allocation at 12\% & $+0.010 \pm 0.012$ & $+0.053 \pm 0.061$ & $+0.001 \pm 0.011$ \\
+Fe-Co-Ni & budget and time cut & GP-Hedge & 12\% & random allocation at 25\% & $+0.004 \pm 0.012$ & $+0.057 \pm 0.085$ & $+0.008 \pm 0.013$ \\
+Fe-Co-Ni & budget and time cut & GP-Hedge & 12\% & random allocation at 50\% & $+0.021 \pm 0.009$ & $+0.232 \pm 0.075$ & $+0.030 \pm 0.009$ \\
+Fe-Co-Ni & budget and time cut & GP-Hedge & 12\% & exploration-first schedule & $+0.034 \pm 0.010$ & $+0.236 \pm 0.068$ & $+0.056 \pm 0.010$ \\
+Fe-Co-Ni & budget and time cut & LLM agent & 48\% & exploitation only & $-0.009 \pm 0.011$ & $-0.234 \pm 0.095$ & $-0.002 \pm 0.012$ \\
+Fe-Co-Ni & budget and time cut & LLM agent & 48\% & random allocation at 12\% & $-0.001 \pm 0.012$ & $-0.010 \pm 0.095$ & $-0.006 \pm 0.011$ \\
+Fe-Co-Ni & budget and time cut & LLM agent & 48\% & random allocation at 25\% & $-0.007 \pm 0.013$ & $-0.006 \pm 0.085$ & $+0.001 \pm 0.014$ \\
+Fe-Co-Ni & budget and time cut & LLM agent & 48\% & random allocation at 50\% & $+0.010 \pm 0.011$ & $+0.168 \pm 0.077$ & $+0.023 \pm 0.012$ \\
+Fe-Co-Ni & budget and time cut & LLM agent & 48\% & exploration-first schedule & $+0.023 \pm 0.012$ & $+0.172 \pm 0.063$ & $+0.049 \pm 0.012$ \\
+refractory alloy & none & rule-based strategy & 7\% & exploitation only & $-0.002 \pm 0.002$ & $-0.150 \pm 0.026$ & $-0.007 \pm 0.003$ \\
+refractory alloy & none & rule-based strategy & 7\% & random allocation at 12\% & $+0.001 \pm 0.003$ & $+0.043 \pm 0.020$ & $+0.003 \pm 0.005$ \\
+refractory alloy & none & rule-based strategy & 7\% & random allocation at 25\% & $+0.008 \pm 0.004$ & $+0.136 \pm 0.018$ & $+0.009 \pm 0.008$ \\
+refractory alloy & none & rule-based strategy & 7\% & random allocation at 50\% & $+0.022 \pm 0.004$ & $+0.281 \pm 0.018$ & $+0.041 \pm 0.009$ \\
+refractory alloy & none & rule-based strategy & 7\% & exploration-first schedule & $+0.013 \pm 0.004$ & $+0.281 \pm 0.015$ & $+0.102 \pm 0.008$ \\
+refractory alloy & none & GP-Hedge & 4\% & exploitation only & $+0.001 \pm 0.003$ & $-0.084 \pm 0.035$ & $-0.017 \pm 0.007$ \\
+refractory alloy & none & GP-Hedge & 4\% & random allocation at 12\% & $+0.003 \pm 0.003$ & $+0.110 \pm 0.027$ & $-0.007 \pm 0.007$ \\
+refractory alloy & none & GP-Hedge & 4\% & random allocation at 25\% & $+0.010 \pm 0.003$ & $+0.202 \pm 0.022$ & $-0.001 \pm 0.004$ \\
+refractory alloy & none & GP-Hedge & 4\% & random allocation at 50\% & $+0.024 \pm 0.004$ & $+0.347 \pm 0.022$ & $+0.031 \pm 0.006$ \\
+refractory alloy & none & GP-Hedge & 4\% & exploration-first schedule & $+0.015 \pm 0.004$ & $+0.348 \pm 0.023$ & $+0.092 \pm 0.006$ \\
+refractory alloy & none & LLM agent & 48\% & exploitation only & $-0.022 \pm 0.003$ & $-0.424 \pm 0.029$ & $-0.036 \pm 0.007$ \\
+refractory alloy & none & LLM agent & 48\% & random allocation at 12\% & $-0.019 \pm 0.004$ & $-0.230 \pm 0.019$ & $-0.026 \pm 0.006$ \\
+refractory alloy & none & LLM agent & 48\% & random allocation at 25\% & $-0.012 \pm 0.004$ & $-0.138 \pm 0.016$ & $-0.020 \pm 0.005$ \\
+refractory alloy & none & LLM agent & 48\% & random allocation at 50\% & $+0.002 \pm 0.003$ & $+0.007 \pm 0.021$ & $+0.012 \pm 0.006$ \\
+refractory alloy & none & LLM agent & 48\% & exploration-first schedule & $-0.007 \pm 0.004$ & $+0.008 \pm 0.019$ & $+0.073 \pm 0.006$ \\
+refractory alloy & budget cut & rule-based strategy & 5\% & exploitation only & $-0.002 \pm 0.002$ & $-0.038 \pm 0.032$ & $-0.003 \pm 0.003$ \\
+refractory alloy & budget cut & rule-based strategy & 5\% & random allocation at 12\% & $+0.008 \pm 0.003$ & $+0.110 \pm 0.025$ & $+0.007 \pm 0.006$ \\
+refractory alloy & budget cut & rule-based strategy & 5\% & random allocation at 25\% & $+0.024 \pm 0.004$ & $+0.181 \pm 0.028$ & $+0.033 \pm 0.008$ \\
+refractory alloy & budget cut & rule-based strategy & 5\% & random allocation at 50\% & $+0.040 \pm 0.006$ & $+0.275 \pm 0.034$ & $+0.052 \pm 0.011$ \\
+refractory alloy & budget cut & rule-based strategy & 5\% & exploration-first schedule & $+0.041 \pm 0.004$ & $+0.309 \pm 0.025$ & $+0.160 \pm 0.011$ \\
+refractory alloy & budget cut & GP-Hedge & 8\% & exploitation only & $-0.003 \pm 0.003$ & $-0.018 \pm 0.042$ & $-0.020 \pm 0.008$ \\
+refractory alloy & budget cut & GP-Hedge & 8\% & random allocation at 12\% & $+0.007 \pm 0.003$ & $+0.130 \pm 0.037$ & $-0.009 \pm 0.007$ \\
+refractory alloy & budget cut & GP-Hedge & 8\% & random allocation at 25\% & $+0.022 \pm 0.004$ & $+0.200 \pm 0.037$ & $+0.016 \pm 0.008$ \\
+refractory alloy & budget cut & GP-Hedge & 8\% & random allocation at 50\% & $+0.039 \pm 0.006$ & $+0.294 \pm 0.049$ & $+0.035 \pm 0.009$ \\
+refractory alloy & budget cut & GP-Hedge & 8\% & exploration-first schedule & $+0.039 \pm 0.004$ & $+0.328 \pm 0.046$ & $+0.143 \pm 0.008$ \\
+refractory alloy & budget cut & LLM agent & 46\% & exploitation only & $-0.030 \pm 0.004$ & $-0.330 \pm 0.034$ & $-0.051 \pm 0.008$ \\
+refractory alloy & budget cut & LLM agent & 46\% & random allocation at 12\% & $-0.019 \pm 0.003$ & $-0.182 \pm 0.025$ & $-0.040 \pm 0.007$ \\
+refractory alloy & budget cut & LLM agent & 46\% & random allocation at 25\% & $-0.004 \pm 0.005$ & $-0.111 \pm 0.027$ & $-0.015 \pm 0.007$ \\
+refractory alloy & budget cut & LLM agent & 46\% & random allocation at 50\% & $+0.012 \pm 0.006$ & $-0.017 \pm 0.035$ & $+0.004 \pm 0.010$ \\
+refractory alloy & budget cut & LLM agent & 46\% & exploration-first schedule & $+0.013 \pm 0.006$ & $+0.017 \pm 0.030$ & $+0.112 \pm 0.010$ \\
+refractory alloy & budget and time cut & rule-based strategy & 7\% & exploitation only & $-0.005 \pm 0.003$ & $-0.087 \pm 0.036$ & $-0.007 \pm 0.003$ \\
+refractory alloy & budget and time cut & rule-based strategy & 7\% & random allocation at 12\% & $+0.005 \pm 0.004$ & $+0.007 \pm 0.044$ & $-0.000 \pm 0.006$ \\
+refractory alloy & budget and time cut & rule-based strategy & 7\% & random allocation at 25\% & $+0.010 \pm 0.004$ & $+0.147 \pm 0.029$ & $+0.014 \pm 0.004$ \\
+refractory alloy & budget and time cut & rule-based strategy & 7\% & random allocation at 50\% & $+0.038 \pm 0.005$ & $+0.232 \pm 0.029$ & $+0.048 \pm 0.006$ \\
+refractory alloy & budget and time cut & rule-based strategy & 7\% & exploration-first schedule & $+0.063 \pm 0.006$ & $+0.258 \pm 0.031$ & $+0.206 \pm 0.009$ \\
+refractory alloy & budget and time cut & GP-Hedge & 7\% & exploitation only & $-0.010 \pm 0.005$ & $-0.016 \pm 0.050$ & $-0.021 \pm 0.008$ \\
+refractory alloy & budget and time cut & GP-Hedge & 7\% & random allocation at 12\% & $+0.000 \pm 0.004$ & $+0.078 \pm 0.052$ & $-0.014 \pm 0.009$ \\
+refractory alloy & budget and time cut & GP-Hedge & 7\% & random allocation at 25\% & $+0.006 \pm 0.005$ & $+0.217 \pm 0.047$ & $-0.000 \pm 0.000$ \\
+refractory alloy & budget and time cut & GP-Hedge & 7\% & random allocation at 50\% & $+0.033 \pm 0.006$ & $+0.303 \pm 0.046$ & $+0.034 \pm 0.009$ \\
+refractory alloy & budget and time cut & GP-Hedge & 7\% & exploration-first schedule & $+0.058 \pm 0.008$ & $+0.329 \pm 0.050$ & $+0.192 \pm 0.010$ \\
+refractory alloy & budget and time cut & LLM agent & 45\% & exploitation only & $-0.046 \pm 0.004$ & $-0.333 \pm 0.039$ & $-0.058 \pm 0.008$ \\
+refractory alloy & budget and time cut & LLM agent & 45\% & random allocation at 12\% & $-0.036 \pm 0.005$ & $-0.239 \pm 0.036$ & $-0.051 \pm 0.009$ \\
+refractory alloy & budget and time cut & LLM agent & 45\% & random allocation at 25\% & $-0.030 \pm 0.005$ & $-0.100 \pm 0.030$ & $-0.037 \pm 0.008$ \\
+refractory alloy & budget and time cut & LLM agent & 45\% & random allocation at 50\% & $-0.003 \pm 0.006$ & $-0.015 \pm 0.033$ & $-0.002 \pm 0.008$ \\
+refractory alloy & budget and time cut & LLM agent & 45\% & exploration-first schedule & $+0.022 \pm 0.006$ & $+0.012 \pm 0.032$ & $+0.155 \pm 0.008$ \\
+synthetic & none & rule-based strategy & 12\% & exploitation only & $+0.111 \pm 0.030$ & $-20.426 \pm 6.441$ & $+0.050 \pm 0.010$ \\
+synthetic & none & rule-based strategy & 12\% & random allocation at 12\% & $+0.045 \pm 0.037$ & $+0.000 \pm 0.167$ & $+0.006 \pm 0.019$ \\
+synthetic & none & rule-based strategy & 12\% & random allocation at 25\% & $+0.082 \pm 0.036$ & $-0.388 \pm 0.170$ & $+0.004 \pm 0.018$ \\
+synthetic & none & rule-based strategy & 12\% & random allocation at 50\% & $+0.110 \pm 0.030$ & $+0.064 \pm 0.168$ & $+0.010 \pm 0.016$ \\
+synthetic & none & rule-based strategy & 12\% & exploration-first schedule & $+0.073 \pm 0.037$ & $-0.036 \pm 0.183$ & $+0.007 \pm 0.019$ \\
+synthetic & none & rule-based strategy & 12\% & rule-based strategy replayed from another seed & $+0.018 \pm 0.033$ & $-0.334 \pm 0.262$ & $+0.002 \pm 0.013$ \\
+synthetic & none & GP-Hedge & 7\% & exploitation only & $+0.088 \pm 0.041$ & $-11.803 \pm 5.354$ & $+0.052 \pm 0.019$ \\
+synthetic & none & GP-Hedge & 7\% & random allocation at 12\% & $+0.022 \pm 0.036$ & $+8.623 \pm 7.565$ & $+0.008 \pm 0.016$ \\
+synthetic & none & GP-Hedge & 7\% & random allocation at 25\% & $+0.059 \pm 0.040$ & $+8.235 \pm 7.557$ & $+0.007 \pm 0.022$ \\
+synthetic & none & GP-Hedge & 7\% & random allocation at 50\% & $+0.087 \pm 0.031$ & $+8.687 \pm 7.613$ & $+0.013 \pm 0.021$ \\
+synthetic & none & GP-Hedge & 7\% & exploration-first schedule & $+0.051 \pm 0.032$ & $+8.587 \pm 7.608$ & $+0.010 \pm 0.018$ \\
+synthetic & none & GP-Hedge & 7\% & rule-based strategy replayed from another seed & $-0.004 \pm 0.043$ & $+8.289 \pm 7.608$ & $+0.004 \pm 0.019$ \\
+synthetic & none & LLM agent & 49\% & exploitation only & $+0.041 \pm 0.031$ & $-20.386 \pm 6.475$ & $+0.038 \pm 0.015$ \\
+synthetic & none & LLM agent & 49\% & random allocation at 12\% & $-0.025 \pm 0.029$ & $+0.041 \pm 0.159$ & $-0.006 \pm 0.016$ \\
+synthetic & none & LLM agent & 49\% & random allocation at 25\% & $+0.012 \pm 0.031$ & $-0.348 \pm 0.200$ & $-0.007 \pm 0.019$ \\
+synthetic & none & LLM agent & 49\% & random allocation at 50\% & $+0.040 \pm 0.022$ & $+0.104 \pm 0.155$ & $-0.002 \pm 0.014$ \\
+synthetic & none & LLM agent & 49\% & exploration-first schedule & $+0.004 \pm 0.029$ & $+0.004 \pm 0.192$ & $-0.004 \pm 0.017$ \\
+synthetic & none & LLM agent & 49\% & rule-based strategy replayed from another seed & $-0.052 \pm 0.029$ & $-0.294 \pm 0.214$ & $-0.010 \pm 0.015$ \\
+Fe-Co-Ni & stock limit, level 1.0 & rule-based strategy & 11\% & exploitation only & $-0.001 \pm 0.008$ & $-0.177 \pm 0.074$ & $+0.006 \pm 0.007$ \\
+Fe-Co-Ni & stock limit, level 1.0 & rule-based strategy & 11\% & random allocation at 25\% & $-0.012 \pm 0.008$ & $+0.168 \pm 0.072$ & $-0.010 \pm 0.010$ \\
+Fe-Co-Ni & stock limit, level 1.0 & rule-based strategy & 11\% & random allocation at 50\% & $-0.007 \pm 0.008$ & $+0.212 \pm 0.074$ & $+0.001 \pm 0.010$ \\
+Fe-Co-Ni & stock limit, level 1.0 & rule-based strategy & 11\% & exploration-first schedule & $-0.009 \pm 0.009$ & $+0.320 \pm 0.067$ & $+0.025 \pm 0.011$ \\
+Fe-Co-Ni & stock limit, level 1.0 & GP-Hedge & 7\% & exploitation only & $-0.000 \pm 0.008$ & $-0.216 \pm 0.103$ & $+0.000 \pm 0.007$ \\
+Fe-Co-Ni & stock limit, level 1.0 & GP-Hedge & 7\% & random allocation at 25\% & $-0.011 \pm 0.010$ & $+0.129 \pm 0.109$ & $-0.016 \pm 0.009$ \\
+Fe-Co-Ni & stock limit, level 1.0 & GP-Hedge & 7\% & random allocation at 50\% & $-0.007 \pm 0.011$ & $+0.172 \pm 0.103$ & $-0.005 \pm 0.009$ \\
+Fe-Co-Ni & stock limit, level 1.0 & GP-Hedge & 7\% & exploration-first schedule & $-0.009 \pm 0.009$ & $+0.281 \pm 0.097$ & $+0.019 \pm 0.009$ \\
+Fe-Co-Ni & stock limit, level 1.0 & LLM agent & 50\% & exploitation only & $+0.008 \pm 0.011$ & $-0.317 \pm 0.094$ & $+0.007 \pm 0.012$ \\
+Fe-Co-Ni & stock limit, level 1.0 & LLM agent & 50\% & random allocation at 25\% & $-0.003 \pm 0.008$ & $+0.028 \pm 0.079$ & $-0.009 \pm 0.010$ \\
+Fe-Co-Ni & stock limit, level 1.0 & LLM agent & 50\% & random allocation at 50\% & $+0.001 \pm 0.010$ & $+0.072 \pm 0.087$ & $+0.002 \pm 0.008$ \\
+Fe-Co-Ni & stock limit, level 1.0 & LLM agent & 50\% & exploration-first schedule & $-0.001 \pm 0.010$ & $+0.181 \pm 0.065$ & $+0.026 \pm 0.009$ \\
+refractory alloy & stock limit, level 1.0 & rule-based strategy & 12\% & exploitation only & $-0.004 \pm 0.004$ & $-0.176 \pm 0.029$ & $-0.004 \pm 0.004$ \\
+refractory alloy & stock limit, level 1.0 & rule-based strategy & 12\% & random allocation at 25\% & $-0.000 \pm 0.007$ & $+0.072 \pm 0.023$ & $+0.003 \pm 0.009$ \\
+refractory alloy & stock limit, level 1.0 & rule-based strategy & 12\% & random allocation at 50\% & $+0.011 \pm 0.007$ & $+0.211 \pm 0.019$ & $+0.023 \pm 0.010$ \\
+refractory alloy & stock limit, level 1.0 & rule-based strategy & 12\% & exploration-first schedule & $+0.015 \pm 0.006$ & $+0.254 \pm 0.024$ & $+0.092 \pm 0.009$ \\
+refractory alloy & stock limit, level 1.0 & GP-Hedge & 6\% & exploitation only & $+0.001 \pm 0.006$ & $-0.061 \pm 0.039$ & $-0.024 \pm 0.008$ \\
+refractory alloy & stock limit, level 1.0 & GP-Hedge & 6\% & random allocation at 25\% & $+0.004 \pm 0.004$ & $+0.187 \pm 0.036$ & $-0.017 \pm 0.006$ \\
+refractory alloy & stock limit, level 1.0 & GP-Hedge & 6\% & random allocation at 50\% & $+0.016 \pm 0.004$ & $+0.326 \pm 0.029$ & $+0.003 \pm 0.008$ \\
+refractory alloy & stock limit, level 1.0 & GP-Hedge & 6\% & exploration-first schedule & $+0.020 \pm 0.004$ & $+0.369 \pm 0.039$ & $+0.072 \pm 0.006$ \\
+refractory alloy & stock limit, level 1.0 & LLM agent & 51\% & exploitation only & $-0.021 \pm 0.006$ & $-0.411 \pm 0.039$ & $-0.015 \pm 0.007$ \\
+refractory alloy & stock limit, level 1.0 & LLM agent & 51\% & random allocation at 25\% & $-0.018 \pm 0.005$ & $-0.163 \pm 0.032$ & $-0.007 \pm 0.006$ \\
+refractory alloy & stock limit, level 1.0 & LLM agent & 51\% & random allocation at 50\% & $-0.006 \pm 0.005$ & $-0.024 \pm 0.026$ & $+0.013 \pm 0.006$ \\
+refractory alloy & stock limit, level 1.0 & LLM agent & 51\% & exploration-first schedule & $-0.002 \pm 0.004$ & $+0.019 \pm 0.020$ & $+0.082 \pm 0.007$ \\
+synthetic & stock limit, level 1.0 & rule-based strategy & 12\% & exploitation only & $+0.007 \pm 0.030$ & $-0.551 \pm 0.276$ & $+0.035 \pm 0.011$ \\
+synthetic & stock limit, level 1.0 & rule-based strategy & 12\% & random allocation at 25\% & $+0.030 \pm 0.026$ & $+0.266 \pm 0.278$ & $-0.004 \pm 0.016$ \\
+synthetic & stock limit, level 1.0 & rule-based strategy & 12\% & random allocation at 50\% & $+0.063 \pm 0.022$ & $+0.406 \pm 0.266$ & $+0.002 \pm 0.015$ \\
+synthetic & stock limit, level 1.0 & rule-based strategy & 12\% & exploration-first schedule & $+0.050 \pm 0.028$ & $+0.391 \pm 0.262$ & $+0.003 \pm 0.019$ \\
+synthetic & stock limit, level 1.0 & GP-Hedge & 7\% & exploitation only & $-0.031 \pm 0.024$ & $+2.168 \pm 1.632$ & $+0.032 \pm 0.015$ \\
+synthetic & stock limit, level 1.0 & GP-Hedge & 7\% & random allocation at 25\% & $-0.007 \pm 0.033$ & $+2.985 \pm 1.607$ & $-0.006 \pm 0.020$ \\
+synthetic & stock limit, level 1.0 & GP-Hedge & 7\% & random allocation at 50\% & $+0.025 \pm 0.023$ & $+3.126 \pm 1.608$ & $-0.000 \pm 0.019$ \\
+synthetic & stock limit, level 1.0 & GP-Hedge & 7\% & exploration-first schedule & $+0.013 \pm 0.021$ & $+3.110 \pm 1.597$ & $+0.001 \pm 0.015$ \\
+synthetic & stock limit, level 1.0 & LLM agent & 57\% & exploitation only & $-0.059 \pm 0.023$ & $-0.830 \pm 0.185$ & $+0.024 \pm 0.014$ \\
+synthetic & stock limit, level 1.0 & LLM agent & 57\% & random allocation at 25\% & $-0.035 \pm 0.023$ & $-0.013 \pm 0.123$ & $-0.014 \pm 0.015$ \\
+synthetic & stock limit, level 1.0 & LLM agent & 57\% & random allocation at 50\% & $-0.003 \pm 0.023$ & $+0.127 \pm 0.148$ & $-0.008 \pm 0.018$ \\
+synthetic & stock limit, level 1.0 & LLM agent & 57\% & exploration-first schedule & $-0.015 \pm 0.021$ & $+0.112 \pm 0.142$ & $-0.007 \pm 0.016$ \\
+Fe-Co-Ni & stock limit, level 1.25 & rule-based strategy & 10\% & exploitation only & $-0.006 \pm 0.007$ & $-0.018 \pm 0.115$ & $-0.000 \pm 0.006$ \\
+Fe-Co-Ni & stock limit, level 1.25 & rule-based strategy & 10\% & random allocation at 25\% & $-0.010 \pm 0.008$ & $+0.323 \pm 0.132$ & $-0.007 \pm 0.009$ \\
+Fe-Co-Ni & stock limit, level 1.25 & rule-based strategy & 10\% & random allocation at 50\% & $+0.000 \pm 0.007$ & $+0.480 \pm 0.120$ & $+0.009 \pm 0.008$ \\
+Fe-Co-Ni & stock limit, level 1.25 & rule-based strategy & 10\% & exploration-first schedule & $-0.009 \pm 0.009$ & $+0.467 \pm 0.109$ & $+0.030 \pm 0.010$ \\
+Fe-Co-Ni & stock limit, level 1.25 & GP-Hedge & 6\% & exploitation only & $+0.001 \pm 0.008$ & $-0.203 \pm 0.093$ & $-0.002 \pm 0.008$ \\
+Fe-Co-Ni & stock limit, level 1.25 & GP-Hedge & 6\% & random allocation at 25\% & $-0.003 \pm 0.007$ & $+0.138 \pm 0.088$ & $-0.008 \pm 0.008$ \\
+Fe-Co-Ni & stock limit, level 1.25 & GP-Hedge & 6\% & random allocation at 50\% & $+0.007 \pm 0.009$ & $+0.295 \pm 0.074$ & $+0.007 \pm 0.009$ \\
+Fe-Co-Ni & stock limit, level 1.25 & GP-Hedge & 6\% & exploration-first schedule & $-0.002 \pm 0.008$ & $+0.282 \pm 0.081$ & $+0.029 \pm 0.009$ \\
+Fe-Co-Ni & stock limit, level 1.25 & LLM agent & 46\% & exploitation only & $+0.000 \pm 0.009$ & $-0.432 \pm 0.084$ & $-0.009 \pm 0.010$ \\
+Fe-Co-Ni & stock limit, level 1.25 & LLM agent & 46\% & random allocation at 25\% & $-0.003 \pm 0.008$ & $-0.091 \pm 0.049$ & $-0.015 \pm 0.009$ \\
+Fe-Co-Ni & stock limit, level 1.25 & LLM agent & 46\% & random allocation at 50\% & $+0.007 \pm 0.008$ & $+0.067 \pm 0.053$ & $+0.001 \pm 0.007$ \\
+Fe-Co-Ni & stock limit, level 1.25 & LLM agent & 46\% & exploration-first schedule & $-0.002 \pm 0.008$ & $+0.053 \pm 0.063$ & $+0.022 \pm 0.010$ \\
+refractory alloy & stock limit, level 1.25 & rule-based strategy & 9\% & exploitation only & $-0.001 \pm 0.002$ & $-0.130 \pm 0.024$ & $-0.006 \pm 0.003$ \\
+refractory alloy & stock limit, level 1.25 & rule-based strategy & 9\% & random allocation at 25\% & $+0.001 \pm 0.007$ & $+0.138 \pm 0.018$ & $+0.001 \pm 0.008$ \\
+refractory alloy & stock limit, level 1.25 & rule-based strategy & 9\% & random allocation at 50\% & $+0.010 \pm 0.007$ & $+0.305 \pm 0.018$ & $+0.022 \pm 0.009$ \\
+refractory alloy & stock limit, level 1.25 & rule-based strategy & 9\% & exploration-first schedule & $+0.006 \pm 0.006$ & $+0.290 \pm 0.018$ & $+0.083 \pm 0.008$ \\
+refractory alloy & stock limit, level 1.25 & GP-Hedge & 5\% & exploitation only & $+0.005 \pm 0.007$ & $-0.110 \pm 0.026$ & $-0.018 \pm 0.008$ \\
+refractory alloy & stock limit, level 1.25 & GP-Hedge & 5\% & random allocation at 25\% & $+0.007 \pm 0.003$ & $+0.157 \pm 0.022$ & $-0.011 \pm 0.005$ \\
+refractory alloy & stock limit, level 1.25 & GP-Hedge & 5\% & random allocation at 50\% & $+0.017 \pm 0.004$ & $+0.324 \pm 0.019$ & $+0.010 \pm 0.007$ \\
+refractory alloy & stock limit, level 1.25 & GP-Hedge & 5\% & exploration-first schedule & $+0.012 \pm 0.003$ & $+0.309 \pm 0.022$ & $+0.071 \pm 0.006$ \\
+refractory alloy & stock limit, level 1.25 & LLM agent & 49\% & exploitation only & $-0.011 \pm 0.007$ & $-0.437 \pm 0.021$ & $-0.018 \pm 0.008$ \\
+refractory alloy & stock limit, level 1.25 & LLM agent & 49\% & random allocation at 25\% & $-0.009 \pm 0.004$ & $-0.169 \pm 0.013$ & $-0.011 \pm 0.005$ \\
+refractory alloy & stock limit, level 1.25 & LLM agent & 49\% & random allocation at 50\% & $+0.000 \pm 0.003$ & $-0.002 \pm 0.017$ & $+0.010 \pm 0.006$ \\
+refractory alloy & stock limit, level 1.25 & LLM agent & 49\% & exploration-first schedule & $-0.005 \pm 0.004$ & $-0.017 \pm 0.016$ & $+0.071 \pm 0.006$ \\
+synthetic & stock limit, level 1.25 & rule-based strategy & 11\% & exploitation only & $+0.063 \pm 0.025$ & $-0.806 \pm 0.260$ & $+0.043 \pm 0.011$ \\
+synthetic & stock limit, level 1.25 & rule-based strategy & 11\% & random allocation at 25\% & $+0.056 \pm 0.037$ & $+0.039 \pm 0.218$ & $+0.001 \pm 0.018$ \\
+synthetic & stock limit, level 1.25 & rule-based strategy & 11\% & random allocation at 50\% & $+0.103 \pm 0.028$ & $+0.225 \pm 0.208$ & $+0.009 \pm 0.016$ \\
+synthetic & stock limit, level 1.25 & rule-based strategy & 11\% & exploration-first schedule & $+0.046 \pm 0.035$ & $+0.240 \pm 0.164$ & $+0.007 \pm 0.020$ \\
+synthetic & stock limit, level 1.25 & GP-Hedge & 7\% & exploitation only & $+0.054 \pm 0.040$ & $-0.261 \pm 0.405$ & $+0.050 \pm 0.020$ \\
+synthetic & stock limit, level 1.25 & GP-Hedge & 7\% & random allocation at 25\% & $+0.048 \pm 0.035$ & $+0.583 \pm 0.325$ & $+0.007 \pm 0.021$ \\
+synthetic & stock limit, level 1.25 & GP-Hedge & 7\% & random allocation at 50\% & $+0.095 \pm 0.033$ & $+0.769 \pm 0.328$ & $+0.016 \pm 0.020$ \\
+synthetic & stock limit, level 1.25 & GP-Hedge & 7\% & exploration-first schedule & $+0.038 \pm 0.033$ & $+0.785 \pm 0.272$ & $+0.013 \pm 0.018$ \\
+synthetic & stock limit, level 1.25 & LLM agent & 50\% & exploitation only & $-0.011 \pm 0.036$ & $-0.928 \pm 0.266$ & $+0.019 \pm 0.016$ \\
+synthetic & stock limit, level 1.25 & LLM agent & 50\% & random allocation at 25\% & $-0.018 \pm 0.031$ & $-0.083 \pm 0.197$ & $-0.023 \pm 0.017$ \\
+synthetic & stock limit, level 1.25 & LLM agent & 50\% & random allocation at 50\% & $+0.029 \pm 0.024$ & $+0.103 \pm 0.161$ & $-0.015 \pm 0.015$ \\
+synthetic & stock limit, level 1.25 & LLM agent & 50\% & exploration-first schedule & $-0.028 \pm 0.031$ & $+0.118 \pm 0.158$ & $-0.018 \pm 0.017$ \\
+\hline
+\end{longtable}
+
+
+\subsection{Peaks of the synthetic problem evaluated}
+\label{app:peaks}
+
+Table~\ref{tab:peaks} gives, for each strategy on the synthetic problem, the number of peaks evaluated per run, the fraction of runs in which a peak is evaluated, and the number of peaks evaluated in the first two iterations, as means over 25 seeds.
+The problem has three peaks, and a peak counts as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.
+The initial-exploration schedule evaluates the most peaks per run and exploration only the fewest, and no strategy evaluates a peak in the first two iterations.
+The table supports the statement of the main text that the peaks are found by the optimizing acquisition function, more often when the model is first built from exploratory points (Fig.~\ref{fig:placement}).
+
+\begin{longtable}{llll}
+\caption{Peaks of the synthetic problem evaluated in a campaign, as means over 25 seeds. The problem has three peaks. A peak counts as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.}\label{tab:peaks}\\
+\hline
+Strategy & Peaks evaluated per run & Fraction of runs with a peak & Peaks evaluated in the first two iterations \\
+\hline
+\endhead
+LLM agent & 0.32 & 0.28 & 0.0 \\
+exploitation-first schedule & 0.40 & 0.36 & 0.0 \\
+exploration-first schedule & 0.44 & 0.40 & 0.0 \\
+GP-Hedge & 0.36 & 0.36 & 0.0 \\
+exploration only & 0.20 & 0.20 & 0.0 \\
+joint entropy search only & 0.52 & 0.48 & 0.0 \\
+random allocation at 12\% & 0.64 & 0.56 & 0.0 \\
+random allocation at 25\% & 0.36 & 0.36 & 0.0 \\
+random allocation at 50\% & 0.28 & 0.28 & 0.0 \\
+random allocation at 75\% & 0.32 & 0.28 & 0.0 \\
+rule-based strategy & 0.52 & 0.52 & 0.0 \\
+rule-based strategy replayed from another seed & 0.56 & 0.48 & 0.0 \\
+initial-exploration schedule & 0.72 & 0.68 & 0.0 \\
+exploitation only & 0.32 & 0.24 & 0.0 \\
+\hline
+\end{longtable}
+
+
+\subsection{Features of the campaign state}
+\label{app:features}
+
+This subsection defines every feature of the campaign state that enters the search of Section~\ref{sec:predict-methods}.
+
+Table~\ref{tab:features} lists the 114 base features of the campaign state. All of them are computed before a batch is chosen, from the points measured so far and the models fitted to them. Each objective is standardized with the mean and standard deviation of its true values at 100 pool points drawn once per problem, and each input is scaled to the unit interval over the pool. The candidate pool is the set of pool points that are not yet measured, and the pool subsample is its first 1000 points. Ten joint samples of the objectives over the candidate pool are drawn from the models at every iteration. The front membership probability of a candidate is the fraction of these ten samples in which the candidate is on the Pareto front of the sample. A quantity that exists once per objective enters the search three times, as its mean, its maximum and its minimum over the objectives. The last sentence of each row gives the number of features in the row.
+
+\begin{longtable}{r p{0.20\textwidth} p{0.70\textwidth}}
+\caption{Base features of the campaign state used in the search. The numbers of features in the rows sum to 114.}\label{tab:features}\\
+\hline
+No. & Family & Definition \\
+\hline
+\endfirsthead
+\hline
+No. & Family & Definition \\
+\hline
+\endhead
+\hline
+\endfoot
+1 & Model state & Geometric mean over the input dimensions of the fitted kernel lengthscales of an objective's model, in unit-scaled input units, as the mean, maximum and minimum over objectives. The row stands for 3 features. \\
+2 & Model state & Smallest fitted kernel lengthscale over the input dimensions of an objective's model, as the mean, maximum and minimum over objectives. The row stands for 3 features. \\
+3 & Model state & Largest fitted kernel lengthscale over the input dimensions of an objective's model, as the mean, maximum and minimum over objectives. The row stands for 3 features. \\
+4 & Model state & Fitted observation noise variance of an objective's model, in squared standardized objective units, as the mean, maximum and minimum over objectives. The row stands for 3 features. \\
+5 & Model state & Fitted output scale of the kernel of an objective's model, as the mean, maximum and minimum over objectives. The kernel used here has no output scale, so this quantity is undefined at every state and carries no information. The row stands for 3 features. \\
+6 & Model state & Mean over the measured points of the leave-one-out negative log predictive density of an objective's model, as the mean, maximum and minimum over objectives. The row stands for 3 features. \\
+7 & Model state & Mean over the measured points of the absolute leave-one-out standardized residual of an objective's model, as the mean, maximum and minimum over objectives. The leave-one-out standardized residual of a point is its measured value minus the leave-one-out predictive mean, divided by the leave-one-out predictive standard deviation. The row stands for 3 features. \\
+8 & Model state & Largest absolute leave-one-out standardized residual over the measured points of an objective's model, as the mean, maximum and minimum over objectives. The row stands for 3 features. \\
+9 & Model state & Mean absolute leave-one-out standardized residual of the two most recently measured points of an objective's model, as the mean, maximum and minimum over objectives. The row stands for 3 features. \\
+10 & Model state & Fraction of the measured points whose absolute leave-one-out standardized residual is at most 1.645, which is the leave-one-out coverage of the central 90\% predictive interval, averaged over objectives. The row stands for 1 feature. \\
+11 & Model state & Predictive variance averaged over the pool subsample and over objectives, in squared standardized objective units. The row stands for 1 feature. \\
+12 & Front and data & Standard deviation over the ten samples of the hypervolume of the Pareto front of each sample over the candidate pool. The reference point is 0.1 below the smallest value of each standardized objective on the measured Pareto front. The row stands for 1 feature. \\
+13 & Front and data & Sum of the front membership probabilities over the candidate pool, which is the expected number of candidates on the Pareto front. The row stands for 1 feature. \\
+14 & Front and data & Number of measured points on the measured Pareto front. The row stands for 1 feature. \\
+15 & Front and data & Hypervolume of the measured Pareto front in the original objective units. The reference point is the smallest measured value of each objective minus 0.1 times the standard deviation used to standardize that objective. The row stands for 1 feature. \\
+16 & Front and data & Hypervolume of the measured Pareto front in standardized objective units, with the reference point of row 12. The row stands for 1 feature. \\
+17 & Front and data & Standard deviation of the standardized objective values on the measured Pareto front, pooled over its points and over objectives, and zero when the front has one point. The row stands for 1 feature. \\
+18 & Front and data & Mean Euclidean distance between all pairs of measured points in unit-scaled inputs. The row stands for 1 feature. \\
+19 & Front and data & Number of measured points. The row stands for 1 feature. \\
+20 & Front and data & Index of the iteration, counted from zero. The row stands for 1 feature. \\
+21 & Division of a batch & Expected hypervolume improvement of the batch that a division of a batch selects, over the measured Pareto front in standardized objective units, estimated with 128 quasi-random samples, for each of the three divisions. The row stands for 3 features. \\
+22 & Division of a batch & Information gained about the Pareto set from the batch that a division of a batch selects, for each of the three divisions. For one objective it is half the log determinant of the predictive covariance of the batch minus half the mean log determinant of that covariance after conditioning on the model values at a sampled Pareto set. The mean runs over the ten samples, each sampled Pareto set is reduced or resampled to ten points, and the result is summed over objectives. The row stands for 3 features. \\
+23 & Division of a batch & Fraction of the ten samples in which at least one point of the batch is not dominated by the measured Pareto front, for each of the three divisions. The row stands for 3 features. \\
+24 & Division of a batch & Sum of the front membership probabilities of the two points of the batch, for each of the three divisions. The row stands for 3 features. \\
+25 & Division of a batch & Expected reduction in predictive variance from measuring the batch without noise, averaged over the pool subsample and over objectives, for each of the three divisions. The row stands for 3 features. \\
+26 & Division of a batch & The reduction of row 25 averaged over the pool subsample with the front membership probability of each point as its weight, for each of the three divisions. The row stands for 3 features. \\
+27 & Division of a batch & The reduction of row 25 averaged over the pool subsample with one minus the front membership probability of each point as its weight, for each of the three divisions. The row stands for 3 features. \\
+28 & Candidate points & Predictive mean of a candidate point in standardized objective units, as the mean, maximum and minimum over objectives. The candidate points are the first and second point that the optimizing acquisition function selects for a batch with no exploratory point and the first and second point that the exploratory acquisition function selects for a batch of two exploratory points. The row stands for 12 features. \\
+29 & Candidate points & Square root of the predictive variance at each of the four candidate points of row 28, as the mean, maximum and minimum over objectives. The row stands for 12 features. \\
+30 & Candidate points & Euclidean distance in unit-scaled inputs from each of the four candidate points of row 28 to the nearest measured point. The row stands for 4 features. \\
+31 & Candidate points & Average over the first and second point of the same acquisition function of each quantity in rows 28 to 30, which gives seven averages for the optimizing acquisition function and seven for the exploratory acquisition function. The row stands for 14 features. \\
+32 & Candidate points & Larger of the front membership probabilities of the two points that an acquisition function selects, for the optimizing and for the exploratory acquisition function. The row stands for 2 features. \\
+33 & Candidate points & Euclidean distance in unit-scaled inputs between the two points that an acquisition function selects, for the optimizing and for the exploratory acquisition function. The row stands for 2 features. \\
+34 & Campaign history & Number of exploratory points in the previous batch. The row stands for 1 feature. \\
+35 & Campaign history & Fraction of the points in all previous batches that the exploratory acquisition function selected. The row stands for 1 feature. \\
+36 & Campaign history & Sum over all previous batches of the quantity in row 25 for the division of the batch that was measured. The row stands for 1 feature. \\
+37 & Campaign history & Change in the hypervolume of the measured Pareto front caused by the previous batch, in standardized objective units, with the reference point held at its value before that batch. The row stands for 1 feature. \\
+38 & Campaign history & Negative log predictive density of the measured values of the previous batch under the models that selected it, with observation noise included in the predictive variance, averaged over the two points and over objectives. The row stands for 1 feature. \\
+39 & Campaign history & Sum over all previous batches of the quantity in row 38 multiplied by the fraction of that batch selected by one acquisition function, for the optimizing and for the exploratory acquisition function. The row stands for 2 features. \\
+40 & Campaign history & Fraction of the measured points selected by one acquisition function that are on the measured Pareto front, for the optimizing and for the exploratory acquisition function. The row stands for 2 features. \\
+\end{longtable}
+
+Seven history transforms are applied to every base feature except the four in rows 19, 20, 34 and 35, which gives $7 \times 110 = 770$ history features. Each transform uses only the values of the feature at the current and earlier iterations of the same campaign. The first and second transforms are the value of the feature one iteration earlier and two iterations earlier. The third is the change in the feature since the previous iteration. The fourth is the change in the feature over the last four iterations divided by four. The fifth is the mean of the feature over all iterations of the campaign up to and including the current one. The sixth is the current value minus that mean. The seventh is an exponentially weighted mean of the current and earlier values, in which the weight of a value falls by a factor of 0.7 for each iteration into the past and the weights are normalized to sum to one. The search therefore starts from $114 + 770 = 884$ single features.
+
+The first round of the search scores the 884 single features and the combinations of every one of the 6441 pairs of base features. A pair is combined in six ways, which are the product, the ratio in both orders, the sum of the two z-scores, the difference of the two z-scores, the difference of the z-scores of the logarithms, and the product of the centered ranks. The z-scores and the centered ranks are computed within each problem instance, and the centered rank of a state is its rank divided by the number of states in the instance, shifted to lie between $-0.5$ and $0.5$. The difference of the z-scores of the logarithms is formed only for pairs in which both features are positive at every state, which is 2415 pairs when all states are used and 2628 pairs at the states from which all three divisions are continued. The first round therefore contains 41{,}945 features over all states and 42{,}158 over the states from which all three divisions are continued. The second round takes, for each outcome, the 20 first-round features with the largest absolute correlation in the first half of the generated problems. It combines each of them with each of the 884 single features by the product of centered ranks, the sum of z-scores and the difference of z-scores, which gives 53{,}040 features per outcome. This amounts to 477{,}360 features for the nine effects on the next batch, 318{,}240 for the six final outcomes of a campaign, and 1{,}909{,}440 for the 36 effects at later batches. Every single or combined feature is replaced by its centered rank within the problem instance before it is scored.
+
+
+\subsection{Results of the search}
+\label{app:search}
+
+Table~\ref{tab:search} gives, for each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect of giving one point of a batch to exploration, beside the shuffled level, in each of the three groups of problems.
+The last column counts the candidates that pass.
+A candidate passes only when its own correlation is above the shuffled level in all three groups.
+The count can therefore be zero in a row where the largest correlation of each group is above the shuffled level, as it is for NLPD at the next batch.
+% num: state
+Candidates pass for hypervolume at the next batch and two batches later, for coverage at the next batch, and in 1 case for NLPD at four batches.
+No candidate passes for any outcome at nine batches or at the end of the campaign.
+The table supports the statement of the main text that the effect of a division is predictable for the next batch and not at the end of the campaign (Fig.~\ref{fig:predict}).
+
+\begin{longtable}{llllll}
+\caption{Search for features of the campaign state that predict the effect of giving one point of a batch to exploration. For each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect and the shuffled level, in each of the three groups of problems, and the number of candidates that pass in all three.}\label{tab:search}\\
+\hline
+Outcome & After & Generated, first half & Generated, second half & Named problems & Candidates passing \\
+\hline
+\endhead
+hypervolume & next batch & 0.48 / 0.33 & 0.37 / 0.24 & 0.40 / 0.30 & 22{,}668 \\
+hypervolume & 2 batches & 0.39 / 0.22 & 0.32 / 0.20 & 0.46 / 0.44 & 58 \\
+hypervolume & 4 batches & 0.38 / 0.22 & 0.21 / 0.21 & 0.35 / 0.46 & 0 \\
+hypervolume & 9 batches & 0.24 / 0.21 & 0.20 / 0.21 & 0.38 / 0.43 & 0 \\
+hypervolume & end of campaign & 0.17 / 0.20 & 0.18 / 0.21 & 0.40 / 0.39 & 0 \\
+NLPD & next batch & 0.14 / 0.13 & 0.13 / 0.11 & 0.19 / 0.18 & 0 \\
+NLPD & 2 batches & 0.16 / 0.20 & 0.18 / 0.23 & 0.36 / 0.41 & 0 \\
+NLPD & 4 batches & 0.28 / 0.22 & 0.22 / 0.21 & 0.41 / 0.44 & 1 \\
+NLPD & 9 batches & 0.20 / 0.21 & 0.17 / 0.20 & 0.32 / 0.44 & 0 \\
+NLPD & end of campaign & 0.20 / 0.21 & 0.18 / 0.21 & 0.36 / 0.46 & 0 \\
+coverage & next batch & 0.13 / 0.10 & 0.17 / 0.12 & 0.19 / 0.18 & 4{,}114 \\
+coverage & 2 batches & 0.15 / 0.21 & 0.18 / 0.21 & 0.37 / 0.48 & 0 \\
+coverage & 4 batches & 0.24 / 0.21 & 0.19 / 0.21 & 0.45 / 0.40 & 0 \\
+coverage & 9 batches & 0.17 / 0.20 & 0.20 / 0.20 & 0.34 / 0.43 & 0 \\
+coverage & end of campaign & 0.16 / 0.20 & 0.20 / 0.21 & 0.35 / 0.42 & 0 \\
+\hline
+\end{longtable}
+
+
+\subsection{Planted effects}
+\label{app:detection}
+
+Table~\ref{tab:detection} gives the smallest planted effect that the search recovers.
+A planted effect is an effect of known size, in standard deviations of the effect within a problem, that is added to the data and tied to one feature before the search is run unchanged.
+Each row of the table is one form of the feature to which the effect is tied, one outcome and one number of batches after the decision.
+% num: state
+At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD, and the last column gives these sizes in the units of each outcome.
+The sizes recovered at the next batch are smaller in every row.
+The table supports the statement of the main text that the search would have found an effect of these sizes, so that a count of zero passing candidates is not a failure to detect.
+
+\begin{longtable}{lllll}
+\caption{Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome.}\label{tab:detection}\\
+\hline
+Form of the feature & Outcome & After & Smallest size recovered (s.d.) & In outcome units \\
+\hline
+\endhead
+single & hypervolume & next batch & 0.1 & 0.0020 \\
+single & NLPD & next batch & 0.05 & 0.0183 \\
+ratio & hypervolume & next batch & 0.025 & 0.0005 \\
+ratio & NLPD & next batch & 0.025 & 0.0091 \\
+interaction & hypervolume & next batch & 0.05 & 0.0010 \\
+interaction & NLPD & next batch & 0.05 & 0.0183 \\
+history & hypervolume & next batch & 0.05 & 0.0010 \\
+history & NLPD & next batch & 0.05 & 0.0183 \\
+per-point & hypervolume & next batch & 0.05 & 0.0010 \\
+per-point & NLPD & next batch & 0.05 & 0.0183 \\
+single & hypervolume & end of campaign & 0.2 & 0.0055 \\
+single & NLPD & end of campaign & 0.4 & 0.0921 \\
+per-point & hypervolume & end of campaign & 0.1 & 0.0027 \\
+per-point & NLPD & end of campaign & 0.2 & 0.0460 \\
+\hline
+\end{longtable}
+
+
+\subsection{A decision rule built from the one predictive feature}
+\label{app:decision_rule}
+
+The only features that pass in Table~\ref{tab:search} beyond coverage at the next batch are those that predict the loss of hypervolume in the next batch, and we build a decision rule from them.
+The rule gives points to exploration when these features say the loss is small.
+We run the rule as a strategy on 30 new generated problems and on the Fe-Co-Ni, refractory alloy and synthetic problems, against every fixed balance.
+% num: state
+The rule explores 77\% of the time.
+% num: state
+Its final hypervolume is lower than that of exploitation only by 0.045, with a standard error of 0.017.
+Its NLPD and coverage do not differ distinguishably from those of exploration only, and none of its outcomes differs distinguishably from that of random allocation at 75\% exploration.
+This check supports the statement of the main text that acting on the one kind of feature that predicts an effect does not end better than a fixed balance.
+
+\subsection{A second search on the main campaigns}
+\label{app:second_search}
+
+In the campaigns with random allocation at 25\%, 50\% and 75\% exploration the number of exploratory points in each batch is random, so the effect of that number can be estimated from these campaigns directly.
+We regress the change in hypervolume and in NLPD over the next 3 batches, over the next 8 batches and to the end of the campaign on the number of exploratory points, on features of the campaign state, and on the products of each feature with that number.
+The regression is penalised so that it keeps few terms, and it is scored on runs held out from fitting.
+% num: state
+The products of features with the number of exploratory points raise the explained variance on held-out runs by at most 0.023 for any problem, constraint and outcome, and by at most 0.007 for an outcome at the end of the campaign.
+The features that the regression keeps differ from problem to problem.
+This check supports the statement of the main text that no feature of the campaign state predicts the effect of a division at the end of the campaign, with a search of a second kind on the main campaigns.
+
+\subsection{The test with an upper-confidence-bound explorer}
+\label{app:ucb}
+
+We repeat the test of Section~\ref{sec:predict-methods} with the upper-confidence-bound explorer as the exploratory acquisition function.
+The repeat uses 192 campaigns, which are 60 generated problems with 3 seeds each and the refractory alloy and synthetic problems with 6 seeds each, and it does not include the Fe-Co-Ni problem.
+The features that predict the next-batch effect on hypervolume in the main test predict it here as well, in the same direction, so that an exploratory point loses more hypervolume when the optimizing acquisition function expects a larger gain.
+% num: state
+The size of this rank correlation is 0.33 to 0.39 on generated problems held out from the search and 0.39 to 0.48 on the refractory alloy and synthetic problems.
+No feature predicts the next-batch effect on NLPD or on coverage.
+At four batches, at nine batches and at the end of the campaign no feature passes for any outcome.
+This check supports the statement of the main text that the result of the test does not depend on the exploratory acquisition function.
+
+\subsection{Mutual information and model accuracy}
+\label{app:mutual_information}
+
+Section~\ref{sec:measures} states that mutual information is not used as an outcome measure, and this check gives the reason.
+Mutual information is computed from the surrogate model's own uncertainty.
+We compare the total mutual information collected over a campaign with the NLPD of the final model by rank correlation over runs, where a positive correlation means that more mutual information goes with a less accurate model.
+% num: balance
+With all strategies pooled the correlation is positive on every problem, with a size of 0.37 on the Fe-Co-Ni problem, 0.70 on the refractory alloy problem and 0.24 on the synthetic problem.
+% num: balance
+Within a single strategy the correlation has no consistent direction, and it ranges from a negative correlation of size 0.74 to a positive correlation of size 0.37.
+Mutual information therefore does not measure how accurate the model is, and the article uses NLPD and the coverage of the 90\% interval.
+
 \end{document}

@@ -134,15 +134,14 @@ hardness, logarithm      & 175 & 91  & 74\% & 0.77 & $-0.26$ \\
 
 % num: truth
 In the random split, 74\% to 79\% of the test rows have a composition that is also in the training set (Table~\ref{tab:truth-checks}).
-% num: truth
-With compositions kept together, $R^2$ of saturation magnetization is 0.95 against 0.96 in the random split, so the model of this property predicts compositions it has not seen.
+With compositions kept together, $R^2$ of saturation magnetization is nearly the same as in the random split, so the model of this property predicts compositions it has not seen.
 % num: truth
 For coercivity $R^2$ falls from 0.87 to 0.47, so the model of coercivity is much less accurate on unseen compositions than the random split suggests.
-% num: truth
-For hardness $R^2$ falls from 0.77 to a negative value, so the model of hardness predicts unseen compositions no better than a constant does.
-% num: truth
-The three models of this check also define a different problem from the one used in the campaigns, because a ground truth built from them has 289 compositions on its Pareto front and the ground truth model used in this article has 1{,}120.
+For hardness $R^2$ becomes negative, so the model of hardness predicts unseen compositions no better than a constant does.
 
+% num: truth
+A ground truth built from the three models of this check has 289 compositions on its Pareto front, and the ground truth model used in this article has 1,120 (Table~\ref{tab:truth-checks}).
+The three models therefore define a different problem from the one used in the campaigns.
 We keep the ground truth model of the Fe-Co-Ni problem as it is constructed in Section~\ref{app:armote}.
 It is a fixed, reproducible test function built from real composition and property data.
 It is not a validated predictor of the properties of unseen alloys, and no conclusion of this article depends on it being one.
@@ -152,8 +151,9 @@ It is not a validated predictor of the properties of unseen alloys, and no concl
 \label{app:prompts}
 % ===========================================================================
 
-The instructions state how the system works and how a campaign is scored, on final hypervolume and on the NLPD and the coverage of the 90\% interval of the final model, and they give no rule about when to explore.
-Each call then shows the campaign state, which consists of the evaluations left with any announced cut, the history of past batches with their outcomes, and the batch of each division with its predicted hypervolume gain and its predicted reduction in predictive variance.
+The instructions state how the system works and how a campaign is scored, on final hypervolume and on the NLPD and the coverage of the final model, and they give no rule about when to explore.
+Each call then shows the campaign state.
+The state shown consists of the evaluations left with any announced cut, the history of past batches with their outcomes, and the batch of each division with its predicted hypervolume gain and its predicted reduction in predictive variance.
 Quantities filled in by the campaign are shown in braces.
 
 % INSERT PROMPT HERE
@@ -184,9 +184,8 @@ The table also contains joint entropy search used alone. % NEEDS CITATION
 Joint entropy search is an information-based acquisition function, and here it chooses every point of a campaign.
 % num: outcomes
 On the Fe-Co-Ni problem joint entropy search used alone ends with a mean final hypervolume of 0.849 and a mean NLPD of 0.431, and exploitation only ends with 0.859 and 0.842.
-% num: outcomes
-On the refractory alloy problem joint entropy search used alone ends with 0.928 and 0.198, exploitation only with 0.972 and 0.411, and random allocation at 25\% exploration with 0.962 and 0.126.
-On both alloy problems joint entropy search used alone therefore has a lower mean final hypervolume and a lower mean NLPD than exploitation only, and on the refractory alloy problem random allocation at 25\% exploration has a higher mean final hypervolume and a lower mean NLPD than joint entropy search used alone.
+Its mean final hypervolume and its mean NLPD are also both lower than those of exploitation only on the refractory alloy problem.
+There, random allocation at 25\% exploration has a higher mean final hypervolume and a lower mean NLPD than joint entropy search used alone.
 
 \input{supp/tab_outcomes}
 
@@ -222,9 +221,11 @@ This subsection defines every feature of the campaign state that enters the sear
 
 Table~\ref{tab:search} gives, for each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect of giving one point of a batch to exploration, beside the shuffled level, in each of the three groups of problems.
 The last column counts the candidates that pass.
-A candidate passes only when its own correlation is above the shuffled level in all three groups, so the count can be zero in a row where the largest correlation of each group is above the shuffled level, as it is for NLPD at the next batch.
+A candidate passes only when its own correlation is above the shuffled level in all three groups.
+The count can therefore be zero in a row where the largest correlation of each group is above the shuffled level, as it is for NLPD at the next batch.
 % num: state
-Candidates pass for hypervolume at the next batch and two batches later, for coverage at the next batch, and in 1 case for NLPD at four batches, and none passes for any outcome at nine batches or at the end of the campaign.
+Candidates pass for hypervolume at the next batch and two batches later, for coverage at the next batch, and in 1 case for NLPD at four batches.
+No candidate passes for any outcome at nine batches or at the end of the campaign.
 The table supports the statement of the main text that the effect of a division is predictable for the next batch and not at the end of the campaign (Fig.~\ref{fig:predict}).
 
 \input{supp/tab_search}
@@ -236,7 +237,7 @@ Table~\ref{tab:detection} gives the smallest planted effect that the search reco
 A planted effect is an effect of known size, in standard deviations of the effect within a problem, that is added to the data and tied to one feature before the search is run unchanged.
 Each row of the table is one form of the feature to which the effect is tied, one outcome and one number of batches after the decision.
 % num: state
-At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume, which is 0.0027 to 0.0055, and of 0.2 to 0.4 standard deviations for NLPD, which is 0.046 to 0.092 nats.
+At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD, and the last column gives these sizes in the units of each outcome.
 The sizes recovered at the next batch are smaller in every row.
 The table supports the statement of the main text that the search would have found an effect of these sizes, so that a count of zero passing candidates is not a failure to detect.
 

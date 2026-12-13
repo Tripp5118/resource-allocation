@@ -162,4 +162,131 @@
 \bibcite{Zitzler1998}{{49}{1998}{{Zitzler and Thiele}}{{}}}
 \bibcite{robinson2026agentic}{{50}{2026}{{Robinson et~al.}}{{Robinson, Padhy, Sinha, Alvi, Florez~Coronel, Vela, Hastings, Allaire, and Arr{\'o}yave}}}
 \bibcite{padhy2024data}{{51}{2024{}}{{Padhy et~al.}}{{Padhy, Chaudhary, Lim, Zhu, Thway, Hippalgaonkar, and Ramanujan}}}
-\gdef \@abspage@last{27}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Ground Truth Model Construction}{27}{appendix.A}\protected@file@percent }
+\newlabel{app:armote}{{A}{27}{Ground Truth Model Construction}{appendix.A}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}The ARMOTE-MO Workflow}{27}{subsection.A.1}\protected@file@percent }
+\newlabel{app:armote_algorithm}{{A.1}{27}{The ARMOTE-MO Workflow}{subsection.A.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}Hyperparameter Search Spaces}{27}{subsection.A.2}\protected@file@percent }
+\newlabel{app:armote_spaces}{{A.2}{27}{Hyperparameter Search Spaces}{subsection.A.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Hyperparameter search spaces explored by ARMOTE-MO for both alloy systems. Ranges are inclusive. All other random forest settings, including \texttt  {max\_features}, were left at their scikit-learn defaults. The selected configurations are reported in Table~\ref {tab:rfr-hyperparameters}.}}{27}{table.caption.18}\protected@file@percent }
+\newlabel{tab:armote-search-space}{{3}{27}{Hyperparameter search spaces explored by ARMOTE-MO for both alloy systems. Ranges are inclusive. All other random forest settings, including \texttt {max\_features}, were left at their scikit-learn defaults. The selected configurations are reported in Table~\ref {tab:rfr-hyperparameters}}{table.caption.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces ARMOTE-MO: automated multi-output regression with multi-objective hyperparameter optimization}}{28}{figure.caption.17}\protected@file@percent }
+\newlabel{alg:armote}{{10}{28}{ARMOTE-MO: automated multi-output regression with multi-objective hyperparameter optimization}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}Truth-Function Generated Datasets}{28}{subsection.A.3}\protected@file@percent }
+\newlabel{app:truth_datasets}{{A.3}{28}{Truth-Function Generated Datasets}{subsection.A.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}Held-out checks of the Fe-Co-Ni ground truth model}{28}{subsection.A.4}\protected@file@percent }
+\newlabel{app:truth_checks}{{A.4}{28}{Held-out checks of the Fe-Co-Ni ground truth model}{subsection.A.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Distributions of measured and imputed property values in the data behind the Fe-Co-Ni ground truth model.}}{28}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:measured-imputed}{{11}{28}{Distributions of measured and imputed property values in the data behind the Fe-Co-Ni ground truth model}{figure.caption.19}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Held-out checks of the Fe-Co-Ni ground truth model. For each property a random forest is trained on the rows where the property is measured. Shared test rows is the percentage of test rows in the random split whose composition is also in the training set. The last two columns give $R^2$ on the test rows of the random split and $R^2$ from a cross-validation with five folds in which all rows of a composition are kept in the same fold. A ground truth built from these three models has 289 compositions on its Pareto front, and the ground truth model used in this article has 1{,}120.}}{29}{table.caption.20}\protected@file@percent }
+\newlabel{tab:truth-checks}{{4}{29}{Held-out checks of the Fe-Co-Ni ground truth model. For each property a random forest is trained on the rows where the property is measured. Shared test rows is the percentage of test rows in the random split whose composition is also in the training set. The last two columns give $R^2$ on the test rows of the random split and $R^2$ from a cross-validation with five folds in which all rows of a composition are kept in the same fold. A ground truth built from these three models has 289 compositions on its Pareto front, and the ground truth model used in this article has 1{,}120}{table.caption.20}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Instructions given to the LLM agent}{29}{appendix.B}\protected@file@percent }
+\newlabel{app:prompts}{{B}{29}{Instructions given to the LLM agent}{appendix.B}{}}
+\gdef \LT@i {\LT@entry 
+    {2}{85.09137pt}\LT@entry 
+    {1}{99.90427pt}\LT@entry 
+    {1}{101.60764pt}\LT@entry 
+    {2}{89.25838pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}Supplementary results}{30}{appendix.C}\protected@file@percent }
+\newlabel{app:supplementary_results}{{C}{30}{Supplementary results}{appendix.C}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Change between neighbouring balances}{30}{subsection.C.1}\protected@file@percent }
+\newlabel{app:steps}{{C.1}{30}{Change between neighbouring balances}{subsection.C.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Change in final hypervolume and in NLPD between neighbouring balances, as the mean over 25 seeds of the paired difference with its standard error. A balance is given as its percentage of exploration.}}{30}{table.5}\protected@file@percent }
+\newlabel{tab:steps}{{5}{30}{Change in final hypervolume and in NLPD between neighbouring balances, as the mean over 25 seeds of the paired difference with its standard error. A balance is given as its percentage of exploration}{table.5}{}}
+\gdef \LT@ii {\LT@entry 
+    {1}{57.52458pt}\LT@entry 
+    {1}{131.50148pt}\LT@entry 
+    {1}{101.60764pt}\LT@entry 
+    {2}{83.78337pt}\LT@entry 
+    {1}{137.07346pt}\LT@entry 
+    {1}{150.15263pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Change in final hypervolume and in NLPD between neighbouring balances, as the mean over 25 seeds of the paired difference with its standard error. A balance is given as its percentage of exploration.}}{31}{table.5}\protected@file@percent }
+\newlabel{tab:steps}{{5}{31}{Change in final hypervolume and in NLPD between neighbouring balances, as the mean over 25 seeds of the paired difference with its standard error. A balance is given as its percentage of exploration}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.2}Outcomes of every strategy without a constraint}{31}{subsection.C.2}\protected@file@percent }
+\newlabel{app:outcomes}{{C.2}{31}{Outcomes of every strategy without a constraint}{subsection.C.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison.}}{31}{table.6}\protected@file@percent }
+\newlabel{tab:outcomes-full}{{6}{31}{Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison.}}{32}{table.6}\protected@file@percent }
+\newlabel{tab:outcomes-full}{{6}{32}{Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison}{table.6}{}}
+\gdef \LT@iii {\LT@entry 
+    {1}{51.83368pt}\LT@entry 
+    {1}{63.21504pt}\LT@entry 
+    {1}{74.59596pt}\LT@entry 
+    {1}{37.39798pt}\LT@entry 
+    {1}{85.97733pt}\LT@entry 
+    {1}{101.60764pt}\LT@entry 
+    {2}{89.25838pt}\LT@entry 
+    {1}{103.28055pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}Strategies that choose the balance from the campaign state against fixed balances}{33}{subsection.C.3}\protected@file@percent }
+\newlabel{app:adaptive}{{C.3}{33}{Strategies that choose the balance from the campaign state against fixed balances}{subsection.C.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{33}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{33}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{34}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{34}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{35}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{35}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{36}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{36}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{37}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{37}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{38}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{38}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{39}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{39}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{40}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{40}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{41}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{41}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{42}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{42}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}}{43}{table.7}\protected@file@percent }
+\newlabel{tab:adaptive-full}{{7}{43}{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose}{table.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.4}Peaks of the synthetic problem evaluated}{43}{subsection.C.4}\protected@file@percent }
+\newlabel{app:peaks}{{C.4}{43}{Peaks of the synthetic problem evaluated}{subsection.C.4}{}}
+\gdef \LT@iv {\LT@entry 
+    {2}{236.50566pt}\LT@entry 
+    {1}{127.85722pt}\LT@entry 
+    {1}{148.84474pt}\LT@entry 
+    {1}{212.23312pt}}
+\gdef \LT@v {\LT@entry 
+    {1}{28.7292pt}\LT@entry 
+    {1}{106.46175pt}\LT@entry 
+    {1}{342.61972pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Peaks of the synthetic problem evaluated in a campaign, as means over 25 seeds. The problem has three peaks. A peak counts as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.}}{44}{table.8}\protected@file@percent }
+\newlabel{tab:peaks}{{8}{44}{Peaks of the synthetic problem evaluated in a campaign, as means over 25 seeds. The problem has three peaks. A peak counts as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.5}Features of the campaign state}{44}{subsection.C.5}\protected@file@percent }
+\newlabel{app:features}{{C.5}{44}{Features of the campaign state}{subsection.C.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Base features of the campaign state used in the search. The numbers of features in the rows sum to 114.}}{44}{table.9}\protected@file@percent }
+\newlabel{tab:features}{{9}{44}{Base features of the campaign state used in the search. The numbers of features in the rows sum to 114}{table.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.6}Results of the search}{47}{subsection.C.6}\protected@file@percent }
+\newlabel{app:search}{{C.6}{47}{Results of the search}{subsection.C.6}{}}
+\gdef \LT@vi {\LT@entry 
+    {2}{73.16801pt}\LT@entry 
+    {2}{90.77927pt}\LT@entry 
+    {1}{108.61868pt}\LT@entry 
+    {1}{121.36327pt}\LT@entry 
+    {1}{92.69553pt}\LT@entry 
+    {1}{104.04095pt}}
+\gdef \LT@vii {\LT@entry 
+    {1}{105.28802pt}\LT@entry 
+    {2}{73.16801pt}\LT@entry 
+    {2}{90.77927pt}\LT@entry 
+    {1}{150.03098pt}\LT@entry 
+    {1}{93.27344pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Search for features of the campaign state that predict the effect of giving one point of a batch to exploration. For each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect and the shuffled level, in each of the three groups of problems, and the number of candidates that pass in all three.}}{48}{table.10}\protected@file@percent }
+\newlabel{tab:search}{{10}{48}{Search for features of the campaign state that predict the effect of giving one point of a batch to exploration. For each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect and the shuffled level, in each of the three groups of problems, and the number of candidates that pass in all three}{table.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.7}Planted effects}{48}{subsection.C.7}\protected@file@percent }
+\newlabel{app:detection}{{C.7}{48}{Planted effects}{subsection.C.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome.}}{48}{table.11}\protected@file@percent }
+\newlabel{tab:detection}{{11}{48}{Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome}{table.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome.}}{49}{table.11}\protected@file@percent }
+\newlabel{tab:detection}{{11}{49}{Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome}{table.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.8}A decision rule built from the one predictive feature}{49}{subsection.C.8}\protected@file@percent }
+\newlabel{app:decision_rule}{{C.8}{49}{A decision rule built from the one predictive feature}{subsection.C.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.9}A second search on the main campaigns}{49}{subsection.C.9}\protected@file@percent }
+\newlabel{app:second_search}{{C.9}{49}{A second search on the main campaigns}{subsection.C.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.10}The test with an upper-confidence-bound explorer}{49}{subsection.C.10}\protected@file@percent }
+\newlabel{app:ucb}{{C.10}{49}{The test with an upper-confidence-bound explorer}{subsection.C.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.11}Mutual information and model accuracy}{49}{subsection.C.11}\protected@file@percent }
+\newlabel{app:mutual_information}{{C.11}{49}{Mutual information and model accuracy}{subsection.C.11}{}}
+\gdef \@abspage@last{50}

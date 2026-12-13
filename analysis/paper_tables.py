@@ -110,4 +110,4 @@ table("tab_outcomes.tex", "tab:outcomes-full",
       "model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function "
       "included for comparison.",
       ["Problem", "Strategy", "Final hypervolume", "NLPD (nats)", "NLPD at the Pareto front", "Coverage of the 90\\% interval"], rows, "p{1.6cm}p{4.2cm}llll")
-m.round(4).to_csv(REPO / "figures/v4/outcomes_table.csv")
+m.round(6).to_csv(REPO / "figures/v4/outcomes_table.csv")

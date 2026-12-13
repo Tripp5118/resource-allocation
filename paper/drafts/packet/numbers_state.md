@@ -47,8 +47,11 @@ NLPD and coverage:
   on the generated problems. Nothing passes later.
 
 Planted effects (an effect of known size added to the data and tied to one feature, then searched for):
-- Next batch: recovered at 0.05 standard deviations of the effect, which is 0.0010 in hypervolume and 0.018
-  nats in NLPD.
+- Next batch: recovered at 0.025 to 0.1 standard deviations of the effect, depending on the form of the
+  planted feature (Table `tab:detection`). For most forms the smallest size is 0.05, which is 0.0010 in
+  hypervolume and 0.018 nats in NLPD.
+- The forms are a single feature, a ratio of two features, a product of two features, a history of a feature,
+  and a property of the candidate points.
 - End of campaign: recovered at 0.1 to 0.2 standard deviations for hypervolume, which is 0.0027 to 0.0055, and
   at 0.2 to 0.4 standard deviations for NLPD, which is 0.046 to 0.092 nats.
 
