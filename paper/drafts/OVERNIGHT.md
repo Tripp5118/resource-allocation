@@ -20,16 +20,29 @@ How a round works: `analysis/make_packet.py` after any skeleton change; writers 
 - Plan, sheets, table and skill corrected from the v2 notes (counts of distinguishable comparisons, random
   allocation defined on average, agent may compose its own batch, "consistent with" not "because").
 
+- Proof of the skill, first run (2026-12-13): a fresh writer with only the skill file and the packet wrote 5.3
+  from nothing. First run of the checker: 0 FAIL, 1 WARN, 455 words (limit 550). Reader: 1 serious finding, 12
+  minor (capped at 12). The serious one was a fault of the plan (placement compared across three balances),
+  now corrected. Files in `paper/drafts/proof/`. Round one on 2026-12-12 for comparison: writers needed several
+  checker runs, worked around two checks, and readers reported 26 findings on three subsections with 3 unclear
+  paragraphs.
+
+- v3 (edit against v2 findings and the corrected plan), read by fresh readers who now grade each finding as
+  serious or minor: results 0 serious, discussion and conclusion 1, methods 3, appendix 2, abstract and
+  introduction 1 (in a kept paragraph). All parts pass the checker and their word limits.
+- v4 launched for methods, results (only 5.3 changed in the plan), discussion and appendix. Abstract,
+  introduction and conclusion were copied from v3 to v4 unchanged.
+
 ## Next steps, in order
-1. v3: editors revise each v2 block against its findings file and the corrected plan, output `paper/drafts/v3/`.
-   Then one cold reader per block, including abstract and introduction.
-2. Read v3 myself end to end in the PDF text. Fix plan or skill for anything systematic. v4 only if needed.
-3. Proof of the skill: a fresh writer given only the skill file and the packet writes results 5.3 from nothing
-   (no earlier draft). Record: FAILs on its first run of the checker as it reports them, reader findings, and
-   compare with round one of 2026-12-12 (26 findings for three subsections). Save in `paper/drafts/proof/`.
-4. Rebuild the PDF from the best version of each part, update `lint_prose.py` in the skill folder if the grader
-   changed, commit, push.
-5. Write the morning report into this file under "Report" and stop the hourly wake-up.
+1. When v4 reports: save findings to `judge/v4_*.findings.md`, grade with the checker, point
+   `analysis/assemble_draft.py` PARTS at `v4/`, rebuild the PDF, commit and push.
+2. Read the assembled v4 text myself (results 5.2 to 5.5, discussion, conclusion). If any serious finding
+   remains that is a fault of the plan, fix the plan and run one more edit of that part only.
+3. Second proof of the skill on a different kind of text: a fresh writer with only the skill file and the packet
+   writes the discussion paragraphs D5 and D6 from nothing into `paper/drafts/proof/`. Record first-run checker
+   counts and reader serious and minor counts.
+4. Copy the current `analysis/grade_text.py` general checks into the skill's `lint_prose.py` if they changed.
+5. Write the morning report under "Report" here, commit, push, and delete the hourly scheduled job.
 
 ## Report
 (not yet written)

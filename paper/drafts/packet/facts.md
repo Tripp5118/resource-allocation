@@ -129,8 +129,8 @@ without stock limits.
 - A difference between two strategies is the mean over seeds of the paired difference, with its standard
   error. A difference is called distinguishable from seed-to-seed variation when it is larger than about two
   standard errors.
-- Mutual information, the second measure of the submitted manuscript, is not used. Across runs it does not
-  track the accuracy of the model.
+- Mutual information is not mentioned in the methods. The appendix gives its comparison with NLPD in one or two
+  sentences, introducing it as a measure of information gain computed from the surrogate model's own uncertainty.
 
 ## Test of what the campaign state predicts
 
@@ -157,5 +157,8 @@ Sheet `numbers_state.md` describes the test and its counts. For the methods:
   with different random numbers. From the spread between the two, the expected largest of three such
   continuations is computed. It is what choosing the best of three divisions would appear to gain if the
   divisions did not differ.
+- The random numbers of a campaign are those used to estimate the optimizing acquisition function by Monte
+  Carlo sampling. Two continuations with different random numbers start from the same data and the same
+  division and differ only in those samples.
 - A decision rule built from the best next-batch feature was also run as a strategy on 30 new generated
   problems and the three named problems. Its results are supplementary.

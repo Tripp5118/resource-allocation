@@ -1,0 +1,34 @@
+\subsection{Effect of the placement of exploration and exploitation within a campaign}
+
+% para: 5.3-P1
+Random allocation spreads its exploratory experiments over the whole campaign, and the two schedules at a balance of 50\% exploration move them to its start or its end.
+% num: balance
+On both alloy problems the exploration-first schedule and the exploitation-first schedule end within about 0.01 of each other in final hypervolume, and the two are indistinguishable in NLPD (Fig.~\ref{fig:placement}, top row).
+This difference in final hypervolume cannot be distinguished from seed-to-seed variation on the Fe-Co-Ni problem. On the refractory alloy problem it is distinguishable and favours the exploration-first schedule.
+% num: balance
+The final hypervolume of neither schedule differs from that of random allocation at 50\% exploration by more than about 0.01 on either alloy problem.
+The exploration-first schedule gains its hypervolume later, and its line lies below the other two through the middle of the campaign before it meets them at the end.
+
+% para: 5.3-P2
+% num: initial
+On the synthetic problem, the initial-exploration schedule ends at a final hypervolume of 0.681, which is 0.165 above exploitation only and 0.099 above random allocation at 12\% exploration (Fig.~\ref{fig:placement}, bottom row).
+Both differences are distinguishable.
+On the two alloy problems the same schedule and exploitation only are indistinguishable in final hypervolume.
+% num: balance
+Among the placements tested, placement changes final hypervolume by more than about 0.01 only on the synthetic problem.
+
+% para: 5.3-P3
+The optima of the synthetic problem are narrow peaks, and we count a peak as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.
+% num: peaks
+These optima are difficult to discover, since under exploitation only about a quarter of campaigns evaluate a peak (Table~\ref{tab:peaks}).
+The two exploratory batches of the initial-exploration schedule evaluate no peak in any campaign, so the optimizing acquisition function evaluates every peak that is evaluated under this schedule.
+% num: peaks
+The optimizing acquisition function evaluates more peaks after these two batches than it does under exploitation only, a mean of 0.72 per campaign against 0.32, and this difference is distinguishable.
+% num: peaks
+Exploration only evaluates the fewest peaks of all the strategies, a mean of 0.20 per campaign.
+In this sense the two acquisition functions cooperate on the synthetic problem.
+The initial-exploration schedule is not tuned, no other length of initial exploration is tested, and the schedule is run only in campaigns without the constraints of Section~\ref{sec:experimental-design}.
+
+% caption: fig:placement
+\caption{Hypervolume against iteration for strategies that differ in where in the campaign their exploratory experiments fall, with one column for each problem. The top row shows three strategies at a balance of 50\% exploration, which are the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, whose balance is 5\%, with exploitation only and random allocation at 12\% exploration. Each line is the mean over 25 seeds and the shaded band around it is one standard error. On the two alloy problems the lines separate in the middle of the campaign and meet at the end, and on the synthetic problem the line of the initial-exploration schedule ends above the others. The bands do not show whether two strategies differ distinguishably, which is determined from differences paired by seed (Section~\ref{sec:experimental-design}).}
+\label{fig:placement}

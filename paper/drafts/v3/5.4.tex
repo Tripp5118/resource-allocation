@@ -1,0 +1,38 @@
+\subsection{Performance of strategies that choose the balance from the campaign state}
+
+% para: 5.4-P1
+The balance sets the final hypervolume and the NLPD of a campaign, and on the synthetic problem the placement of exploration changes final hypervolume as well. We test whether a strategy that chooses the division of each batch from the campaign state ends better than a fixed balance, with the three such strategies of Section~\ref{sec:strategies}.
+% num: adaptive
+The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration, and in the top row of Fig.~\ref{fig:adaptive} the marker of each lies on the curve of fixed balances near the points for 0\% and 12\% exploration.
+A further test on the synthetic problem asks whether the outcomes of the rule-based strategy depend on its decisions being made in response to the campaign they are applied in. Each campaign of this test follows the sequence of decisions that the rule-based strategy made in a campaign from another seed, so the decisions it follows do not respond to its own state. Neither final hypervolume nor NLPD differs distinguishably between these replayed campaigns and the campaigns of the rule-based strategy (Table~\ref{tab:adaptive-full}). On this problem, the outcomes of the rule-based strategy gain nothing from the decisions having been made in response to their own campaign.
+
+% para: 5.4-P2
+The LLM agent chooses a balance close to 50\% exploration on every problem, which places its marker beside the point for 50\% in each panel of the top row of Fig.~\ref{fig:adaptive}. In most batches the agent chooses the division that gives one point to each acquisition function.
+% num: steps
+The fourth panel shows that, without a constraint, the percentage of exploration the agent chooses stays between 45\% and 55\% in every quarter of the campaign.
+% num: steps
+In the first two batches of a campaign the agent also chooses close to 50\% exploration, so it does not concentrate exploration at the start of the campaign as the initial-exploration schedule does.
+% num: adaptive
+On the Fe-Co-Ni problem the agent ends at a final hypervolume of 0.855 and random allocation at 50\% exploration ends at 0.849.
+% num: adaptive
+The NLPD of the agent is 0.517 and that of random allocation at 50\% exploration is 0.448. Neither difference is distinguishable. On the other two problems the agent and random allocation at 50\% exploration are also indistinguishable in both outcomes.
+
+% para: 5.4-P3
+Without a constraint, the agent and random allocation at 50\% exploration differ distinguishably in one respect only, which is how early hypervolume is gained on one problem.
+% num: agent
+On the refractory alloy problem the agent's mean hypervolume over the campaign is higher than that of random allocation at 50\% exploration by 0.012 (Table~\ref{tab:adaptive-full}). The NLPD of the agent is not lower than that of random allocation at 50\% exploration on any problem.
+
+% para: 5.4-P4
+A budget cut or a budget and time cut is announced part of the way through a campaign, and under an element stock limit the stock of each element falls as samples are made. Every strategy that chooses the balance from the campaign state is told of the cut and of the remaining stock, whereas a fixed balance cannot respond to them. Of the conditions we test, a campaign under a constraint is therefore the one that should most favour such a strategy. Under a budget cut and under an element stock limit, the curve of fixed balances on the two alloy problems is lower in final hypervolume than the curve without the constraint at every balance up to 75\% exploration (Fig.~\ref{fig:adaptive}, bottom row). The three markers lie along the lowered curve.
+% num: adaptive
+On the Fe-Co-Ni problem, exploitation only ends at a final hypervolume of 0.859 without a constraint, 0.801 under the budget cut and 0.826 under the element stock limit at level 1.0.
+% num: adaptive
+Each of the three strategies is compared with the fixed balance nearest its own in each of the 13 combinations of problem and constraint that we run, which gives 39 comparisons, and Table~\ref{tab:adaptive-full} marks those that are distinguishable.
+% num: adaptive
+Final hypervolume differs distinguishably in 3 of the 39 comparisons, with the strategy higher in two and lower in one, which is about the number that chance gives at a threshold of two standard errors.
+% num: adaptive
+The NLPD of the strategy is distinguishably higher, which is a less accurate model, in 4 of the 39 comparisons. It is distinguishably lower only where the nearest fixed balance is exploitation only, where a little exploration is expected to lower NLPD. On these problems, choosing the balance from the campaign state gives no gain in final hypervolume or in NLPD over a nearby fixed balance beyond what chance gives.
+
+% caption: fig:adaptive
+\caption{Final hypervolume and NLPD of the strategies that choose the balance from the campaign state. In every panel except the fourth of the top row, the horizontal axis is NLPD, reversed so that a more accurate model lies to the right, and the vertical axis is final hypervolume, as in Fig.~\ref{fig:balance}. The square is the rule-based strategy, the triangle is GP-Hedge and the star is the LLM agent. Error bars are standard errors over the seeds. The first three panels of the top row show one problem each without a constraint, and the joined points are the fixed balances, each labelled with its percentage of exploration. The fourth panel of the top row shows the percentage of exploration that the LLM agent chooses in each quarter of the campaign, with one line per problem. The bottom row shows the Fe-Co-Ni problem and the refractory alloy problem, each under the budget cut and under the element stock limit at level 1.0. In each of these panels the grey curve joins the fixed balances without the constraint, the black curve joins the fixed balances under the constraint, and the three markers are the strategies under the constraint. Every marker lies along the curve of fixed balances, with and without a constraint. No marker lies above and to the right of the curve, which is where a strategy that ended better than the fixed balances would lie. The lines of the fourth panel stay near 50\% and move little from one quarter to the next.}
+\label{fig:adaptive}

@@ -215,9 +215,11 @@ Limit 550 words. Answers question 3.
 - P2. Knows: placement at 50% changes little. Learns: on the synthetic problem the initial-exploration schedule
   ends at 0.681, which is 0.165 above exploitation only and 0.099 above random allocation at 12%, both distinguishable. Its NLPD there is lower than that of exploitation only and indistinguishable from that of
   random allocation at 12%. On the alloy problems the same schedule is indistinguishable from exploitation only
-  in final hypervolume, with a lower NLPD. Among
-  the placements tested, placement changes final hypervolume by more than about 0.01 only on the synthetic
-  problem. Evidence: figure B, bottom row. Leaves open: why the synthetic problem differs.
+  in final hypervolume, with a lower NLPD. The reasoning is stated: the schedule's
+  balance of 5% lies between exploitation only and random allocation at 12%, and it ends above both, so its
+  result on the synthetic problem is not an effect of the balance alone and must come from where the
+  exploration is placed. Among the placements tested, this is the only case where placement changes final
+  hypervolume by more than about 0.01. Evidence: figure B, bottom row. Leaves open: why the synthetic problem differs.
 - P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover. Under
   exploitation only a campaign evaluates a composition on or next to a peak in about a quarter of runs. The two
   exploratory batches of the initial-exploration schedule evaluate no peak in any run. Campaigns that begin with
@@ -329,9 +331,10 @@ names of section 2. Every fact comes from the facts sheet. Each term of section 
 - M6. Experimental design (label `sec:experimental-design`), 1,100 words in three parts. Constraints: the two
   cuts and the stock limit in about 200 words with the table of which problem is run under which constraint.
   Outcome measures: final hypervolume, NLPD, coverage, mean hypervolume over the campaign, the test set, and a
-  distinguishable difference, in about 300 words, with one sentence that mutual information is no longer used
-  and why. Test of what the campaign state predicts (label `sec:predict-methods`), about 450 words: the
-  procedure, the effect of a division, what a feature is with the families named in one sentence and the count,
+  distinguishable difference, in about 300 words, The methods do not mention mutual information or the submitted manuscript. A reader of the
+  published article has seen neither. Test of what the campaign state predicts (label `sec:predict-methods`), about 450 words. It
+  opens with the question the test answers: whether anything a decision-maker could compute during a campaign
+  indicates which division of the next batch leads to a better outcome. Then the procedure, the effect of a division, what a feature is with the families named in one sentence and the count,
   the shuffled level, when a feature passes, planted effects, and the gain that random numbers alone produce.
   The list of feature families is in the appendix and the definitions are in the code repository.
 
@@ -340,7 +343,8 @@ names of section 2. Every fact comes from the facts sheet. Each term of section 
 Limit 1,500 words of prose. Three sections.
 
 - A. Ground truth model construction. Kept from the submitted appendix, including its algorithm and its table of
-  search ranges. Added: held-out checks of the Fe-Co-Ni model, one small table (label `tab:truth-checks`), one
+  search ranges. Added under the existing heading for the datasets, which has no text of its own in the submitted appendix:
+  held-out checks of the Fe-Co-Ni model, one small table (label `tab:truth-checks`), one
   figure of measured and imputed values (label `fig:measured-imputed`) and one paragraph.
 - B. Instructions given to the LLM agent (label `app:prompts`). Two sentences and the instructions verbatim.
 - C. Supplementary results (label `app:supplementary_results`). Each item is a table or figure with a note of
@@ -366,8 +370,9 @@ Discussion, limit 1,200 words, six paragraphs.
 - D1. What the results establish and the two conditions. The balance sets both outcomes, placement mattered on
   one problem, and strategies that read the campaign state ended where a nearby fixed balance ends, and the
   test of what the state predicts is consistent with that: no feature searched predicted the end of the
-  campaign. The paper says "consistent with", not "because". From this and the two studies below, two conditions under which
-  a decision-maker that adapts during a campaign can be expected to help. First, the right balance or order is
+  campaign. The paper says "consistent with", not "because". We read this, with the study of Sinha and co-authors, as suggesting two conditions under which a
+  decision-maker that adapts during a campaign can be expected to help. The wording is "suggest", and the
+  paragraph on Ngo and co-authors says only the first condition can be judged from their paper. First, the right balance or order is
   not known before the campaign. Second, the campaign state carries a signal about the end of the campaign that
   the decision-maker can act on at each step. On our problems the first holds weakly, because 12% exploration is
   safe on all three and order mattered on one, and the second does not hold among the features searched.

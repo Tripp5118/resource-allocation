@@ -143,9 +143,9 @@ hardness, logarithm      & 175 & 91  & 74\% & 0.77 & $-0.26$ \\
 \label{app:prompts}
 % ===========================================================================
 
-The instructions describe how a campaign proceeds and name the three scores of a campaign, which are final hypervolume, the NLPD of the final model and the coverage of its 90\% interval.
+The instructions describe how a campaign proceeds and state that it is scored on final hypervolume, the NLPD of the final model and the coverage of its 90\% interval.
 They give no rule about when to explore.
-Each call then shows the campaign state, and quantities filled in by the campaign are shown in braces.
+Each call then shows the campaign state, with braces around the quantities filled in by the campaign.
 
 % INSERT PROMPT HERE
 
@@ -158,12 +158,11 @@ Each call then shows the campaign state, and quantities filled in by the campaig
 \label{app:outcomes}
 
 Table~\ref{tab:outcomes-full} gives final hypervolume, NLPD, NLPD at the Pareto front and the coverage of the 90\% interval for every strategy without a constraint, and it holds the values behind the points of Figs.~\ref{fig:balance}, \ref{fig:placement} and \ref{fig:adaptive}.
-The table includes joint entropy search \cite{Tu2022} used alone, so that it chooses every point of a campaign.
-Joint entropy search is an information-based acquisition function that selects the points expected to give the most information about the Pareto-optimal compositions and their objective values.
+The table includes joint entropy search \cite{Tu2022} used alone, an information-based acquisition function that selects the points expected to give the most information about the Pareto-optimal compositions and their objective values.
 % num: outcomes
 On the Fe-Co-Ni problem joint entropy search used alone ends with a mean final hypervolume of 0.849 and a mean NLPD of 0.431, against 0.859 and 0.842 for exploitation only.
 % num: outcomes
-Its means on the refractory alloy problem are 0.928 and 0.198, and random allocation at 25\% exploration ends there with a higher mean final hypervolume and a lower mean NLPD, 0.962 and 0.126.
+On the refractory alloy problem its means are 0.928 and 0.198, a lower final hypervolume and a higher NLPD than the 0.962 and 0.126 of random allocation at 25\% exploration.
 
 \input{supp/tab_outcomes}
 
@@ -182,17 +181,17 @@ On the refractory alloy problem every change lowers NLPD.
 
 Table~\ref{tab:adaptive-full} compares the rule-based strategy, GP-Hedge and the LLM agent with the fixed balance nearest the percentage of exploration that each strategy chose, for every problem and constraint (Fig.~\ref{fig:adaptive}).
 Its rows are the 39 comparisons of the main text, and an asterisk marks each distinguishable difference.
-Final hypervolume differs distinguishably in 3 of the 39 rows, two higher and one lower, which is about the number that chance gives at a threshold of two standard errors.
-NLPD is distinguishably higher, a less accurate model, in 4 of the 39 rows, and it is distinguishably lower only where the nearest fixed balance is exploitation only.
+Final hypervolume differs distinguishably in 3 of the 39 rows, two higher and one lower.
+NLPD is distinguishably higher in 4 of the 39 rows, and it is distinguishably lower only where the nearest fixed balance is exploitation only.
 
 \input{supp/tab_adaptive}
 
 \subsection{Evaluated peaks of the synthetic problem}
 \label{app:peaks}
 
-Table~\ref{tab:peaks} gives, for each strategy on the synthetic problem, the number of peaks evaluated per run, the fraction of runs in which a peak is evaluated, and the number of peaks evaluated in the first two iterations.
+Table~\ref{tab:peaks} gives the peaks that each strategy evaluates on the synthetic problem.
 The initial-exploration schedule evaluates the most peaks per run, exploration only evaluates the fewest, and no strategy evaluates a peak in the first two iterations.
-These counts are behind the statement of the main text that the peaks are found by the optimizing acquisition function, more often when its model is first built from exploratory points (Fig.~\ref{fig:placement}).
+These counts support the statement of the main text that the optimizing acquisition function finds the peaks, more often when its model is first built from exploratory points (Fig.~\ref{fig:placement}).
 
 \input{supp/tab_peaks}
 
@@ -203,20 +202,17 @@ Table~\ref{tab:features} lists the families of features of the campaign state th
 A base feature is one quantity computed from the campaign state at one iteration.
 % num: state
 The families contain 114 base features, of which 111 vary between campaign states.
-The search also uses the history of each base feature.
-The history of a feature is its values one and two iterations earlier, its change over one and over four iterations, its running mean, its distance from that mean, and an exponentially weighted mean.
-The definition of every feature is published with the code of this article.
+The search also uses the history of each base feature, which is its values one and two iterations earlier, its change over one and over four iterations, its running mean, its distance from that mean, and an exponentially weighted mean.
 
 \input{supp/tab_feature_families}
 
 \subsection{Results of the search and planted effects}
 \label{app:search}
 
-Table~\ref{tab:search} reports the search for features that predict the effect of giving one point of a batch to exploration, for each outcome and each number of batches after the decision.
+Table~\ref{tab:search} reports the search for features that predict the effect of giving one point of a batch to exploration.
 A candidate is a feature or a combination of two features.
-The shuffled level is the largest correlation the search reaches after the effects are shuffled among the states of each problem, so that no feature can be related to them.
-For each of the three groups of problems the table gives the largest rank correlation of any candidate with the effect, beside the shuffled level.
-A candidate passes when its correlation is above the shuffled level in all three groups, and the last column counts the candidates that pass.
+The shuffled level is the largest correlation the search reaches after the effects are shuffled among the states of each problem.
+A candidate passes when its correlation with the effect is above the shuffled level in each of the three groups of problems of the table.
 % num: state
 Candidates pass for hypervolume at the next batch and two batches later and for coverage at the next batch, and one candidate passes for NLPD at four batches.
 No candidate passes for any outcome at nine batches or at the end of the campaign (Fig.~\ref{fig:predict}).
@@ -225,8 +221,7 @@ No candidate passes for any outcome at nine batches or at the end of the campaig
 
 Table~\ref{tab:detection} gives the smallest planted effect that the search recovers.
 % num: state
-At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD.
-The search would therefore have found an effect of these sizes at the end of the campaign.
+At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD, so it would have found an effect of these sizes there.
 
 \input{supp/tab_detection}
 
@@ -239,25 +234,23 @@ We repeat the test of Section~\ref{sec:predict-methods} with it as the explorato
 The features that predict the next-batch effect on hypervolume in the main test predict it here as well, with a negative rank correlation of size 0.33 to 0.39 on generated problems held out from the search and 0.39 to 0.48 on the refractory alloy and synthetic problems.
 No feature passes for any outcome at four batches, at nine batches or at the end of the campaign, so the result of the test is the same with the upper-confidence-bound explorer.
 
-A second check runs a decision rule built from these features as a strategy.
 % num: state
-The rule gives points to exploration when the features predict that the next-batch loss of hypervolume is small, and it explores 77\% of the time.
+A decision rule built from these features gives points to exploration when they predict that the next-batch loss of hypervolume is small, and it explores 77\% of the time.
 % num: state
 Its final hypervolume is lower than that of exploitation only by 0.045, with a standard error of 0.017.
-No outcome of this rule differs distinguishably from the same outcome of random allocation at 75\% exploration.
-Acting on the features that predict the next-batch effect therefore gives no gain over a fixed balance.
+No outcome of this rule differs distinguishably from the same outcome of random allocation at 75\% exploration, so acting on these features gives no gain over that fixed balance.
 
-A third check is a second search, on the campaigns with random allocation at 25\%, 50\% and 75\% exploration.
+A second search uses the campaigns with random allocation at 25\%, 50\% and 75\% exploration.
 It regresses the later change in hypervolume and in NLPD on the number of exploratory points in a batch, on features of the campaign state, and on the products of the features with that number.
 % num: state
 These products raise the explained variance on held-out runs by at most 0.023 for any problem, constraint and outcome, and by at most 0.007 for an outcome at the end of the campaign.
-The campaign state therefore adds little to the prediction of what the exploratory points of a batch change by the end of the campaign, as in the main test.
+The campaign state therefore adds little to this prediction.
 
-A fourth check compares the total mutual information collected in a campaign with the NLPD of the final model, by rank correlation over runs.
 % num: balance
-With all strategies pooled the correlation is positive on every problem, 0.37 on the Fe-Co-Ni problem, 0.70 on the refractory alloy problem and 0.24 on the synthetic problem, so more mutual information goes with a less accurate model.
+Over runs with all strategies pooled, the total mutual information collected in a campaign has a positive rank correlation with the NLPD of the final model on every problem, 0.37 on the Fe-Co-Ni problem, 0.70 on the refractory alloy problem and 0.24 on the synthetic problem.
+More mutual information therefore goes with a less accurate model.
 % num: balance
 Within a single strategy the correlation has no consistent direction and ranges from $-0.74$ to $+0.37$, which is why mutual information is not used as an outcome measure (Section~\ref{sec:experimental-design}).
 
 Under the element stock limit we also run an exploitation strategy weighted by the cost of depleting stock, which chooses every point with the optimizing acquisition function weighted by that cost.
-The outcomes of this strategy do not separate from those of the other strategies.
+Its outcomes do not separate from those of the other strategies.
