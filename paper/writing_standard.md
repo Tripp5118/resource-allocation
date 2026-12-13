@@ -57,6 +57,10 @@ kind of information in a sentence and a paragraph.
 7. Parentheses are used for citations, for references to figures, tables and equations, and for the first
    definition of an abbreviation. A result, a detail or a side remark is written as a sentence or left out.
 8. The paper is written in the present tense, in the first person plural where an actor is needed.
+9. A sentence that only announces the next sentence is removed. "One property is common to all three curves"
+   is such a sentence. The following sentence states the property and stands alone.
+10. "Cannot be distinguished from seed-to-seed variation" is said of a difference between two named things,
+    never of a single value.
 
 ### D. Numbers and statistics
 

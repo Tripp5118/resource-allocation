@@ -34,7 +34,7 @@ internal names never appear in the paper.
 |---|---|---|
 | optimizing acquisition function | Expected hypervolume improvement for a batch, in its logarithmic form. It selects points expected to enlarge the Pareto front. | qEHVI, qLogEHVI |
 | exploratory acquisition function | Integrated variance reduction. It selects points that most reduce the model's predictive variance averaged over the candidate pool. | IVR |
-| balance between exploitation and exploration | The share of a campaign's experiments chosen by each acquisition function, written as the percentage chosen by the exploratory one. | share, IVR share |
+| balance between exploitation and exploration | The percentage of a campaign's experiments chosen by the exploratory acquisition function, with the rest chosen by the optimizing one. "A balance of 25% exploration" is the only form used. The word "share" is not used. | share, IVR share |
 | division of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. | k = 0, 1, 2; option; split |
 | exploitation only | Every point is chosen by the optimizing acquisition function. | qEHVI |
 | exploration only | Every point is chosen by the exploratory acquisition function. | IVR-only |
@@ -51,9 +51,11 @@ internal names never appear in the paper.
 | synthetic problem | A test function with narrow peaks, built so that optima are difficult to discover. | SYN-PEAKS |
 | generated problems | Problems drawn from a random generator, used only to test which features of the campaign state predict the effect of a division. | GEN |
 | budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, announced during a campaign. | BUDGET, DUAL |
-| element stock limit | A fixed mass of each element available for the whole campaign, at two levels. CONFIRM how the levels 1.0 and 1.25 are defined. | stock 1.0x, 1.25x |
+| element stock limit | A fixed mass of each element available for the whole campaign. At level 1.0 the stock of an element equals the mass that the campaign's experiments would use if every sample had the average composition of the design space. Level 1.25 is 25% more. Each sample is 10 g. | stock 1.0x, 1.25x |
 | final hypervolume | Hypervolume of the evaluated Pareto front at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. | HV, HV ratio |
 | negative log predictive density (NLPD) | The average negative log probability the final model assigns to the true values over the candidate pool, in nats. Lower is a more accurate model. | NLPD |
+| surrogate model accuracy | The general term for how well the final model predicts the candidate pool. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. | (none) |
+| tradeoff between hypervolume and model accuracy | The loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration. Defined at first use in section 5.2. The words "exchange" and "price" are not used for it. | (none) |
 | coverage of the 90% interval | The fraction of true values that fall inside the model's 90% predictive interval. A calibrated model gives 0.90. | cov90 |
 | mean hypervolume over the campaign | The hypervolume ratio averaged over all iterations. It is higher when hypervolume is gained earlier. Secondary measure. | speed |
 
@@ -91,13 +93,15 @@ of target during the campaign, and all pilot runs.
 The existing workflow figure is redrawn for one agent and two acquisition functions. The parity figure stays.
 The design-space figure gains a panel for the synthetic problem.
 
-**Figure A. Final hypervolume against final NLPD for each balance.** One panel per problem. Each point is one
+**Figure A. Final hypervolume against final NLPD for each balance.** One panel per problem, with NLPD on the horizontal axis reversed so that a more accurate model is to the
+right, and final hypervolume on the vertical axis. Each point is one
 balance from exploitation only to exploration only, joined in order and labelled with its percentage, with
 standard errors on both axes. This curve is reused as the background of figures C and E.
 Reader should notice: moving along the curve trades hypervolume for model accuracy, the first steps are
 nearly flat in hypervolume, and the last step is nearly vertical. The three curves have different shapes.
-Caption tells the reader: compare how far each curve falls between 0% and 25% with how far it falls between
-75% and 100%.
+Caption tells the reader: on the two alloy panels, compare how far the curve falls between 0% and 25% with how
+far it falls between 75% and 100%. On the synthetic panel, look at where the 0% point lies relative to all the
+others.
 Script: adapt `analysis/summary_figures.py`.
 
 **Figure B. Placement at a fixed balance.** Top row: hypervolume against iteration for the exploration-first
@@ -113,7 +117,7 @@ for the rule-based strategy, GP-Hedge and the LLM agent at the balance each one 
 LLM agent's share of exploration in each quarter of the campaign.
 Reader should notice: every marker lies on the curve within its error bars. The agent's balance is flat at
 about 50%.
-Caption tells the reader: a marker above and to the left of the curve would mean a better outcome than a
+Caption tells the reader: a marker above and to the right of the curve would mean a better outcome than a
 fixed balance gives. None is there.
 Script: adapt `analysis/summary_figures.py` and `analysis/storyline_checks.py`.
 
@@ -149,7 +153,8 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
 ### 5.2 Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy
 
 - P1. Knows: the two acquisition functions and the six balances from the methods. Learns: exploration only
-  ends with the lowest hypervolume on every problem, so the comparison of interest is among mixtures.
+  ends with the lowest hypervolume on the two alloy problems, by a wide margin. On the synthetic problem its
+  mean is lowest but is not distinguishable from exploitation only. The paragraph says both.
   Evidence: figure A, right end of each curve. Fe-Co-Ni 0.775 against 0.859 for exploitation only.
   Leaves open: what a partial share of exploration does.
 - P2. Knows: the ends of the curve. Learns: on Fe-Co-Ni, up to 25% exploration leaves final hypervolume
@@ -157,7 +162,8 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   accuracy, and the last step buys none. Evidence: figure A, Fe-Co-Ni panel, with the paired steps in a
   supplementary table. Leaves open: whether the same holds on the other problems.
 - P3. Knows: the shape on Fe-Co-Ni. Learns: the balance is a choice between two outcomes, and no balance is
-  best for both. Evidence: figure A, all panels. Leaves open: whether the exchange is the same everywhere.
+  best for both. This paragraph defines the tradeoff. It gives no per-problem positions, which belong to
+  5.3. Evidence: figure A, all panels. Leaves open: whether the exchange is the same everywhere.
 
 ### 5.3 Variation of the tradeoff between hypervolume and model accuracy across problems
 
