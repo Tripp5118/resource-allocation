@@ -6,7 +6,8 @@ which experiment supports it. Nothing here is manuscript text. The argument as a
 
 Numbers come from `figures/v4/claims_numbers.md`, `figures/v4/agent_compare_opus.txt`,
 `figures/v4/burst_compare.txt`, `figures/v4/storyline_checks.txt` and `docs/testbed_log.md`. Every number is a
-mean over 25 seeds unless stated. Items marked CONFIRM are things I have not checked in the code.
+mean over 25 seeds unless stated. The facts behind every entry, with their sources, are in `paper/registry.md`. The link from each paragraph to
+its runs is in `paper/nervous_system.md`.
 
 ## 1. The chain of four questions
 
@@ -40,7 +41,7 @@ internal names never appear in the paper.
 | exploration only | Every point is chosen by the exploratory acquisition function. | IVR-only |
 | random allocation at x% exploration | Each point is given to the exploratory acquisition function with probability x%, independently, from a seeded generator. | Random-12pct-IVR and similar |
 | exploration-first schedule | Both points exploratory in the first quarter of the campaign, one of each in the middle half, both optimizing in the last quarter. The balance is 50%. | Fixed-Mixed |
-| exploitation-first schedule | The same schedule in reverse order. CONFIRM in the code. | Exploit-First |
+| exploitation-first schedule | The same schedule in reverse order. | Exploit-First |
 | initial-exploration schedule | Two batches with both points exploratory, then exploitation only. The balance is 5%. | Seq-22, early burst |
 | rule-based strategy | Fixed rules on recent outcomes. It explores after two exploitation-only batches add no Pareto point, gives one point to exploration when hypervolume gained per added point falls three times in a row, and otherwise exploits. | Rule-Based |
 | GP-Hedge | The portfolio method of Hoffman and co-authors. Each division of a batch is credited with the hypervolume gain the model predicts for it, and a division is drawn with probability that grows with its credit. | GP-Hedge |
@@ -313,9 +314,9 @@ help where the two conditions of D2 hold.
 
 ## 8. Open items
 
-1. CONFIRM items in section 2.
-2. The supplementary list of every feature, from `testbed.features()` in `analysis/testbed.py`.
-3. The analysis of the LLM agent's stated reasons.
-4. `rebuttal/summary_figs/table.csv` holds agent rows that do not match the final LLM runs. Its script must
-   read `results/v4_agent_opus` before any figure is drawn from it.
-5. Read Hoffman and co-authors and De Ath and co-authors in full before D4 and D5 are written.
+1. The supplementary list of every feature, from `testbed.features()` in `analysis/testbed.py`.
+2. The analysis of the LLM agent's stated reasons.
+3. Read Hoffman and co-authors and De Ath and co-authors in full before D4 and D5 are written.
+4. Random allocation at 50% draws one of the three divisions uniformly, and the other percentages assign each
+   point independently. The author decided on 2026-12-12 that the paper does not discuss this. The methods
+   describe random allocation in one sentence that is true of both.

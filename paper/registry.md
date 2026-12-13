@@ -305,14 +305,17 @@ argument and the measured tables), `analysis/testbed.py` (the simulator and `fea
 | Earlier feature searches on the main campaigns | No observable feature, including three iterations of history, predicts when an exploratory point pays. | `figures/v4/lasso_v4.txt`, `feature_search.txt`, `feature_search_wide.txt` | Supplementary, as an independent search. |
 | Replay tests of LLM consistency (order of rows, repeated sends, following edits) | Compared models before the full runs. | commits aebd4f2b to 15ec4280 | Not in paper. |
 
-About forty other folders in `results/` whose names start with `bench_`, `council_`, `dev_`, `pilot_`,
-`smoke_`, `_` or `branch` are pilots and checks. None is cited.
+All pilot, check and outdated result folders, including the Sonnet runs (`v4_agent`, local `stock_1.0`,
+`stock_1.25`), were moved to `results/_archive/` on 2026-12-12. Paths in this section that begin with
+`results/` and are not in section 7 are now under `results/_archive/`, except `results/tree_d3_cont`. None is
+cited. Superseded notes in `rebuttal/` are in `rebuttal/archive/`, and old run logs in
+`logs/archive_2026-12-12/`.
 
 ## 12. Sources that look usable and are wrong
 
-1. `rebuttal/summary_figs/table.csv` and the figures beside it: the LLM agent rows do not match the final
-   Opus runs (they show 42 to 69% exploration; the final runs show about 49%). Do not draw from it until
-   `analysis/summary_figures.py` is pointed at `results/v4_agent_opus`.
+1. `rebuttal/summary_figs/table.csv` and the figures beside it were built from the Sonnet runs until
+   2026-12-12. The script `analysis/summary_figures.py` now reads the final LLM runs and the table was
+   regenerated. Any copy of those figures made before that date is wrong.
 2. `figures/v4/agent_compare.txt` and `results/v4_agent` are the Sonnet runs on the earlier prompt.
 3. The last row of any `*_convergence.csv` leaves out the final batch. Use `final_metrics.csv`.
 4. The docstring at the top of `config.py` gives 100 iterations and other event iterations. The values in

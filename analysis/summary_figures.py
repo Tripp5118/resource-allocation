@@ -30,8 +30,8 @@ def load(files, level):
 
 
 d = pd.concat([
-    load([REPO / f"results/{r}/final_metrics.csv" for r in ["v4", "v4_controls", "burst22", "v4_agent"]], "none"),
-    *[load([STOCK / f"stock_{s}/final_metrics.csv", REPO / f"results/stock_{s}/final_metrics.csv"], s) for s in ["1.25", "1.0"]],
+    load([REPO / f"results/{r}/final_metrics.csv" for r in ["v4", "v4_controls", "burst22", "v4_agent_opus"]], "none"),
+    *[load([STOCK / f"stock_{s}/final_metrics.csv", REPO / f"results/stock_{s}_opus/final_metrics.csv"], s) for s in ["1.25", "1.0"]],
 ])
 d = d[~(d.file.str.startswith(str(REPO / "results/stock_")) & (d.strategy != "Agentic-RA"))]
 d = d[d.strategy.isin(list(FIXED) + list(ADAPT))].drop_duplicates(["level", "problem", "strategy", "seed"]).copy()
