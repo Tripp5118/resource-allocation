@@ -51,7 +51,7 @@ internal names never appear in the paper.
 | refractory alloy problem | The refractory high-entropy alloy problem of the submitted manuscript, with two objectives. | MP-D |
 | synthetic problem | A test function with narrow peaks, built so that optima are difficult to discover. | SYN-PEAKS |
 | generated problems | Problems drawn from a random generator, used only to test which features of the campaign state predict the effect of a division. | GEN |
-| budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, announced during a campaign. | BUDGET, DUAL |
+| budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, made during a campaign. | BUDGET, DUAL |
 | element stock limit | A fixed mass of each element available for the whole campaign. Each sample is 10 g. The default limit gives each element the mean mass of that element in one sample, averaged over all compositions of the design space, times the 85 samples of a campaign. The less restrictive stock limit gives 25% more. The word "level" is not used. | stock 1.0x, 1.25x |
 | final hypervolume | Hypervolume of the evaluated Pareto front at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. | HV, HV ratio |
 | negative log predictive density (NLPD) | The average negative log probability density the final model assigns to the true values over a fixed test set of compositions, in nats. The test set is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions on the Fe-Co-Ni problem. Lower is a more accurate model. | NLPD |
@@ -250,7 +250,7 @@ strategy"), and the appendix tables `tab:adaptive-full` and `tab:agent-choices`.
   against 0.45 in NLPD). One clause for the single exception without a constraint: a mean hypervolume over the
   campaign higher by 0.012 on the refractory alloy problem.
 - P3. Trend: a budget cut or an element stock limit does not change either statement. These constraints change
-  during a campaign and are shown to every strategy, so they are the case tested that should most favour
+  during a campaign, so they are the case tested that should most favour
   adapting. Under them the curve of fixed balances is lower on the alloy problems and the markers still lie
   along it (figure C, bottom row). The counts in P1 include these cases. Closing sentence, the answer: choosing
   the balance from the campaign state gives no gain in final hypervolume or NLPD over a nearby fixed balance
@@ -319,7 +319,7 @@ names of section 2. Every fact comes from the facts sheet. Each term of section 
   allocation, the three schedules, and the three strategies that read the campaign state. The rule-based
   strategy in three sentences. GP-Hedge in two, cited. The LLM agent in about 120 words: the model, what it is
   told, what it is shown, what it returns, with the instructions in the appendix. All strategies that read the
-  campaign state receive the same information, including an announced cut.
+  campaign state receive the same information. A cut only changes the number of evaluations left. Never write that a cut is announced, shown or told to a strategy.
 - M6. Experimental design (label `sec:experimental-design`), 1,100 words in three parts. Constraints: the two
   cuts and the stock limit in about 200 words with the table of which problem is run under which constraint.
   Outcome measures: final hypervolume, NLPD, coverage, mean hypervolume over the campaign, the test set, and a

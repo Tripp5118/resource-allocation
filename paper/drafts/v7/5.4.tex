@@ -23,7 +23,7 @@ Its outcomes without a constraint follow those of random allocation at 50\% expl
 The one measure that separates the two is the mean hypervolume over the campaign on the refractory alloy problem, where the agent is higher by 0.012.
 
 % para: 5.4-P3
-A budget cut or an element stock limit changes neither of these statements. Both constraints take effect during a campaign. A cut is announced to the rule-based strategy and to the LLM agent, and a stock limit removes compositions from the candidate pool of every strategy as elements run out. Of the cases we test, these are the ones that should most favour an adaptive strategy over a fixed balance. Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}, bottom row).
+A budget cut or an element stock limit changes neither of these statements. Both constraints take effect during a campaign. A cut lowers the number of evaluations left, and a stock limit removes compositions from the candidate pool as elements run out. Of the cases we test, these are the ones that should most favour an adaptive strategy over a fixed balance. Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}, bottom row).
 % num: adaptive
 Exploitation only on the Fe-Co-Ni problem, for example, ends at a final hypervolume of 0.859 without a constraint, 0.801 under the budget cut and 0.826 under the element stock limit.
 % num: adaptive

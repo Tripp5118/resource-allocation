@@ -91,7 +91,7 @@ Defined in the plan's table of names. Additional facts:
 - Budget cut: at iteration 15 the budget is reduced so that 10 more iterations remain.
 - Budget and time cut: at iteration 11 the time limit is reduced so that 17 iterations remain, and at
   iteration 16 the budget is reduced so that 8 remain.
-- A cut is announced to every strategy one iteration before it takes effect.
+- A cut changes the number of evaluations left. The paper never says a cut is "announced", "shown" or "told" to a strategy. It says at most that a strategy uses the number of evaluations left.
 - Element stock limit: each sample is 10 g. The starting stock of an element is the level times 85 samples
   times the mean mass of that element per sample over the design space. Levels 1.0 and 1.25. A composition is
   removed from the candidate pool when a batch of two such samples would use more of an element than remains.
