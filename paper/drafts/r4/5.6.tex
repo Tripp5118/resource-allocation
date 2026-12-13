@@ -1,0 +1,49 @@
+\subsection{Predictability of the effect of an allocation decision from the campaign state}
+
+% para: 5.6-P1
+A strategy that reads the campaign state can do better than a fixed balance only if the state indicates which division of the next batch leads to a better outcome, and we test whether it does (Section~\ref{sec:predict-methods}).
+% num: state
+From one campaign state we play each of the three divisions of the next batch and continue each campaign to the end, at 792 states taken from 198 campaigns on the three problems and on 60 generated problems.
+% num: state
+We read the effect of a division on three outcomes, which are hypervolume, NLPD and coverage of the 90\% interval.
+% num: state
+Each outcome is read at five times, which are after the next batch, after 2, 4 and 9 batches, and at the end of the campaign.
+% num: state
+The features are 884 quantities that a decision-maker can compute from the evaluated points, their measured values and the fitted model, with the history of each quantity included (Table~\ref{tab:features}). We search for a correlation between each effect and each feature, and also between each effect and the product, ratio, sum and difference of each pair of features.
+% num: state
+The features and their pairwise combinations make 41,945 candidates, and for each effect we count the candidates that pass.
+
+% para: 5.6-P2
+The left panel of Fig.~\ref{fig:predict} shows that the campaign state predicts the effect of a division on hypervolume for the next batch. The features that pass measure how much hypervolume the optimizing acquisition function expects to gain, and the hypervolume lost by giving one point of the batch to exploration is larger when that expected gain is larger.
+% num: state
+For this effect 22,668 candidates pass for the next batch, 58 pass two batches later, and none passes four batches later, nine batches later or at the end of the campaign.
+% num: state
+The rank correlation between the hypervolume lost and the expected gain is about 0.5 on generated problems held out from the search and between 0.16 and 0.31 on the Fe-Co-Ni, refractory alloy and synthetic problems (Table~\ref{tab:search}).
+% num: state
+For the other two comparisons between divisions, drawn as thin lines in Fig.~\ref{fig:predict}, the counts fall in the same way, to at most 2 nine batches later and 1 at the end of the campaign.
+
+% para: 5.6-P3
+% num: state
+For NLPD, at most one candidate passes at any number of batches after the decision, the next batch included (Fig.~\ref{fig:predict}), and one candidate is a count that chance gives.
+% num: state
+For coverage of the 90\% interval, 4,114 candidates pass for the next batch and none passes later. A count of zero could also mean that the search fails to detect an effect that exists. To test this we add an effect of known size to the data, tie it to one feature and run the search again.
+% num: state
+At the end of the campaign the search recovers the added effect once its size reaches 0.0027 to 0.0055 in final hypervolume and 0.046 to 0.092 nats in NLPD (Table~\ref{tab:detection}). The counts of zero are therefore not failures to detect an effect of that size.
+
+% para: 5.6-P4
+The middle panel of Fig.~\ref{fig:predict} shows how much one better decision could have gained.
+% num: steps
+At each state we pick the best of the three divisions played, after the campaigns have ended.
+% num: steps
+The division picked in this way ends above the best constant division by 0.006 in final hypervolume on the Fe-Co-Ni problem, by 0.002 on the refractory alloy problem and by 0.022 on the synthetic problem.
+% num: steps
+A continuation also depends on its random numbers, so the best of three continuations would end higher even if all three used the same division.
+% num: steps
+Picking the best of three continuations that differ only in their random numbers gives 0.012 on the Fe-Co-Ni problem, 0.001 on the refractory alloy problem and 0.018 on the synthetic problem. The gains from the best division are of the size that random numbers alone produce, and the right panel shows the same for NLPD. Each of these gains comes from changing a single decision, and they do not limit what a whole sequence of better decisions could gain.
+
+% para: 5.6-P5
+% num: state
+The search so far uses one exploratory acquisition function, and we repeat it with the upper-confidence-bound explorer on 192 campaigns on the generated, refractory alloy and synthetic problems, without the Fe-Co-Ni problem (Fig.~\ref{fig:ucb}). The same features predict the effect of a division on hypervolume for the next batch, and no feature passes for any outcome four batches later, nine batches later or at the end of the campaign.
+
+% caption: fig:predict
+\caption{What the campaign state predicts about the effect of a division. The left panel shows the number of candidate features that pass against the number of batches after the decision, from the next batch to the end of the campaign, on a logarithmic vertical axis that includes zero. Hypervolume, NLPD and coverage of the 90\% interval each have one thick line and two thin lines. The thick line is the effect of giving one point of the batch to exploration, and the thin lines are the other two comparisons between divisions, which are both points given to exploration against none and both points against one. The middle panel, for final hypervolume, and the right panel, for NLPD, show two bars for each problem. One bar is the gain of the best of the three divisions tried over the best constant division, and the other bar is the gain that random numbers alone produce. In the left panel, follow each line to its right end, because a decision-maker can improve the end of the campaign only with a feature that still passes there. A gain in the middle or right panel that is no taller than the bar beside it is of the size that random numbers alone produce.}

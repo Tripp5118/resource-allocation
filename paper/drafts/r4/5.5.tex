@@ -1,0 +1,30 @@
+\subsection{Performance of strategies that choose the balance from the campaign state}
+
+% para: 5.5-P1
+The balance sets the final hypervolume and the NLPD of a campaign, and on the synthetic problem the placement of exploration changes final hypervolume as well. A strategy could then do better than a fixed balance by choosing the division of each batch from the campaign state, and we test three strategies that do so (Section~\ref{sec:strategies}). The rule-based strategy applies fixed rules to the outcomes of recent batches. It explores after two exploitation-only batches add no point to the Pareto front, gives one point to exploration when the hypervolume gained per added point falls three times in a row, and otherwise exploits. GP-Hedge credits each division with the hypervolume gain that the surrogate model predicts for it and draws a division with a probability that grows with its credit. The LLM agent receives a text summary of the campaign state and the candidate points of each division, and it chooses the division.
+
+% para: 5.5-P2
+% num: adaptive
+The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration, and in Fig.~\ref{fig:adaptive} the marker of each lies on the curve of fixed balances near the points for 0\% and 12\% exploration. We compare each of the three strategies with the fixed balance nearest its own on every problem, without a constraint, under the two cuts and under the two element stock limits (Table~\ref{tab:adaptive-full}).
+% num: adaptive
+The synthetic problem is not run under the two cuts, which leaves 39 comparisons.
+% num: adaptive
+Final hypervolume differs distinguishably in 3 of the 39 comparisons, and the strategy ends higher in two of them and lower in one. If the rule-based strategy gained from the state of its own campaign, its decisions would be worth less in a different campaign. We test this on the synthetic problem, where each campaign replays the sequence of decisions that the rule-based strategy made from another seed. The replayed campaigns do not differ distinguishably from the rule-based strategy in final hypervolume or in NLPD, so on this problem the decisions carry no information specific to the campaign in which they were made.
+
+% para: 5.5-P3
+The LLM agent chooses a balance close to 50\% exploration on every problem, which places its marker beside the point for 50\% in each panel of Fig.~\ref{fig:adaptive}.
+% num: steps
+The fourth panel shows that the percentage of exploration the agent chooses stays between 45\% and 55\% in every quarter of the campaign. % num: steps
+In the first two batches of a campaign the agent also chooses close to 50\% exploration, so it does not concentrate exploration at the start of the campaign as the initial-exploration schedule does.
+% num: adaptive
+On the Fe-Co-Ni problem the agent ends at a final hypervolume of 0.855 against 0.849 for random allocation at 50\% exploration and at an NLPD of 0.517 against 0.448, and neither difference can be distinguished from seed-to-seed variation. The agent and random allocation at 50\% exploration do not differ distinguishably in either outcome on the other two problems.
+
+% para: 5.5-P4
+The agent and random allocation at 50\% exploration do differ on one problem in how early hypervolume is gained.
+% num: agent
+On the refractory alloy problem the agent's mean hypervolume over the campaign is higher than that of random allocation at 50\% exploration by 0.012 (Table~\ref{tab:adaptive-full}).
+% num: agent
+The agent's mean hypervolume over the campaign is also higher than that of the exploration-first schedule, which has the same balance, by 0.027 on the Fe-Co-Ni problem and by 0.073 on the refractory alloy problem. In model accuracy the agent shows no advantage of this kind, because its NLPD is not lower than that of random allocation at 50\% exploration on any problem.
+
+% caption: fig:adaptive
+\caption{Final hypervolume and NLPD of the strategies that choose the balance from the campaign state. The first three panels show one problem each, with the axes of Fig.~\ref{fig:balance}. The horizontal axis is NLPD, reversed so that a more accurate model lies to the right, and the vertical axis is final hypervolume. The joined points are the fixed balances, each labelled with its percentage of exploration. The square is the rule-based strategy, the triangle is GP-Hedge and the star is the LLM agent. Error bars are standard errors over the seeds. The fourth panel shows the percentage of exploration that the LLM agent chooses in each quarter of the campaign, with one line per problem. In the first three panels, a marker above and to the right of the curve would mean a better outcome than a fixed balance gives, and no marker lies there. The lines of the fourth panel move little from one quarter to the next.}

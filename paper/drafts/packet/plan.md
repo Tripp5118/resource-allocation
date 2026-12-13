@@ -373,14 +373,26 @@ further than those parts support.
   function ranks from first to thirty-fifth depending on the problem, so the first condition holds strongly.
   Their LLM beats random selection among acquisition functions, which ours does not. The paper lists the
   differences in setup and does not claim which one explains the difference.
-- D5. Agreement with De Ath and co-authors on hypervolume: mostly greedy selection with occasional
-  exploration. To be written only after the paper is read past its abstract.
+- D5. Agreement with De Ath and co-authors on hypervolume. Their conclusion for single-objective problems is
+  to be mostly greedy with occasional exploration, with little sensitivity to how often. Our hypervolume
+  results at 12 and 25% agree with it. What we add is the second outcome: the same small amount of
+  exploration that costs little hypervolume improves model accuracy. Also Hoffman and co-authors, whose
+  portfolio is reported to do as well as or better than the best single acquisition function on
+  single-objective test functions. In our setting the same method ends where a fixed balance near its own
+  ends. The paper lists the differences in setup and does not say which explains it.
 - D6. Model accuracy as an objective of its own. When the model is a product of the campaign, the balance is a
   choice made before the campaign from a curve like figure A. The paper says this choice belongs to the
   person running the campaign.
-- D7. What the LLM agent did. It chose one point of each kind in nearly every batch and gave reasons about
-  model reliability. The supplementary analysis of its reasons supports this paragraph. This answers
-  referee 1, comment 1.
+- D7. What the LLM agent did. Its instructions name both outcomes as scored and give no rule for weighing
+  them. It chose one point of each kind in 86.5% of its 11,232 decisions, both optimizing in 7.5% and both
+  exploratory in 6.0%, and composed a batch of its own in 3.2%. So it settled each batch by taking one point
+  for each outcome. That is a reasonable answer to its instructions and it is not a use of the campaign
+  state, which is consistent with section 5.6: there was nothing in the state for it to use. The one
+  difference from random allocation at 50% that is distinguishable, an earlier gain in hypervolume on the
+  refractory alloy problem, has a plain source. Random allocation sometimes gives a whole batch to
+  exploration, and the agent almost never does. The paper says a fuller analysis of the agent's written
+  reasons is in the supplementary information only if one exists by submission. This answers referee 1,
+  comment 1.
 - D8. Limits. Three problems. Batches of two. Two exploratory acquisition functions. Features drawn from a
   defined set. Single decisions branched, not all sequences. One surrogate model type.
 

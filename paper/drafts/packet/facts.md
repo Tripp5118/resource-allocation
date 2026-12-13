@@ -23,7 +23,10 @@ regenerated.
   of a batch are chosen one after the other. The score depends on where a point is and not on the value that
   will be measured there.
 - The decision at each iteration is the division of the batch. The batch for each of the three divisions is
-  computed, and the strategy chooses one.
+  computed, and the strategy chooses one. In the division with one point of each kind, the optimizing
+  acquisition function chooses its point first and the exploratory acquisition function chooses the second
+  point from the remaining candidates.
+- The 5 initial points of a seed are drawn at random from the design space.
 - The reference point and the two alloy problems with their ground truth models are as in the submitted
   manuscript.
 
@@ -32,7 +35,8 @@ regenerated.
 - Fe-Co-Ni problem and refractory alloy problem: unchanged from the submitted manuscript.
 - Synthetic problem: five components, each from 0 to 100% in steps of 5%, 10,626 compositions. Two
   objectives, both maximized. The first objective is linear in composition with two broad Gaussian bumps of width 0.1 and height 1.0.
-  The second is linear plus quadratic in composition. Three narrow Gaussian peaks of width 0.05 and height
+  The second is linear plus quadratic in composition. A width is the standard deviation of the Gaussian, in units of composition fraction, and distances between
+  compositions are Euclidean in the same units. Three narrow Gaussian peaks of width 0.05 and height
   0.5 are added to both objectives, each on a low, wide rise of width 0.15 and height 0.1. The peak width is
   just under the distance between neighbouring compositions of the composition grid, 0.071. The peaks are
   centred on compositions at least 0.3 away from every composition of the Pareto front of the function
@@ -95,6 +99,25 @@ Defined in the plan's table of names. Additional facts:
 - Under stock limits one more strategy is run: exploitation only with each candidate's expected hypervolume
   improvement divided by a cost that rises as the stock of its elements runs down.
 
+## Which strategies are run where
+
+Every row is run with 25 seeds.
+
+| Problem | No constraint | Budget cut | Budget and time cut | Stock limit, level 1.25 | Stock limit, level 1.0 |
+|---|---|---|---|---|---|
+| Fe-Co-Ni | yes | yes | yes | yes | yes |
+| Refractory alloy | yes | yes | yes | yes | yes |
+| Synthetic | yes | no | no | yes | yes |
+
+The stock limits are applied without a cut. Exploitation only, exploration only, random allocation at 25, 50
+and 75%, the exploration-first schedule, the rule-based strategy, GP-Hedge and the LLM agent are run in every
+cell marked yes. Exceptions: random allocation at 12% and the exploitation-first schedule are not run under
+stock limits. The initial-exploration schedule is run only without a constraint. The rule-based strategy
+replayed from another seed is run only on the synthetic problem without a constraint. Exploitation weighted
+by the cost of depleting stock is run only under stock limits. Joint entropy search used alone, a
+supplementary comparison with an information-based acquisition function, is run without a cut, with and
+without stock limits.
+
 ## Outcome measures
 
 - After a campaign, the model is refit on all 85 evaluated points and scored against the ground truth.
@@ -111,6 +134,14 @@ Defined in the plan's table of names. Additional facts:
 ## Test of what the campaign state predicts
 
 Sheet `numbers_state.md` describes the test and its counts. For the methods:
+
+- Of the 114 base quantities, 3 are a kernel parameter that this model does not have, and they are constant.
+  The methods say 114 quantities are computed and 111 vary. The full list is Table `tab:features` of the
+  supplementary information.
+- The held-out checks of the Fe-Co-Ni ground truth model are in the appendix section labelled
+  `app:truth_datasets`.
+- Citation keys: GP-Hedge is `hoffman2011portfolio`. No key is available yet for the logarithmic form of
+  expected hypervolume improvement or for integrated variance reduction, so leave `% NEEDS CITATION` there.
 
 - The campaigns of the test use the same model and acquisition functions as the main campaigns. They differ in
   using one fixed candidate pool per campaign. Each campaign follows a fixed balance of 0, 25, 50, 75 or 100%.

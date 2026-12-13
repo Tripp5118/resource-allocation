@@ -57,3 +57,6 @@ Numbers sheet `steps`. Put `% num: steps` on the line above any sentence that us
   Fe-Co-Ni problem, budget and time cut     n 25: quarters 0.48 0.49 0.48 0.49; first two batches 0.47
   Fe-Co-Ni problem, no constraint     n 25: quarters 0.49 0.47 0.47 0.51; first two batches 0.47
   synthetic problem, no constraint   n 25: quarters 0.46 0.45 0.50 0.55; first two batches 0.49
+
+## 4. LLM agent: divisions chosen over all 11232 decisions of 325 campaigns (added 2026-12-12)
+  one point of each kind 0.865; both optimizing 0.075; both exploratory 0.060; decisions where it composed its own batch 0.032
