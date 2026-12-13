@@ -73,21 +73,27 @@ def quarters(a):
 
 
 row(["Magnets", "MP-D", "SYN-PEAKS"], "fig_balance.pdf")
-row(["Magnets", "MP-D", "SYN-PEAKS"], "fig_adaptive.pdf", markers=MARK, extra=quarters)
-
-fig, ax = plt.subplots(2, 2, figsize=(5.6, 4.8))
-for i, (p, pname) in enumerate([("Magnets", "Fe-Co-Ni problem"), ("MP-D", "Refractory alloy problem")]):
-    for j, (prob, level, cname) in enumerate([(p + ("-BUDGET" if p == "Magnets" else "_BUDGET"), "none", "budget cut"),
-                                              (p + ("-MAIN" if p == "Magnets" else "_MAIN"), "1.0", "element stock limit")]):
-        a = ax[i, j]
-        panel(a, p + ("-MAIN" if p == "Magnets" else "_MAIN"), color="0.75", label="fixed balance, no constraint", annotate=False)
-        panel(a, prob, level, markers=MARK, label=f"fixed balance, {cname}")
+# Figure C: top row as figure A with markers and the agent's exploration by quarter; bottom row under constraints
+fig, ax = plt.subplots(2, 4, figsize=(11.6, 5.4))
+for a, p_ in zip(ax[0], ["Magnets", "MP-D", "SYN-PEAKS"]):
+    panel(a, p_ + ("-MAIN" if p_ == "Magnets" else "_MAIN"), markers=MARK)
+    a.set_title(NAME[p_])
+quarters(ax[0, 3])
+k = 0
+for p_, pname in [("Magnets", "Fe-Co-Ni"), ("MP-D", "Refractory alloy")]:
+    for prob, level, cname in [(p_ + ("-BUDGET" if p_ == "Magnets" else "_BUDGET"), "none", "budget cut"),
+                               (p_ + ("-MAIN" if p_ == "Magnets" else "_MAIN"), "1.0", "element stock limit")]:
+        a = ax[1, k]; k += 1
+        panel(a, p_ + ("-MAIN" if p_ == "Magnets" else "_MAIN"), color="0.75", label="no constraint", annotate=False)
+        panel(a, prob, level, markers=MARK, label=f"under the constraint")
         a.set_title(f"{pname}, {cname}")
-        a.set_ylabel("final hypervolume")
-ax[0, 0].legend(fontsize=6.5, frameon=False, loc="lower left")
+ax[0, 0].set_ylabel("final hypervolume"); ax[1, 0].set_ylabel("final hypervolume")
+ax[0, 0].legend(fontsize=7, frameon=False, loc="lower left")
+ax[1, 0].legend(fontsize=6.5, frameon=False, loc="lower left")
 fig.tight_layout()
-fig.savefig(FIG / "fig_constraints.pdf")
-print("wrote fig_balance.pdf, fig_adaptive.pdf, fig_constraints.pdf to", FIG.relative_to(REPO))
+fig.savefig(FIG / "fig_adaptive.pdf")
+plt.close(fig)
+print("wrote fig_balance.pdf, fig_adaptive.pdf to", FIG.relative_to(REPO))
 
 
 # Figure B: hypervolume against iteration for placements at a fixed balance

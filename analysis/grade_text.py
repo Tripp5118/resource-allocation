@@ -184,7 +184,8 @@ def main(argv):
         assert not [f for f in grade(good, "x.tex") if f["level"] == "FAIL"], grade(good, "x.tex")
         print("selftest passed")
         return 0
-    files = [a for a in argv if not a.startswith("--") and a != (argv[argv.index("--section") + 1] if "--section" in argv else None)]
+    opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
+    files = [a for a in argv if not a.startswith("--") and a not in (opt("--section"), opt("--max-words"))]
     section = argv[argv.index("--section") + 1] if "--section" in argv else None
     status = 0
     for f in files:
@@ -196,11 +197,15 @@ def main(argv):
                 m = re.match(r"NO SOURCE\s+\S+:(\d+)\s+(.*)", l)
                 if m:
                     found.append({"level": "FAIL", "rule": "number with no source", "line": int(m.group(1)), "text": m.group(2)})
+        n_words = sum(len(s.split()) for _, raw, s in prose_lines(re.sub(r"\\caption\{.*?\}\s*(?=\n|$)", "", tex, flags=re.S)))
+        if opt("--max-words") and n_words > int(opt("--max-words")):
+            found.append({"level": "FAIL", "rule": "length: over the word limit of the plan", "line": 0,
+                          "text": f"{n_words} words of prose, limit {opt('--max-words')}"})
         fails = [x for x in found if x["level"] == "FAIL"]
         if "--json" in argv:
             print(json.dumps({"file": f, "fails": len(fails), "warns": len(found) - len(fails), "findings": found}, indent=1))
         else:
-            print(f"== {f}: {len(fails)} FAIL, {len(found) - len(fails)} WARN, {len(tex.split())} words")
+            print(f"== {f}: {len(fails)} FAIL, {len(found) - len(fails)} WARN, {n_words} words of prose")
             for x in found:
                 print(f"  {x['level']} [{x['rule']}] line {x['line']}: {x['text']}")
         status |= bool(fails)

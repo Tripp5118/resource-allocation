@@ -48,14 +48,17 @@ table("tab_steps.tex", "tab:steps",
 
 # adaptive strategies against fixed balances
 a = pd.read_csv(REPO / "figures/v4/adaptive_table.csv", dtype={"level": str})
+FB = {"qEHVI": 0, "Random-12pct-IVR": .125, "Random-25pct-IVR": .25, "Random-50pct-IVR": .5}
+a = a[a.against.isin(FB)].assign(gap=lambda x: (x["share"] - x.against.map(FB)).abs())
+a = a.loc[a.groupby(["level", "problem", "strategy"]).gap.idxmin()]        # the fixed balance nearest the strategy's own
 rows = []
 for _, r in a.iterrows():
     prob, con = P[r.problem]
     con = con if r.level == "none" else f"stock limit, level {r.level}"
     rows.append((prob, con, S[r.strategy], f"{100 * r['share']:.0f}\\%", S[r.against], pm(r.HV_diff, r.HV_t), pm(r.NLPD_diff, r.NLPD_t), pm(r.speed_diff, r.speed_t)))
 table("tab_adaptive.tex", "tab:adaptive-full",
-      "Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balances, the exploration-first schedule and, "
-      "for the rule-based strategy, its replay from another seed. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, "
+      "Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balance nearest its own, "
+      "for every problem and constraint. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, "
       "with its standard error. The fourth column is the percentage of exploration the strategy chose.",
       ["Problem", "Constraint", "Strategy", "Expl.", "Compared with", "Final hypervolume", "NLPD (nats)", "Mean hypervolume"], rows,
       "p{1.4cm}p{1.8cm}p{2.2cm}lp{2.6cm}lll")
