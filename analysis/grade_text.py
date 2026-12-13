@@ -67,6 +67,9 @@ def prose_lines(tex):
             yield i, line, s
 
 
+METHODS = "--methods" in sys.argv     # settings are stated without a figure, so rules D1 and D2 do not apply
+
+
 def grade(tex, name="", section=None):
     out = []
     add = lambda lvl, rule, ln, text: out.append({"level": lvl, "rule": rule, "line": ln, "text": text.strip()[:160]})
@@ -113,6 +116,8 @@ def grade(tex, name="", section=None):
         decs = re.findall(r"(?<![\w.])\d+\.\d+|\d+(?:\.\d+)?\s*\\?%", " ".join(
             re.sub(r"(?<!\\)%.*", "", l) for l in block.splitlines()))
         cites_fig = re.search(r"\\ref\{(fig|tab)|Fig\.|Table", block)
+        if METHODS:
+            decs = []
         if decs and not cites_fig and "\\caption" not in block:
             add("FAIL", "D1 numbers with no figure or table cited in the paragraph", start, body)
         decs = [x for x in decs if not re.fullmatch(r"(0|12|25|50|75|90|100)\s*\\?%", x)]   # balances are labels, not results

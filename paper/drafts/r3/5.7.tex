@@ -1,0 +1,16 @@
+\subsection{Effects of budget and stock constraints on strategy performance}
+
+% para: 5.7-P1
+In the campaigns reported so far, the only thing that changes during a campaign is the data. A constraint changes during the campaign as well. A budget cut or a budget and time cut is announced part of the way through, and under an element stock limit the stock of each element falls as samples are made. The decision-maker sees each of these changes, and a fixed balance cannot respond to them, so a constraint is the case most favourable to a strategy that chooses the balance from the campaign state. We run the fixed balances, the rule-based strategy, GP-Hedge and the LLM agent under each constraint (Section~\ref{sec:methods}).
+
+% para: 5.7-P2
+A constraint lowers the curve of fixed balances on the two alloy problems (Fig.~\ref{fig:constraints}).
+% num: adaptive
+On the Fe-Co-Ni problem, exploitation only ends at a final hypervolume of 0.859 without a constraint, 0.801 under the budget cut and 0.826 under the element stock limit at level 1.0. On both alloy problems the curve under the constraint is lower in final hypervolume at every balance up to 75\% exploration, and the markers of the three strategies lie along it. Under any constraint, no strategy gains final hypervolume over the fixed balance nearest its own, apart from the two comparisons counted above in which a strategy ends higher (Table~\ref{tab:adaptive-full}). Under the budget and time cut on the Fe-Co-Ni problem, two strategies end with a less accurate model than the fixed balance nearest their own.
+% num: adaptive
+The NLPD of the rule-based strategy is higher than that of random allocation at 12\% exploration by 0.153, and the NLPD of the LLM agent is higher than that of random allocation at 50\% exploration by 0.168.
+
+% caption: fig:constraints
+\caption{Final hypervolume and NLPD of fixed balances and of the strategies that choose the balance from the campaign state, under constraints.
+% num: adaptive
+The four panels show the Fe-Co-Ni problem and the refractory alloy problem, each under the budget cut and under the element stock limit at level 1.0. The axes are those of Fig.~\ref{fig:adaptive}. The grey curve joins the fixed balances without the constraint, and the black curve joins the fixed balances under the constraint. The square is the rule-based strategy, the triangle is GP-Hedge and the star is the LLM agent, all three under the constraint. Error bars are standard errors over the seeds. Compare the black curve with the grey curve to see how far the constraint lowers final hypervolume, then compare each marker with the black curve. A marker above and to the right of the black curve would mean a better outcome than a fixed balance gives under the same constraint, and no marker lies there.}

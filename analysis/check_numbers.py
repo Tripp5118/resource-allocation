@@ -66,11 +66,11 @@ def check_text(tex, name, sources, constants):
             x = float(tok)
             pool = {f: sources.get(f, set()) for f in ALIASES.get(use, [use])} if use else sources
             hits = [f for f, vals in pool.items() if found(x, dec, pct, vals)]
-            if not hits and dec == 0 and x in constants:
-                hits = ["constants.txt"]
             if hits and STRICT and dec > 0 and not use:
                 hits = []
                 use = "no % num: comment"
+            if not hits and x in constants:        # a setting listed in constants.txt needs no source file
+                hits = ["constants.txt"]
             (rows if hits else bad).append((name, ln, m.group(0).strip(), hits, use))
     return rows, bad
 

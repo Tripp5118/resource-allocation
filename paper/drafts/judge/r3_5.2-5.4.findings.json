@@ -1,0 +1,152 @@
+{
+ "paragraphs": [
+  {
+   "id": "5.2-P1",
+   "point": "Choosing every point with the exploratory acquisition function gives the lowest final hypervolume of the six balances on both alloy problems, and on the synthetic problem it is also lowest but not distinguishably below exploitation only.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.2-P2",
+   "point": "On the Fe-Co-Ni problem, exploration up to 50% improves NLPD with no distinguishable loss of final hypervolume, while going beyond 50% loses hypervolume and the last step to 100% no longer improves NLPD.",
+   "point_is_clear": false
+  },
+  {
+   "id": "5.2-P3",
+   "point": "No balance is best on both final hypervolume and NLPD on any problem, and that is what the paper calls the tradeoff between hypervolume and model accuracy.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.3-P1",
+   "point": "On the refractory alloy problem both final hypervolume and NLPD fall at every step toward exploration, so model accuracy is gained at the expense of hypervolume across the whole range of balances.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.3-P2",
+   "point": "On the synthetic problem exploitation only ends with a far worse model than any other balance, and it does not have the highest mean final hypervolume either, although the gap to 12% is not distinguishable.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.3-P3",
+   "point": "The three problems differ in which balance gives the highest hypervolume and in how large the tradeoff is, but a balance of 12% exploration loses no distinguishable hypervolume on any of them.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.4-P1",
+   "point": "At a balance of 50% exploration on the two alloy problems, putting the exploratory experiments at the start, at the end, or spread through the campaign changes final hypervolume by about 0.01 at most, and the exploration-first schedule only gains its hypervolume later.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.4-P2",
+   "point": "On the synthetic problem two exploratory batches at the start give a distinguishably higher final hypervolume than exploitation only or random allocation at 12%, and this is the only problem where placement matters by more than about 0.01.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.4-P3",
+   "point": "On the synthetic problem the two initial exploratory batches never land on a peak themselves, but campaigns that start with them go on to evaluate more than twice as many peaks as exploitation only, so the exploratory points help the optimizing acquisition function find the peaks.",
+   "point_is_clear": true
+  }
+ ],
+ "findings": [
+  {
+   "kind": "read_twice",
+   "quote": "NLPD falls further to 0.45 at 50\\%, and the accompanying change in final hypervolume cannot be distinguished from seed-to-seed variation.",
+   "why": "It is not said whether the hypervolume change is measured from 25% or from 0%, so I had to go back to the previous sentence to guess which comparison is meant."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The step from 50\\% to 75\\% lowers final hypervolume by 0.023 and NLPD by 0.10 (Table~\\ref{tab:steps}).",
+   "why": "Every other step in the paragraph says whether its change is distinguishable and this one does not, and one verb covers a loss (hypervolume) and a gain (NLPD), so the sentence does not tell me how to take it."
+  },
+  {
+   "kind": "repetition",
+   "quote": "The balance is therefore a choice between two outcomes, because no balance gives the best value of both.",
+   "why": "The 'because' clause restates the sentence before it, which already said that the balance with the highest hypervolume is not the one with the lowest NLPD."
+  },
+  {
+   "kind": "does_not_follow",
+   "quote": "The tradeoff between hypervolume and model accuracy is the loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration.",
+   "why": "The definition is set down after the conclusion with no word linking it to the previous sentence, so it reads as a glossary entry appended to the paragraph."
+  },
+  {
+   "kind": "machine_sounding",
+   "quote": "On the two alloy panels, compare how far the curve falls between 0\\% and 25\\% with how far it falls between 75\\% and 100\\%. Then look at where the 0\\% point of the synthetic panel lies relative to all the others.",
+   "why": "Both captions end with the same pair of instructions to the reader ('compare', 'Then look at', 'Look at'), which reads as a template and not as a figure caption in a journal article."
+  },
+  {
+   "kind": "filler",
+   "quote": "Lines that are apart at the right edge end at different final hypervolumes.",
+   "why": "It says only what a plot of hypervolume against iteration already shows, so it can be deleted with no loss."
+  },
+  {
+   "kind": "contradiction",
+   "quote": "Hypervolume against iteration for strategies that place their exploratory experiments differently at a fixed balance, with one column for each problem.",
+   "why": "The bottom row then compares the initial-exploration schedule (5% by names.md), exploitation only (0%) and random allocation at 12%, which are three different balances and not a fixed one."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "Final hypervolume at 12\\% does not differ distinguishably from that at 0\\%, and final hypervolume at 25\\% does.",
+   "why": "The bare 'does' at the end leaves the reader to rebuild 'does differ distinguishably from that at 0%'."
+  },
+  {
+   "kind": "undefined_term",
+   "quote": "exploitation only ends with a surrogate model that fails",
+   "why": "Neither names.md nor the text says what it means for a model to fail, and the NLPD value that follows is the only content."
+  },
+  {
+   "kind": "does_not_follow",
+   "quote": "A balance of 12\\% exploration also gives the highest mean final hypervolume of the six",
+   "why": "'also' points back to a sentence about the model of exploitation only, which said nothing about 12% exploration, so there is nothing for this to be added to."
+  },
+  {
+   "kind": "repetition",
+   "quote": "although this difference is within about two of its standard errors and is not distinguishable",
+   "why": "'within about two of its standard errors' is the definition of 'not distinguishable' that the methods already give, so the same thing is said twice in one clause."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The three curves of Fig.~\\ref{fig:balance} differ in the balance with the highest mean final hypervolume, which is 0\\% on the two alloy problems and 12\\% on the synthetic problem, and in the size of the tradeoff, which is largest on the refractory alloy problem.",
+   "why": "Two 'differ in ..., which is ...' clauses are stacked in one sentence, and I lost the second 'in' by the time I reached it."
+  },
+  {
+   "kind": "undefined_term",
+   "quote": "the size of the tradeoff",
+   "why": "The tradeoff is defined as a loss of hypervolume that accompanies a gain in accuracy, and the text does not say which quantity its size is (the hypervolume lost, or hypervolume lost per unit of NLPD gained)."
+  },
+  {
+   "kind": "contradiction",
+   "quote": "On all three problems a balance of 12\\% exploration costs little hypervolume.",
+   "why": "The next sentence says 12% has the highest final hypervolume of the six on the synthetic problem, where it therefore costs none, so 'costs little' on all three does not match."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "Neither schedule differs from random allocation at 50\\% exploration by more than about 0.01 on either problem.",
+   "why": "The quantity that differs is not named, and the sentence before it had moved on to whether a difference is distinguishable, so I had to go back to see that final hypervolume is meant."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "Campaigns that begin with these batches go on to evaluate 0.72 peaks per run, against 0.32 for exploitation only, and this difference is distinguishable.",
+   "why": "Two sentences earlier the measure was the fraction of runs in which a peak is evaluated ('in fewer than half of their runs') and here it is peaks per run, so I had to check whether the two numbers are the same kind of quantity."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The optimizing acquisition function evaluates the peaks, and it does so more often when its model is first built from exploratory points, which is the sense in which the two acquisition functions cooperate on this problem.",
+   "why": "'the sense in which ... cooperate' reads as if cooperation had been claimed earlier, but the word appears nowhere before this in the text, and the sentence carries three clauses."
+  },
+  {
+   "kind": "overclaim",
+   "quote": "it does so more often when its model is first built from exploratory points",
+   "why": "The paragraph's evidence is one schedule with two exploratory batches compared with exploitation only, and the sentence is worded as a general rule before the next sentence narrows it."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The initial-exploration schedule is not tuned and no other length of initial exploration is tested, so this result holds for two exploratory batches.",
+   "why": "'holds for two exploratory batches' reads at first as a positive statement of generality when it is meant as a limit (shown for two batches only)."
+  },
+  {
+   "kind": "machine_sounding",
+   "quote": "On the synthetic problem, the initial-exploration schedule ends at a final hypervolume of 0.681",
+   "why": "Five of the nine paragraphs and many sentences inside them open with 'On the ... problem,' followed by a value, and by this point the repeated shape is noticeable."
+  }
+ ],
+ "chain": "The text asks how the percentage of a campaign's experiments given to exploration, and where in the campaign those experiments fall, change the final hypervolume and the accuracy of the final surrogate model. Its answer is that more exploration gives a more accurate model and, past a point that depends on the problem, a lower final hypervolume, with 12% exploration losing no distinguishable hypervolume on any of the three problems and exploration only being worst for hypervolume. Where the exploration falls changes final hypervolume by about 0.01 at most on the two alloy problems, and matters only on the synthetic problem, where two exploratory batches at the start let the optimizing acquisition function reach the narrow peaks more often."
+}

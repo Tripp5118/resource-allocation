@@ -1,0 +1,20 @@
+\subsection{Variation of the tradeoff between hypervolume and model accuracy across problems}
+
+% para: 5.3-P1
+On the refractory alloy problem, mean final hypervolume is lower at each balance than at the one before (Fig.~\ref{fig:balance}).
+% num: balance
+It falls from 0.972 at 0\% to 0.962 at 25\%, and exploration only ends 0.222 below exploitation only.
+Final hypervolume at 12\% does not differ distinguishably from that at 0\%, and final hypervolume at 25\% does.
+% num: balance
+NLPD is also lower at each balance than at the one before, from 0.41 at 0\% to $-0.13$ at 100\%, so on this problem model accuracy is gained as hypervolume is lost along the whole curve.
+
+% para: 5.3-P2
+% num: balance
+On the synthetic problem, exploitation only ends with a surrogate model that fails, with an NLPD near 21 where every other balance ends below 1 (Fig.~\ref{fig:balance}).
+% num: balance
+A balance of 12\% exploration also gives the highest mean final hypervolume of the six, 0.582 against 0.516 for exploitation only, although this difference is within about two of its standard errors and is not distinguishable.
+
+% para: 5.3-P3
+The three curves of Fig.~\ref{fig:balance} differ in the balance with the highest mean final hypervolume, which is 0\% on the two alloy problems and 12\% on the synthetic problem, and in the size of the tradeoff, which is largest on the refractory alloy problem.
+On all three problems a balance of 12\% exploration costs little hypervolume. Its final hypervolume is the highest of the six on the synthetic problem and does not differ distinguishably from the highest on either alloy problem.
+At 25\% the only distinguishable loss of final hypervolume is the one on the refractory alloy problem.

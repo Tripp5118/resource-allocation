@@ -201,8 +201,8 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   balance of 12% exploration placed at random. On the alloy problems the same schedule ends where exploitation only ends. The paragraph closes by saying
   that placement changes final hypervolume by more than 0.01 only on the synthetic problem.
   Evidence: figure B, bottom row. Leaves open: why the synthetic problem differs.
-- P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover. A campaign evaluates
-  a composition on or next to a peak in a minority of runs. The two exploratory batches never do so
+- P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover. Under exploitation only a campaign evaluates
+  a composition on or next to a peak in about a quarter of runs. The two exploratory batches never do so
   themselves. Campaigns that begin with them go on to evaluate 0.72 peaks per run against 0.32 for
   exploitation only, a distinguishable difference, and exploration only evaluates the fewest, 0.20. So the
   peaks are found by the optimizing acquisition function, more often when the model was first built from
@@ -242,11 +242,13 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   of features. Leaves open: what the features predict.
 - P2. Knows: the test. Learns: features that measure how much hypervolume the optimizing acquisition function
   expects predict the hypervolume cost of an exploratory point in the next batch. Of the candidates, 22,668
-  pass for the next batch, 58 two batches later, and none at four batches, nine batches or the end. Evidence: figure D, left. Leaves open: the
+  pass for the next batch, 58 two batches later, and none at four batches, nine batches or the end. For the
+  other two comparisons between divisions, the thin lines of figure D, the counts fall in the same way, to 2
+  at nine batches and 1 at the end. The sizes of the correlations are in a supplementary table. Evidence: figure D, left. Leaves open: the
   model accuracy outcomes.
-- P3. Knows: hypervolume is predictable only briefly. Learns: for NLPD no feature predicts the effect of a
-  division at any distance. For coverage, features pass for the next batch only, weakly, and not consistently on
-  the three named problems. The search recovers planted effects of a stated size, so these are not failures to
+- P3. Knows: hypervolume is predictable only briefly. Learns: for NLPD at most one candidate of about 42,000 passes
+  at any distance, which is what chance gives. For coverage, 4,114 candidates pass for the next batch and none
+  later. The search recovers planted effects of a stated size, so these are not failures to
   detect.
   Evidence: figure D, left, and the supplementary detection-limit table. Leaves open: how much there was to
   gain.
@@ -269,8 +271,10 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
 - P2. Knows: the reason for the test. Learns: under a budget cut and under stock limits the curve of fixed
   balances is lower in final hypervolume at every balance up to 75%, and the adaptive strategies and the LLM
   agent lie along it. No strategy gains final hypervolume over the fixed balance nearest its own under any
-  constraint except in the cases counted in 5.5-P2. The paragraph names the two cases where a strategy's NLPD
-  is distinguishably worse, both under the budget and time cut on the Fe-Co-Ni problem.
+  constraint except in the cases counted in 5.5-P2. Under the constraints a strategy's NLPD is
+  distinguishably worse than that of the fixed balance nearest its own in three cases, the rule-based strategy
+  and the LLM agent under the budget and time cut on the Fe-Co-Ni problem and GP-Hedge under the budget cut on
+  the refractory alloy problem, and it is better in none where the nearest fixed balance includes exploration.
   Evidence: figure E and supplementary tables. Leaves open: nothing. The discussion follows.
 
 ## 6. Changes to the title, abstract, introduction, methods and appendix
@@ -295,6 +299,55 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
 | Appendix, ground truth construction | Keep. Add the held-out checks of the Fe-Co-Ni model. | Referee 2, comment 4. |
 | Appendix, prompts | Replace the two earlier prompts with the one prompt used. | Figure C. |
 | Appendix, supplementary results | Remove the mutual information table. Add the items marked supplementary in section 3, including the full list of features. | Figures A to E. |
+
+### Outline of the methods section
+
+Each entry is one subsection. "Keep" means the text of the submitted manuscript stays as it is. Every fact
+comes from the facts sheet. The methods define every term of section 2 once, in the subsection where it
+belongs, and the results never redefine one.
+
+- M1. Test problems (label `sec:problems`). Keep the paragraphs on the two alloy problems. Add one paragraph on
+  the synthetic problem: why it is included (a smooth response and optima that are difficult to discover) and
+  how it is built. Add one sentence on the generated problems that points to M8.
+- M2. Ground truth models (label `sec:truth-models`). Keep, with one added sentence that the held-out checks
+  of the Fe-Co-Ni model are in the appendix.
+- M3. Optimization engine (label `sec:bo-framework`). Replace the surrogate model and acquisition function
+  text: one Gaussian process per objective, batches of two, the optimizing and the exploratory acquisition
+  function, each described by what it optimizes, and the candidate pool. The text says that the optimizing
+  acquisition function also accounts for predictive uncertainty and is not purely exploitative, and that
+  "exploitation" and "exploration" name what each function is for. Keep the reference point text.
+- M4. Division of a batch between the two acquisition functions (label `sec:allocation-framework`). The
+  decision made at each iteration, the three divisions, the balance between exploitation and exploration, and
+  the six balances.
+- M5. Allocation strategies (label `sec:strategies`). Three groups, in this order: fixed balances with random
+  allocation, the three schedules, and the three strategies that read the campaign state. One sentence says
+  all of them receive the same information, including an announced cut.
+- M6. Budget, time and element stock constraints (label `sec:experimental-design`). The cuts, the stock
+  limit, and a table of which strategies are run under which problem and constraint.
+- M7. Outcome measures (label `sec:measures`). Final hypervolume, NLPD, coverage, mean hypervolume over the
+  campaign, the test set, and the definition of a distinguishable difference. One sentence says mutual
+  information is no longer used and why.
+- M8. Test of what the campaign state predicts (label `sec:predict-methods`). The procedure, the effect of a
+  division, the features and their histories and combinations, the shuffled level, when a feature passes,
+  planted effects, and the gain that random numbers alone produce.
+
+### Outline of the abstract, introduction and conclusion
+
+- Abstract. One paragraph. Motivation in two sentences, kept from the submitted abstract where true. What
+  was tested: the three problems, the two acquisition functions, fixed balances, schedules, and strategies
+  that read the campaign state including an LLM agent. Then the three results in the order of the conclusion.
+  No more than four numbers.
+- Introduction, added paragraph I-A. Adaptive selection among acquisition functions and LLM agents in
+  Bayesian optimization, from the literature sheet: what Hoffman and co-authors, Ngo and co-authors and Sinha
+  and co-authors report, and the conclusion of De Ath and co-authors. No expectation is stated for this work.
+- Introduction, last paragraphs I-B and I-C, rewritten. I-B says what the article tests: whether mixing the
+  two acquisition functions changes final hypervolume and model accuracy, whether that differs by problem,
+  whether placement matters at a fixed balance, and whether a decision-maker that reads the campaign state,
+  including an LLM agent, ends better than a fixed balance. I-C says how: the problems, the constraints, and
+  the test of what the campaign state predicts. The questions are written as statements of what is tested,
+  not as a numbered list and not as a hypothesis.
+- Conclusion. One paragraph of three statements as in section 7, then one sentence on where adaptive choice
+  is expected to help, limited to the two conditions of D2.
 
 ## 7. Discussion and conclusion (provisional until the results skeleton is reviewed)
 

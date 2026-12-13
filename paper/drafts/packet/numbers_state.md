@@ -42,9 +42,9 @@ Hypervolume, later:
 - No feature passes for the effect of a division on final hypervolume.
 
 NLPD and coverage:
-- No feature passes for NLPD at any distance, the next batch included.
-- For coverage, the next-batch effect passes on the generated problems with correlation about 0.15 and does
-  not pass consistently on the three named problems. Nothing passes later.
+- For NLPD at most one candidate passes at any distance (table below).
+- For coverage, candidates pass for the next batch (count in the table below), with correlation about 0.15
+  on the generated problems. Nothing passes later.
 
 Planted effects (an effect of known size added to the data and tied to one feature, then searched for):
 - Next batch: recovered at 0.05 standard deviations of the effect, which is 0.0010 in hypervolume and 0.018

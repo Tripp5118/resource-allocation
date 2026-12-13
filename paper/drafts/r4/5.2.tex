@@ -1,0 +1,27 @@
+\subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
+
+% para: 5.2-P1
+Exploration only ends with the lowest final hypervolume of the six balances on the Fe-Co-Ni problem and on the refractory alloy problem (Fig.~\ref{fig:balance}).
+% num: balance
+On the Fe-Co-Ni problem it ends at 0.775, against 0.859 for exploitation only, and on the refractory alloy problem the loss is larger.
+The mean final hypervolume of exploration only is also the lowest of the six on the synthetic problem, but there it does not differ distinguishably from that of exploitation only.
+
+% para: 5.2-P2
+% num: balance
+On the Fe-Co-Ni problem, final hypervolume at balances of 12\% and 25\% exploration does not differ distinguishably from that of exploitation only, while NLPD falls from 0.84 at 0\% to 0.62 at 25\% (Fig.~\ref{fig:balance}).
+% num: balance
+Between 25\% and 50\%, NLPD falls further to 0.45, and the change in final hypervolume between these two balances cannot be distinguished from seed-to-seed variation.
+Beyond 50\%, each step to the next balance costs more final hypervolume and gains less model accuracy than the step before it.
+% num: steps
+The step from 50\% to 75\% costs 0.023 in final hypervolume and improves NLPD by 0.10, and both changes are distinguishable (Table~\ref{tab:steps}).
+% num: steps
+From 75\% to 100\%, final hypervolume falls by a further 0.052, and NLPD does not differ distinguishably between these two balances.
+
+% para: 5.2-P3
+In every panel of Fig.~\ref{fig:balance}, the balance with the highest mean final hypervolume is not the balance with the lowest mean NLPD.
+The balance is therefore a choice between two outcomes.
+We refer to what this choice gives up, the loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration, as the tradeoff between hypervolume and model accuracy.
+
+% caption: fig:balance
+\caption{Final hypervolume against the NLPD of the final surrogate model for the six balances, with one panel for the Fe-Co-Ni problem, one for the refractory alloy problem and one for the synthetic problem. Each point is the mean over 25 seeds at one balance and is labelled with its percentage of exploration, and the line joins the balances in order from 0\% to 100\%. The error bars are one standard error over the 25 seeds on each axis. The NLPD axis is reversed so that a more accurate model lies to the right, and it is logarithmic on the synthetic panel. On the two alloy panels, the comparison of interest is between how far the curve falls from 0\% to 25\% and how far it falls from 75\% to 100\%. The point of interest on the synthetic panel is the position of the 0\% point relative to all the others.}
+\label{fig:balance}

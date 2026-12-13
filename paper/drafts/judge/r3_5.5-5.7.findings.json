@@ -1,0 +1,197 @@
+{
+ "paragraphs": [
+  {
+   "id": "5.5-P1",
+   "point": "Because the balance and sometimes the placement of exploration set the outcomes, three strategies that choose each batch's division from the campaign state are tested: the rule-based strategy, GP-Hedge and the LLM agent.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.5-P2",
+   "point": "The rule-based strategy and GP-Hedge explore 4% to 12% of the time and end where a fixed balance of about that size ends, and replaying the rule-based decisions in a different campaign gives the same outcome.",
+   "point_is_clear": false
+  },
+  {
+   "id": "5.5-P3",
+   "point": "The LLM agent settles on about 50% exploration throughout the campaign and ends where random allocation at 50% exploration ends in both final hypervolume and NLPD.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.5-P4",
+   "point": "The agent gains hypervolume earlier than random allocation at 50% on the refractory alloy problem and earlier than the exploration-first schedule on both alloy problems, without a more accurate model.",
+   "point_is_clear": false
+  },
+  {
+   "id": "5.6-P1",
+   "point": "To test whether the campaign state indicates which division is better, each of the three divisions is played from the same state at 792 states and a large set of features is searched for ones that predict the difference in outcome.",
+   "point_is_clear": false
+  },
+  {
+   "id": "5.6-P2",
+   "point": "The campaign state predicts the effect of a division on hypervolume for the next batch, weakly two batches later, and not at all from four batches later to the end of the campaign.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.6-P3",
+   "point": "Almost nothing predicts the effect on NLPD, coverage is predicted only weakly and only for the next batch, and the search would have found end-of-campaign effects of small size had they been there.",
+   "point_is_clear": false
+  },
+  {
+   "id": "5.6-P4",
+   "point": "Picking the best of the three divisions at one state gains about as much over the best constant division as picking the best of three reruns that differ only by chance.",
+   "point_is_clear": false
+  },
+  {
+   "id": "5.6-P5",
+   "point": "Repeating the search with a second exploratory acquisition function gives the same result: prediction for the next batch, none from four batches later.",
+   "point_is_clear": true
+  },
+  {
+   "id": "5.7-P1",
+   "point": "Constraints change during a campaign in ways the decision-maker sees and a fixed balance cannot respond to, so they should be the case where a state-reading strategy helps most, and all strategies are run under each constraint.",
+   "point_is_clear": false
+  },
+  {
+   "id": "5.7-P2",
+   "point": "Constraints lower final hypervolume at nearly every fixed balance on the two alloy problems, the three strategies stay on the lowered curve, and in one case two of them end with a less accurate model.",
+   "point_is_clear": false
+  }
+ ],
+ "findings": [
+  {
+   "kind": "machine_sounding",
+   "quote": "The rule-based strategy reads the outcomes of recent batches.",
+   "why": "This starts three sentences of the same shape in 5.5-P1 (\"The rule-based strategy reads\", \"GP-Hedge reads\", \"The LLM agent reads\"), each followed by a restatement of the methods definition."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "lie on the curve of fixed balances near that balance",
+   "why": "\"that balance\" points back to a range of 4% to 12%, not to one balance, so I had to work out what position on the curve was meant."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "Final hypervolume differs distinguishably in 3 of these 39 comparisons",
+   "why": "Three strategies, three problems and five conditions (no constraint, two cuts, two stock limits) give 45, so I stopped to look for where 39 comes from and the text does not say."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The decisions of the rule-based strategy can also be replayed in a campaign other than the one in which they were made.",
+   "why": "The sentence arrives with no stated reason, and I only understood what was being tested after reading the two sentences that follow."
+  },
+  {
+   "kind": "overclaim",
+   "quote": "The outcome of the strategy therefore does not depend on its decisions being made from the state of the same campaign.",
+   "why": "The paragraph gives the replay result for the synthetic problem only and as an absence of a distinguishable difference, while this sentence states independence for the strategy in general."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The outcome of the strategy therefore does not depend on its decisions being made from the state of the same campaign.",
+   "why": "The phrase \"its decisions being made from the state of the same campaign\" took a second pass to parse."
+  },
+  {
+   "kind": "does_not_follow",
+   "quote": "The first two batches are no exception, so the agent does not concentrate exploration at the start of the campaign as the initial-exploration schedule does.",
+   "why": "The sentence before reports exploration per quarter of the campaign, which does not show anything about the first two batches specifically."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "On the refractory alloy problem the mean hypervolume over the campaign of the agent is higher by 0.012",
+   "why": "\"the mean hypervolume over the campaign of the agent\" stacks two \"of/over\" phrases and the thing it is higher than is left to the previous sentence."
+  },
+  {
+   "kind": "does_not_follow",
+   "quote": "The NLPD of the agent is not lower than that of random allocation at 50\\% exploration on any problem.",
+   "why": "The paragraph is about how early hypervolume is gained and its last comparison is with the exploration-first schedule, so a closing sentence on NLPD against random allocation comes from nowhere."
+  },
+  {
+   "kind": "repetition",
+   "quote": "The NLPD of the agent is not lower than that of random allocation at 50\\% exploration on any problem.",
+   "why": "5.5-P3 already says the agent and random allocation at 50% exploration do not differ distinguishably in NLPD on any of the three problems."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "We read the effect of a division on hypervolume, NLPD and coverage of the 90\\% interval after the next batch, 2, 4 and 9 batches later, and at the end of the campaign.",
+   "why": "Two lists run into each other, and \"after the next batch, 2, 4 and 9 batches later\" reads at first as one garbled time."
+  },
+  {
+   "kind": "undefined_term",
+   "quote": "The search also covers the products, ratios, sums and differences of pairs of features.",
+   "why": "\"The search\" is used as if already introduced, but neither this text nor the definitions list says what is searched for or how before this sentence."
+  },
+  {
+   "kind": "undefined_term",
+   "quote": "For each effect we count the candidate features that pass.",
+   "why": "\"candidate features\" (later just \"candidates\") is not defined; the reader has to infer that it means the 884 features plus their pairwise combinations, which is needed to make sense of 22,668 passing."
+  },
+  {
+   "kind": "does_not_follow",
+   "quote": "The search is able to detect effects of small size.",
+   "why": "The sentence before is about weak and inconsistent coverage correlations, and nothing tells the reader the topic has turned to whether the absence of passing features could be a failure of the search."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The search recovers the added effect at the end of the campaign at sizes of 0.0027 to 0.0055 in final hypervolume and 0.046 to 0.092 nats in NLPD",
+   "why": "It is unclear whether the ranges are the smallest sizes the search can recover or all the sizes that were tried."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The best of the three divisions tried ends above the best constant division by 0.006 in final hypervolume on the Fe-Co-Ni problem",
+   "why": "I had to reread to see that \"the three divisions tried\" means the three continuations from one state, chosen after the fact, compared with a division held for the whole campaign."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "Choosing the best of three continuations that differ only in their random numbers gives 0.012, 0.001 and 0.018, so the gains are of the size that random numbers alone produce",
+   "why": "\"their random numbers\" is not explained, and the three values have to be matched by position to the three problems in the previous sentence."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "These gains compare single decisions, and they are not a bound over all sequences of decisions.",
+   "why": "\"a bound over all sequences of decisions\" is abstract and I needed a second reading to see it is a limit on what the comparison shows."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "The thick line is the effect of giving one point of the batch to exploration, and the thin lines are the other two comparisons between divisions.",
+   "why": "\"the other two comparisons between divisions\" does not say which pairs of divisions are compared, so the thin lines cannot be identified from the caption."
+  },
+  {
+   "kind": "does_not_follow",
+   "quote": "In the left panel, follow each line to its right end, because a decision-maker can act only on a feature that still passes at the end of the campaign.",
+   "why": "The body text says the state does predict the next-batch effect on hypervolume, and nothing given explains why a decision-maker could not act on that."
+  },
+  {
+   "kind": "filler",
+   "quote": "Compare the heights of the two bars of each problem in the middle and right panels.",
+   "why": "It tells the reader to compare the bars without saying what the comparison shows, which the previous caption sentences already set up."
+  },
+  {
+   "kind": "contradiction",
+   "quote": "In the campaigns reported so far, the only thing that changes during a campaign is the data.",
+   "why": "5.5-P2 has already reported the comparisons \"under the two cuts and under the two element stock limits\", so campaigns with constraints have been reported before this sentence."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "A constraint changes during the campaign as well.",
+   "why": "After a sentence about what changes within a campaign, \"A constraint changes\" first reads as the constraint itself varying, and the meaning only settles with the next sentence."
+  },
+  {
+   "kind": "overclaim",
+   "quote": "so a constraint is the case most favourable to a strategy that chooses the balance from the campaign state",
+   "why": "\"most favourable\" is asserted from the single observation that a fixed balance cannot respond to the change, with nothing in the paragraph comparing it with other cases."
+  },
+  {
+   "kind": "repetition",
+   "quote": "On both alloy problems the curve under the constraint is lower in final hypervolume at every balance up to 75\\% exploration, and the markers of the three strategies lie along it.",
+   "why": "The first half restates the paragraph's opening sentence, \"A constraint lowers the curve of fixed balances on the two alloy problems\", with only the 75% limit added."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "Under any constraint, no strategy gains final hypervolume over the fixed balance nearest its own, apart from the two comparisons counted above in which a strategy ends higher",
+   "why": "\"counted above\" points back two subsections to 5.5-P2, where it was not said whether those two comparisons were under a constraint, so the exception cannot be placed."
+  },
+  {
+   "kind": "read_twice",
+   "quote": "Under the budget and time cut on the Fe-Co-Ni problem, two strategies end with a less accurate model than the fixed balance nearest their own.",
+   "why": "The paragraph and its figure have dealt with the budget cut and the stock limit, and this sentence switches to a third constraint without saying whether the differences that follow are distinguishable."
+  }
+ ],
+ "chain": "The text asks whether a strategy that chooses the division of each batch from the campaign state can end with more hypervolume or a more accurate model than a fixed balance, including when a budget cut or element stock limit changes during the campaign. The answer is no: the rule-based strategy, GP-Hedge and the LLM agent each end where the fixed balance nearest their own ends, with and without constraints, the one gain being that the agent reaches hypervolume earlier on the alloy problems. The reason offered is that the campaign state predicts the effect of a division on hypervolume only for the next batch or two and not at the end of the campaign, and the best single decision gains no more than chance does."
+}

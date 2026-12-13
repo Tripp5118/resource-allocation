@@ -77,8 +77,9 @@ not read any code, any results file, or the old manuscript unless your task name
 | `fig:predict` | Figure D |
 | `fig:constraints` | Figure E |
 | `tab:steps` | Supplementary table of the paired change between neighbouring balances |
-| `tab:adaptive-full` | Supplementary table of each adaptive strategy against random allocation, all problems and constraints |
+| `tab:adaptive-full` | Supplementary table of each adaptive strategy against the fixed balances and the schedules, all problems and constraints, for final hypervolume, NLPD and mean hypervolume over the campaign. It includes the rule-based strategy replayed from another seed. |
 | `tab:peaks` | Supplementary table of the peaks of the synthetic problem evaluated by each strategy |
+| `tab:search` | Supplementary table of the largest correlations found by the search and the shuffled level, for each outcome and number of batches |
 | `tab:detection` | Supplementary table of planted effects recovered by the search |
 | `tab:features` | Supplementary list of features of the campaign state |
 | `fig:ucb` | Supplementary figure, the test of predictability with an upper-confidence-bound explorer |

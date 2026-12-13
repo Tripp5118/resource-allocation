@@ -16,6 +16,7 @@ REPO = Path(__file__).resolve().parents[1]
 STOCK = REPO.parent / "resource-allocation-stock/results"
 FIXED = ["qEHVI", "Random-12pct-IVR", "Random-25pct-IVR", "Random-50pct-IVR"]
 ADAPT = ["Rule-Based", "GP-Hedge", "Agentic-RA"]
+OTHER = ["Fixed-Mixed", "Rule-Based-replay"]   # compared in the table, never used as the nearest fixed balance
 
 
 def load(files, level):
@@ -28,7 +29,7 @@ d = pd.concat([
     *[load([STOCK / f"stock_{s}/final_metrics.csv", REPO / f"results/stock_{s}_opus/final_metrics.csv"], s) for s in ["1.0", "1.25"]],
 ])
 d = d[~(d.file.str.startswith(str(REPO / "results/stock_")) & (d.strategy != "Agentic-RA"))]   # local stock folders: agent only
-d = d[d.strategy.isin(FIXED + ADAPT)].drop_duplicates(["level", "problem", "strategy", "seed"]).copy()
+d = d[d.strategy.isin(FIXED + ADAPT + OTHER)].drop_duplicates(["level", "problem", "strategy", "seed"]).copy()
 conv = {f: pd.read_csv(f.replace("_evaluations", "_convergence")) for f in d.file}
 d["speed"] = [conv[f].metric_hv_ratio.mean() for f in d.file]
 d["share"] = [conv[f].selected_n_exp.dropna().mean() / 2 for f in d.file]
@@ -41,9 +42,10 @@ for level in ["none", "1.0", "1.25"]:
             continue
         lines.append(f"=== {p}, stock {level}")
         means = g.groupby("strategy")[["share", "HV", "NLPD", "speed"]].mean().round(3)
+        means.loc[means.index.isin(OTHER), "share"] = float("nan")
         lines.append(means.to_string())
         for a in ADAPT:
-            for f in FIXED:
+            for f in FIXED + OTHER:
                 parts = {}
                 for m in ["HV", "NLPD", "speed"]:
                     w = g.pivot_table(index="seed", columns="strategy", values=m)
@@ -60,7 +62,7 @@ for level in ["none", "1.0", "1.25"]:
 t = pd.DataFrame(rows)
 t.round(4).to_csv(REPO / "figures/v4/adaptive_table.csv", index=False)
 # the comparison the paper makes: each strategy against the fixed balance nearest its own
-near = t.assign(gap=lambda x: (x.share - x.against.map({"qEHVI": 0, "Random-12pct-IVR": .125, "Random-25pct-IVR": .25, "Random-50pct-IVR": .5})).abs())
+near = t[t.against.isin(FIXED)].assign(gap=lambda x: (x.share - x.against.map({"qEHVI": 0, "Random-12pct-IVR": .125, "Random-25pct-IVR": .25, "Random-50pct-IVR": .5})).abs())
 near = near.loc[near.groupby(["level", "problem", "strategy"]).gap.idxmin()]
 print(near[["level", "problem", "strategy", "share", "against", "HV_diff", "HV_t", "NLPD_diff", "NLPD_t", "speed_diff", "speed_t"]].round(3).to_string(index=False))
 with open(REPO / "figures/v4/adaptive_table.txt", "a") as fh:

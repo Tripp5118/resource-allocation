@@ -1,0 +1,26 @@
+\subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
+
+% para: 5.2-P1
+Exploration only ends with the lowest final hypervolume of the six balances on the Fe-Co-Ni problem and on the refractory alloy problem (Fig.~\ref{fig:balance}).
+% num: balance
+On the Fe-Co-Ni problem it ends at 0.775, against 0.859 for exploitation only, and on the refractory alloy problem the loss is larger.
+The mean final hypervolume of exploration only is also the lowest of the six on the synthetic problem, but there it does not differ distinguishably from that of exploitation only.
+
+% para: 5.2-P2
+% num: balance
+On the Fe-Co-Ni problem, final hypervolume at balances of 12\% and 25\% exploration does not differ distinguishably from that of exploitation only, while NLPD falls from 0.84 at 0\% to 0.62 at 25\% (Fig.~\ref{fig:balance}).
+% num: balance
+NLPD falls further to 0.45 at 50\%, and the accompanying change in final hypervolume cannot be distinguished from seed-to-seed variation.
+% num: steps
+The step from 50\% to 75\% lowers final hypervolume by 0.023 and NLPD by 0.10 (Table~\ref{tab:steps}).
+% num: steps
+From 75\% to 100\%, final hypervolume falls by a further 0.052, and NLPD does not differ distinguishably between these two balances.
+
+% para: 5.2-P3
+In every panel of Fig.~\ref{fig:balance}, the balance with the highest mean final hypervolume is not the balance with the lowest mean NLPD.
+The balance is therefore a choice between two outcomes, because no balance gives the best value of both.
+The tradeoff between hypervolume and model accuracy is the loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration.
+
+% caption: fig:balance
+\caption{Final hypervolume against the NLPD of the final surrogate model for the six balances, with one panel for the Fe-Co-Ni problem, one for the refractory alloy problem and one for the synthetic problem. Each point is the mean over 25 seeds at one balance and is labelled with its percentage of exploration, and the line joins the balances in order from 0\% to 100\%. The error bars are one standard error over the 25 seeds on each axis. The NLPD axis is reversed so that a more accurate model lies to the right, and it is logarithmic on the synthetic panel. On the two alloy panels, compare how far the curve falls between 0\% and 25\% with how far it falls between 75\% and 100\%. Then look at where the 0\% point of the synthetic panel lies relative to all the others.}
+\label{fig:balance}

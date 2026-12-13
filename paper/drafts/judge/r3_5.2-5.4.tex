@@ -1,0 +1,79 @@
+\subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
+
+% para: 5.2-P1
+Exploration only ends with the lowest final hypervolume of the six balances on the Fe-Co-Ni problem and on the refractory alloy problem (Fig.~\ref{fig:balance}).
+% num: balance
+On the Fe-Co-Ni problem it ends at 0.775, against 0.859 for exploitation only, and on the refractory alloy problem the loss is larger.
+The mean final hypervolume of exploration only is also the lowest of the six on the synthetic problem, but there it does not differ distinguishably from that of exploitation only.
+
+% para: 5.2-P2
+% num: balance
+On the Fe-Co-Ni problem, final hypervolume at balances of 12\% and 25\% exploration does not differ distinguishably from that of exploitation only, while NLPD falls from 0.84 at 0\% to 0.62 at 25\% (Fig.~\ref{fig:balance}).
+% num: balance
+NLPD falls further to 0.45 at 50\%, and the accompanying change in final hypervolume cannot be distinguished from seed-to-seed variation.
+% num: steps
+The step from 50\% to 75\% lowers final hypervolume by 0.023 and NLPD by 0.10 (Table~\ref{tab:steps}).
+% num: steps
+From 75\% to 100\%, final hypervolume falls by a further 0.052, and NLPD does not differ distinguishably between these two balances.
+
+% para: 5.2-P3
+In every panel of Fig.~\ref{fig:balance}, the balance with the highest mean final hypervolume is not the balance with the lowest mean NLPD.
+The balance is therefore a choice between two outcomes, because no balance gives the best value of both.
+The tradeoff between hypervolume and model accuracy is the loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration.
+
+% caption: fig:balance
+\caption{Final hypervolume against the NLPD of the final surrogate model for the six balances, with one panel for the Fe-Co-Ni problem, one for the refractory alloy problem and one for the synthetic problem. Each point is the mean over 25 seeds at one balance and is labelled with its percentage of exploration, and the line joins the balances in order from 0\% to 100\%. The error bars are one standard error over the 25 seeds on each axis. The NLPD axis is reversed so that a more accurate model lies to the right, and it is logarithmic on the synthetic panel. On the two alloy panels, compare how far the curve falls between 0\% and 25\% with how far it falls between 75\% and 100\%. Then look at where the 0\% point of the synthetic panel lies relative to all the others.}
+\label{fig:balance}
+\subsection{Variation of the tradeoff between hypervolume and model accuracy across problems}
+
+% para: 5.3-P1
+On the refractory alloy problem, mean final hypervolume is lower at each balance than at the one before (Fig.~\ref{fig:balance}).
+% num: balance
+It falls from 0.972 at 0\% to 0.962 at 25\%, and exploration only ends 0.222 below exploitation only.
+Final hypervolume at 12\% does not differ distinguishably from that at 0\%, and final hypervolume at 25\% does.
+% num: balance
+NLPD is also lower at each balance than at the one before, from 0.41 at 0\% to $-0.13$ at 100\%, so on this problem model accuracy is gained as hypervolume is lost along the whole curve.
+
+% para: 5.3-P2
+% num: balance
+On the synthetic problem, exploitation only ends with a surrogate model that fails, with an NLPD near 21 where every other balance ends below 1 (Fig.~\ref{fig:balance}).
+% num: balance
+A balance of 12\% exploration also gives the highest mean final hypervolume of the six, 0.582 against 0.516 for exploitation only, although this difference is within about two of its standard errors and is not distinguishable.
+
+% para: 5.3-P3
+The three curves of Fig.~\ref{fig:balance} differ in the balance with the highest mean final hypervolume, which is 0\% on the two alloy problems and 12\% on the synthetic problem, and in the size of the tradeoff, which is largest on the refractory alloy problem.
+On all three problems a balance of 12\% exploration costs little hypervolume. Its final hypervolume is the highest of the six on the synthetic problem and does not differ distinguishably from the highest on either alloy problem.
+At 25\% the only distinguishable loss of final hypervolume is the one on the refractory alloy problem.
+\subsection{Effect of the placement of exploration and exploitation within a campaign}
+
+% para: 5.4-P1
+Random allocation spreads its exploratory experiments over the whole campaign, and the two schedules at a balance of 50\% exploration move them to its start or its end.
+% num: balance
+On both alloy problems the exploration-first schedule and the exploitation-first schedule end within about 0.01 of each other in final hypervolume, and their NLPD does not differ distinguishably (Fig.~\ref{fig:placement}, top row).
+This difference in final hypervolume cannot be distinguished from seed-to-seed variation on the Fe-Co-Ni problem. On the refractory alloy problem it is distinguishable and favours the exploration-first schedule.
+% num: balance
+Neither schedule differs from random allocation at 50\% exploration by more than about 0.01 on either problem.
+The exploration-first schedule gains its hypervolume later, and its line lies below the other two through the middle of the campaign before it meets them at the end.
+
+% para: 5.4-P2
+% num: initial
+On the synthetic problem, the initial-exploration schedule ends at a final hypervolume of 0.681, which is 0.165 above exploitation only and 0.099 above random allocation at 12\% exploration (Fig.~\ref{fig:placement}, bottom row).
+Both differences are distinguishable.
+On the two alloy problems the final hypervolume of the same schedule does not differ distinguishably from that of exploitation only.
+% num: balance
+Placement changes final hypervolume by more than about 0.01 only on the synthetic problem.
+
+% para: 5.4-P3
+The optima of the synthetic problem are narrow peaks, and we count a peak as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.
+Most of the strategies evaluate a peak in fewer than half of their runs (Table~\ref{tab:peaks}).
+The two exploratory batches of the initial-exploration schedule evaluate no peak in any run.
+% num: peaks
+Campaigns that begin with these batches go on to evaluate 0.72 peaks per run, against 0.32 for exploitation only, and this difference is distinguishable.
+% num: peaks
+Exploration only evaluates the fewest peaks of all the strategies, 0.20 per run.
+The optimizing acquisition function evaluates the peaks, and it does so more often when its model is first built from exploratory points, which is the sense in which the two acquisition functions cooperate on this problem.
+The initial-exploration schedule is not tuned and no other length of initial exploration is tested, so this result holds for two exploratory batches.
+
+% caption: fig:placement
+\caption{Hypervolume against iteration for strategies that place their exploratory experiments differently at a fixed balance, with one column for each problem. The top row shows the exploration-first schedule, the exploitation-first schedule and random allocation at 50\% exploration. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Each line is the mean over 25 seeds and the shaded band around it is one standard error. Look at the right edge of each panel, where the lines meet or do not. Lines that are apart at the right edge end at different final hypervolumes.}
+\label{fig:placement}
