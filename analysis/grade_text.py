@@ -35,7 +35,7 @@ WORDS = {
     "A2 second name for a defined thing": ("FAIL", r"\bexploration (fraction|share|ratio|rate)\b|\bshare of exploration\b|"
                                                    r"\bhidden optim\w+|\bspeed\b|\bperfect (choice|decision)\b|"
                                                    r"\bearly burst\b|\bbranching experiment\b|\bexploit(ation)?[- ]explor\w+ split\b|"
-                                                   r"\bthe (price|exchange) (of|between)\b|\ballocator\b|\bpolic(y|ies)\b"),
+                                                   r"\bthe (price|exchange) (of|between)\b|\ballocator\b"),
     "A3 internal name or technical execution": ("FAIL",
         r"qEHVI|qLogEHVI|\bIVR\b|Fixed-Mixed|Exploit-First|Seq-22|Rule-Based\b|Agentic-RA|Random-\d+|"
         r"\bMagnets\b|MP-D|SYN-PEAKS|\bGEN\b|\bcov90\b|\bv4\b|\btestbed\b|test bed|\bT10\b|\bDUAL\b|\bBUDGET\b|"

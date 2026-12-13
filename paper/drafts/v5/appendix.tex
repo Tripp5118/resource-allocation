@@ -1,0 +1,266 @@
+% --- Styling for the prompt boxes ------------------------------------------
+\definecolor{promptblue}{HTML}{EAF2FF}
+\definecolor{promptgreen}{HTML}{ECF8F1}
+\definecolor{promptorange}{HTML}{FFF4E8}
+\definecolor{frameblue}{HTML}{2E5AAC}
+\definecolor{framegreen}{HTML}{2F7D4A}
+\definecolor{frameorange}{HTML}{B86A00}
+\definecolor{fragmentgray}{HTML}{F7F7F8}
+\definecolor{fragmentframe}{HTML}{8A8F98}
+
+\tcbset{
+  enhanced,
+  breakable,
+  boxrule=0.7pt,
+  arc=1.8mm,
+  left=2mm,right=2mm,top=1.5mm,bottom=1.5mm,
+  coltitle=white,
+  fonttitle=\bfseries,
+}
+
+\newtcolorbox{stageonebox}{%
+  colback=promptblue,
+  colframe=frameblue,
+  title={Stage 1 Prompt: Reflection},
+}
+\newtcolorbox{stagetwobox}{%
+  colback=promptgreen,
+  colframe=framegreen,
+  title={Stage 2 Prompt: Belief Update},
+}
+\newtcolorbox{stagethreebox}{%
+  colback=promptorange,
+  colframe=frameorange,
+  title={Stage 3 Prompt: Decision},
+}
+\newtcolorbox{fragmentbox}[1]{%
+  colback=fragmentgray,
+  colframe=fragmentframe,
+  title={#1},
+}
+
+\newcommand{\promptfont}{\ttfamily\small}
+\newcommand{\ph}[1]{\textit{\{#1\}}}
+
+
+% ===========================================================================
+\section{Ground Truth Model Construction}
+\label{app:armote}
+% ===========================================================================
+
+\subsection{The ARMOTE-MO Workflow}
+\label{app:armote_algorithm}
+
+\begin{algorithm}[H]
+\caption{ARMOTE-MO: automated multi-output regression with multi-objective
+         hyperparameter optimization}
+\label{alg:armote}
+\begin{algorithmic}[1]
+\Require Composition--property dataset $\mathcal{D} = \{(\mathbf{x}_i, \mathbf{y}_i)\}_{i=1}^{N}$,
+         search space $\Theta$, trial budget $T = 100$
+\State Split $\mathcal{D}$ into $\mathcal{D}_\mathrm{train}$ / $\mathcal{D}_\mathrm{test}$ (80/20)
+\State Fit standardization scalers for inputs and outputs on $\mathcal{D}_\mathrm{train}$;
+       apply them to $\mathcal{D}_\mathrm{train}$ and $\mathcal{D}_\mathrm{test}$
+\For{$t = 1$ to $T$}
+    \State Sample $\theta_t \in \Theta$ with the Tree-Parzen Estimator
+    \State Evaluate $\theta_t$ by 5-fold cross-validation on the standardized
+           $\mathcal{D}_\mathrm{train}$, recording the mean MSE (standardized targets)
+           and the mean $R^2$, each averaged across outputs
+\EndFor
+\State $\Theta^{*} \gets$ non-dominated set of $\{\theta_t\}$ in (MSE, $R^2$) space
+       (minimize MSE, maximize $R^2$)
+\State $\theta^{\dagger} \gets \arg\max_{\theta \in \Theta^{*}}$ cross-validated mean $R^2$
+       (averaged across outputs)
+\State Refit the multi-output RFR on all of the standardized $\mathcal{D}_\mathrm{train}$ at $\theta^{\dagger}$
+\State \Return model, fitted scalers, and held-out $R^2$ on $\mathcal{D}_\mathrm{test}$
+       (per output and averaged across outputs, in original target units)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Hyperparameter Search Spaces}
+\label{app:armote_spaces}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llc}
+\toprule
+Hyperparameter & Search range & Scale \\
+\midrule
+$n_\mathrm{trees}$           & [10, 150] & integer, uniform \\
+\texttt{max\_depth}          & [10, 150] & integer, uniform \\
+\texttt{min\_samples\_split} & [2, 20]   & integer, uniform \\
+\texttt{min\_samples\_leaf}  & [1, 20]   & integer, uniform \\
+\bottomrule
+\end{tabular}
+\caption{Hyperparameter search spaces explored by ARMOTE-MO for both alloy
+         systems. Ranges are inclusive. All other random forest settings,
+         including \texttt{max\_features}, were left at their scikit-learn
+         defaults. The selected configurations are reported in
+         Table~\ref{tab:rfr-hyperparameters}.}
+\label{tab:armote-search-space}
+\end{table}
+
+\subsection{Held-out checks of the Fe-Co-Ni ground truth model}
+\label{app:truth_datasets}
+
+% num: truth
+The ground truth model of the Fe-Co-Ni problem is evaluated in Algorithm~\ref{alg:armote} with a random split of the rows of the data into 80\% for training and 20\% for testing.
+The data contain the same composition under several processing conditions, so a random split can place rows of one composition on both sides of the split.
+In addition, some of the property values are imputed and not measured (Fig.~\ref{fig:measured-imputed}).
+For each property we therefore train a separate random forest, with the settings of the ground truth model, on the rows where that property is measured.
+We evaluate each of these forests with the random split and with a cross-validation of five folds in which all rows of a composition are kept in the same fold (Table~\ref{tab:truth-checks}).
+% num: truth
+With compositions kept together, the coefficient of determination ($R^2$) of saturation magnetization is 0.95 against 0.96 in the random split, and $R^2$ of coercivity falls from 0.87 to 0.47.
+For hardness $R^2$ is negative, so for compositions it has not seen the forest predicts hardness no better than a constant does.
+We keep the ground truth model of the Fe-Co-Ni problem as it is constructed in Section~\ref{app:armote}, as a fixed, reproducible test function built from real composition and property data.
+It is not a validated predictor of the properties of unseen alloys.
+The conclusions of this article concern how strategies compare on this fixed test function.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Property & Measured rows & Distinct compositions & Shared test rows & $R^2$, random split & $R^2$, compositions kept together \\
+\midrule
+% num: truth
+saturation magnetization & 907 & 398 & 74\% & 0.96 & 0.95 \\
+% num: truth
+coercivity, logarithm    & 602 & 221 & 79\% & 0.87 & 0.47 \\
+% num: truth
+hardness, logarithm      & 175 & 91  & 74\% & 0.77 & $-0.26$ \\
+\bottomrule
+\end{tabular}
+\caption{Held-out checks of the Fe-Co-Ni ground truth model. For each property a random forest is trained on the rows where the property is measured. Shared test rows is the percentage of test rows in the random split whose composition is also in the training set. The last two columns give $R^2$ on the test rows of the random split and $R^2$ from a cross-validation with five folds in which all rows of a composition are kept in the same fold. A ground truth built from these three models has 289 compositions on its Pareto front, and the ground truth model used in this article has 1{,}120.}
+\label{tab:truth-checks}
+\end{table}
+
+% ===========================================================================
+\section{Instructions given to the LLM agent}
+\label{app:prompts}
+% ===========================================================================
+
+The instructions describe how a campaign proceeds and state that it is scored on final hypervolume, the NLPD of the final model and the coverage of its 90\% interval.
+They give no rule about when to explore.
+Each call then shows the campaign state, with braces around the quantities filled in by the campaign.
+
+% INSERT PROMPT HERE
+
+% ===========================================================================
+\section{Supplementary results}
+\label{app:supplementary_results}
+% ===========================================================================
+
+\subsection{Outcomes of every strategy without a constraint}
+\label{app:outcomes}
+
+Table~\ref{tab:outcomes-full} gives final hypervolume, NLPD, NLPD at the Pareto front and the coverage of the 90\% interval for every strategy without a constraint, and it holds the values behind the points of Figs.~\ref{fig:balance}, \ref{fig:placement} and \ref{fig:adaptive}.
+The table includes joint entropy search \cite{Tu2022} used alone, an information-based acquisition function that selects the points expected to give the most information about the Pareto-optimal compositions and their objective values.
+% num: outcomes
+On the Fe-Co-Ni problem joint entropy search used alone ends with a lower mean NLPD than exploitation only, 0.431 against 0.842, at a mean final hypervolume of 0.849 against 0.859.
+% num: outcomes
+Its mean NLPD on the refractory alloy problem is also lower than that of exploitation only, 0.198 against 0.411, at a mean final hypervolume of 0.928 against 0.972.
+% num: outcomes
+Random allocation at 25\% exploration ends there with a higher mean final hypervolume and a lower mean NLPD than joint entropy search used alone, 0.962 and 0.126.
+
+\input{supp/tab_outcomes}
+
+\subsection{Change between neighbouring balances}
+\label{app:steps}
+
+Table~\ref{tab:steps} gives the change in final hypervolume and in NLPD from each of the six balances to the next one, which are the steps along the curves of Fig.~\ref{fig:balance}.
+On the Fe-Co-Ni problem no change of balance up to 50\% exploration alters final hypervolume distinguishably.
+The changes from 50\% to 75\% and from 75\% to 100\% both lower it.
+On the refractory alloy problem every change lowers NLPD.
+
+\input{supp/tab_steps}
+
+\subsection{Strategies that choose the balance from the campaign state against fixed balances}
+\label{app:adaptive}
+
+Table~\ref{tab:adaptive-full} compares the rule-based strategy, GP-Hedge and the LLM agent with the fixed balance nearest the percentage of exploration that each strategy chose, for every problem and constraint (Fig.~\ref{fig:adaptive}).
+Its rows are the 39 comparisons of the main text, and an asterisk marks each distinguishable difference.
+Final hypervolume differs distinguishably in 3 of the 39 rows, two higher and one lower.
+NLPD is distinguishably higher in 4 of the 39 rows, and it is distinguishably lower only where the nearest fixed balance is exploitation only.
+
+\input{supp/tab_adaptive}
+
+Table~\ref{tab:agent-choices} gives how often the LLM agent chose each division of a batch. It chose one point of each kind in most decisions on every problem.
+
+\input{supp/tab_agent}
+
+\subsection{Evaluated peaks of the synthetic problem}
+\label{app:peaks}
+
+Table~\ref{tab:peaks} gives the peaks that each strategy evaluates on the synthetic problem.
+The initial-exploration schedule evaluates the most peaks per run, exploration only evaluates the fewest, and no strategy evaluates a peak in the first two iterations.
+These counts support the statement of the main text that the optimizing acquisition function finds the peaks, more often when its model is first built from exploratory points (Fig.~\ref{fig:placement}).
+
+\input{supp/tab_peaks}
+
+\subsection{Features of the campaign state}
+\label{app:features}
+
+Table~\ref{tab:features} lists the families of features of the campaign state that enter the search of Section~\ref{sec:predict-methods}, with the number of base features in each family.
+A base feature is one quantity computed from the campaign state at one iteration.
+% num: state
+The families contain 114 base features, of which 111 vary between campaign states.
+The search also uses the history of each base feature, which is its values one and two iterations earlier, its change over one and over four iterations, its running mean, its distance from that mean, and an exponentially weighted mean.
+
+\input{supp/tab_feature_families}
+
+\subsection{Results of the search and planted effects}
+\label{app:search}
+
+Table~\ref{tab:search} reports the search for features that predict the effect of giving one point of a batch to exploration.
+A candidate is a feature or a combination of two features.
+The shuffled level is the largest correlation the search reaches after the effects are shuffled among the states of each problem.
+A candidate passes when its correlation with the effect is above the shuffled level in each of the three groups of problems of the table.
+% num: state
+Candidates pass for hypervolume at the next batch and two batches later and for coverage at the next batch, and one candidate passes for NLPD at four batches.
+No candidate passes for any outcome at nine batches or at the end of the campaign (Fig.~\ref{fig:predict}).
+
+\input{supp/tab_search}
+
+A planted effect is an effect of known size that is added to the data and tied to one feature, after which the search is run unchanged.
+Table~\ref{tab:detection} gives the smallest planted effect that the search recovers.
+% num: state
+At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD.
+The absence of passing candidates there is not a failure to detect effects of these sizes.
+
+\input{supp/tab_detection}
+
+\subsection{Further checks}
+\label{app:ucb}
+
+The upper-confidence-bound explorer is a second exploratory acquisition function, which scores a point by its predicted mean plus two predicted standard deviations under a random weighting of the objectives.
+We repeat the test of Section~\ref{sec:predict-methods} with it as the exploratory acquisition function, on the refractory alloy and synthetic problems and on the generated problems of Section~\ref{sec:problems}.
+% num: state
+The features that predict the next-batch effect on hypervolume in the main test predict it here as well.
+% num: state
+Their rank correlation with it is $-0.33$ to $-0.39$ on generated problems held out from the search and $-0.39$ to $-0.48$ on the refractory alloy and synthetic problems.
+No feature passes for any outcome at four batches, at nine batches or at the end of the campaign.
+As in the main test, the campaign state predicts the next-batch effect on hypervolume and not the effect at the end of the campaign.
+
+A decision rule built from the features that predict the next-batch loss of hypervolume gives points to exploration when these features predict that the loss is small.
+% num: state
+We run this rule as a strategy on 30 further generated problems and on the Fe-Co-Ni, refractory alloy and synthetic problems, where it explores 77\% of the time.
+% num: state
+Its final hypervolume is lower than that of exploitation only by 0.045, with a standard error of 0.017.
+No outcome of this rule differs distinguishably from the same outcome of random allocation at 75\% exploration, so acting on these features gives no gain over that fixed balance.
+
+A second search uses the campaigns with random allocation at 25\%, 50\% and 75\% exploration.
+It regresses the later change in hypervolume and in NLPD on the number of exploratory points in a batch, on features of the campaign state, and on the products of the features with that number.
+% num: state
+These products raise the explained variance on held-out runs by at most 0.023 for any problem, constraint and outcome, and by at most 0.007 for an outcome at the end of the campaign.
+The campaign state adds little to this prediction.
+
+Mutual information is a measure of information gain that is computed from the surrogate model's own uncertainty.
+% num: balance
+Over runs with all strategies pooled, the total mutual information collected in a campaign has a positive rank correlation with the NLPD of the final model on every problem, 0.37 on the Fe-Co-Ni problem, 0.70 on the refractory alloy problem and 0.24 on the synthetic problem.
+More mutual information therefore goes with a less accurate model.
+% num: balance
+Within a single strategy the correlation has no consistent direction and ranges from $-0.74$ to $+0.37$, so mutual information does not measure how accurate the model is and we do not use it as an outcome measure.
+
+Under the element stock limit we also run a strategy that chooses every point with the optimizing acquisition function weighted by the cost of depleting stock.
+Its outcomes do not separate from those of the other strategies.

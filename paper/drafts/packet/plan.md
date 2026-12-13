@@ -54,6 +54,7 @@ internal names never appear in the paper.
 | surrogate model accuracy | The general term for how well the final model predicts the test set. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. |
 | tradeoff between hypervolume and model accuracy | The loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration. Defined at first use in section 5.2. The words "exchange" and "price" are not used for it. |
 | coverage of the 90% interval | The fraction of true values that fall inside the model's 90% predictive interval. A calibrated model gives 0.90. |
+| resource allocation policy | The rule that governs how experimental effort is allocated over a campaign. Used in the introduction and discussion for the general idea. In this paper the policy is reduced to the balance between exploitation and exploration and the division of each batch, and the methods and results use those terms. (Author, 2026-12-13.) |
 | the six balances | 0% (exploitation only), 12%, 25%, 50%, 75% (random allocation) and 100% (exploration only). |
 | distinguishable difference | A difference between two strategies, paired by seed, larger than about two of its standard errors over the 25 seeds. The methods define it once. After that the text says two outcomes "differ" or "do not differ distinguishably". The phrase "seed-to-seed variation" appears in the methods definition and at most once per subsection. |
 | placement | Where in a campaign the exploratory experiments fall, at a given balance. |
@@ -394,7 +395,9 @@ Discussion, limit 1,200 words, six paragraphs.
   the campaign state, which is consistent with the test of what the state predicts. Its one
   distinguishable difference from random allocation at 50%, an earlier gain in hypervolume on the refractory
   alloy problem, goes with the fact that the agent gave both points to exploration in 6.0% of batches and random
-  allocation at 50% did so in 32.9% of batches (sheet `steps`, section 4). The comparison is made like for like:
+  allocation at 50% did so far more often. The paper prints no figure for random allocation here, because the
+  methods describe random allocation in one sentence and a printed frequency would not follow from it (the
+  author's decision of 2026-12-12). The agent's figure is given like for like:
   without a constraint on the refractory alloy problem the agent's figure is 2.9% (sheet `steps`, section 6, and
   the appendix table `tab:agent-choices`). The paper does not claim this as the cause.
 - D6. Limits, each one specific. Three problems. Batches of two. Two exploratory acquisition functions. Features
