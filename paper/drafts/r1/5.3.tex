@@ -1,0 +1,24 @@
+\subsection{Variation of the tradeoff between hypervolume and model accuracy across problems}
+
+% para: 5.3-P1
+On the Fe-Co-Ni problem, a balance of up to 25\% exploration leaves final hypervolume unchanged. The curve of the refractory alloy problem in Fig.~\ref{fig:balance} has no such flat part, and its final hypervolume is lower at each balance than at the balance before it.
+% num: balance
+Final hypervolume on the refractory alloy problem falls from 0.972 for exploitation only to 0.962 at a balance of 25\% exploration (Fig.~\ref{fig:balance}), and this difference is larger than seed-to-seed variation (Table~\ref{tab:steps}).
+% num: balance
+The loss grows with each further step toward exploration, and exploration only ends 23\% below exploitation only (Fig.~\ref{fig:balance}).
+NLPD also falls at every step on this problem (Table~\ref{tab:steps}). On the refractory alloy problem, a gain in model accuracy is therefore accompanied by a loss of final hypervolume from the first step toward exploration.
+
+% para: 5.3-P2
+Both alloy curves start at exploitation only and fall as the balance moves toward exploration. On the synthetic problem, the point for exploitation only lies apart from every other point in Fig.~\ref{fig:balance}.
+% num: balance
+Exploitation only ends with an NLPD near 21 on the synthetic problem, and every balance that includes exploration ends with an NLPD below 1 (Fig.~\ref{fig:balance}).
+An NLPD of this size means that the final model assigns almost no probability to the true values, so exploitation only leaves a model that fails on the synthetic problem.
+% num: balance
+The highest final hypervolume on the synthetic problem belongs to a balance of 12\% exploration, which ends at 0.582 against 0.516 for exploitation only (Fig.~\ref{fig:balance}).
+The difference in final hypervolume between a balance of 12\% exploration and exploitation only is within about two standard errors over the 25 seeds, so it cannot be distinguished from seed-to-seed variation (Table~\ref{tab:steps}). The first step toward exploration on the synthetic problem therefore brings a large gain in model accuracy and no loss of final hypervolume.
+
+% para: 5.3-P3
+The three curves in Fig.~\ref{fig:balance} place the highest final hypervolume at different balances. The highest final hypervolume is at exploitation only on the two alloy problems and at the first step toward exploration on the synthetic problem. The loss of final hypervolume that accompanies a gain in model accuracy also differs between the problems. This loss appears only at the higher balances on the Fe-Co-Ni problem and from the first step toward exploration on the refractory alloy problem, and it does not appear at the first step on the synthetic problem.
+% num: balance
+A balance of 25\% exploration still ends within 0.01 of the highest final hypervolume on both alloy problems (Fig.~\ref{fig:balance}).
+On the synthetic problem, the difference in final hypervolume between this balance and the balance with the highest final hypervolume cannot be distinguished from seed-to-seed variation (Table~\ref{tab:steps}). The best balance for final hypervolume and the size of the tradeoff between hypervolume and model accuracy both depend on the problem, but a low to moderate balance costs little final hypervolume on all three problems.

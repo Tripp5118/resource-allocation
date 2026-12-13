@@ -7,6 +7,7 @@ A decimal or percentage in the text passes if some number in a source file round
 (the sign is ignored, so "lower by 0.22" matches -0.222; a percentage also matches a fraction, so 12% matches 0.12).
 A whole number passes if it is in paper/provenance/constants.txt or in a source file.
 To tie a line to one source, put a LaTeX comment on it or on the line above:   % num: figures/v4/claims_numbers.md
+(or a tag from ALIASES below, such as "% num: balance", so a writer needs no file name).
 Then the numbers on that line must be in that file. Lines without the comment are checked against all sources and
 the report says where each number was found, so a match in an unrelated file can be spotted.
 With --strict, a decimal on a line with no `% num:` comment also fails, so every result is tied to one file.
@@ -20,6 +21,12 @@ SOURCES = ["figures/v4/claims_numbers.md", "figures/v4/agent_compare_opus.txt", 
            "figures/v4/storyline_checks.txt", "figures/v4/lasso_v4.txt", "figures/testbed/search.txt",
            "figures/testbed/secondary/search.txt", "figures/testbed/t10.txt", "figures/testbed/ucb/search.txt",
            "figures/testbed/ucb/fixed.txt", "docs/testbed_log.md", "docs/testbed_proof.md"]
+# Short tags a writer can put after "% num:" without knowing a file name. Each stands for one or more source files.
+ALIASES = {"balance": ["figures/v4/claims_numbers.md"], "agent": ["figures/v4/agent_compare_opus.txt"],
+           "initial": ["figures/v4/burst_compare.txt"], "steps": ["figures/v4/storyline_checks.txt"],
+           "state": ["docs/testbed_log.md", "docs/testbed_proof.md", "figures/testbed/search.txt",
+                     "figures/testbed/secondary/search.txt", "figures/testbed/t10.txt", "figures/testbed/ucb/search.txt",
+                     "figures/testbed/ucb/fixed.txt", "figures/v4/lasso_v4.txt"]}
 DEFAULT_TEX = ["paper/00_abstract.tex", "paper/03_results_discussion.tex", "paper/04_Conclusion.tex", "paper/appendix.tex"]
 NUM = re.compile(r"(?<![\w.])[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?")
 SKIP = re.compile(r"\\(?:ref|cite\w*|label|includegraphics|input|begin|end|vspace|hspace|linewidth|textwidth)\s*(?:\[[^\]]*\])?\{[^}]*\}"
@@ -55,7 +62,7 @@ def check_text(tex, name, sources, constants):
             tok, pct = m.group(1).replace(",", ""), bool(m.group(2))
             dec = len(tok.split(".")[1]) if "." in tok else 0
             x = float(tok)
-            pool = {use: sources.get(use, set())} if use else sources
+            pool = {f: sources.get(f, set()) for f in ALIASES.get(use, [use])} if use else sources
             hits = [f for f, vals in pool.items() if found(x, dec, pct, vals)]
             if not hits and dec == 0 and x in constants:
                 hits = ["constants.txt"]

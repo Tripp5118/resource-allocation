@@ -1,0 +1,39 @@
+\subsection{Predictability of the effect of an allocation decision from the campaign state}
+
+% para: 5.6-P1
+A strategy that reads the campaign state can end above random allocation at the same balance only if the campaign state indicates which division of the next batch leads to a better end of the campaign. We test this condition by playing every division from the same campaign state (Section~\ref{sec:predict-methods}).
+% num: state
+At four iterations of each of 198 campaigns, on the Fe-Co-Ni, refractory alloy and synthetic problems and on the generated problems, each of the three divisions of the next batch is played and the campaign is continued to its end.
+The effect of a division is the difference in an outcome between two divisions played from the same campaign state. The outcomes are hypervolume, NLPD and coverage of the 90\% interval, read from the next batch to the end of the campaign.
+A feature is a quantity that a decision-maker could compute during the campaign from the evaluated points, their measured values and the fitted model (Table~\ref{tab:features}). The left panel of Fig.~\ref{fig:predict} shows the largest correlation that a search over the features, their histories and their pairwise combinations finds with the effect of a division. The shuffled level in the same panel is the largest correlation that the search reaches after the data are shuffled. A feature predicts the effect of a division when its correlation is above the shuffled level in each of three separate groups of problems.
+
+% para: 5.6-P2
+For hypervolume, the largest correlation in the left panel of Fig.~\ref{fig:predict} starts above the shuffled level. The features that reach it measure how much hypervolume the optimizing acquisition function expects to add, through its expected hypervolume improvement and its probability of improvement. When these features are large, the next batch loses more hypervolume if one of its points is given to the exploratory acquisition function.
+% num: state
+The rank correlation between these features and that loss is about $-0.5$ on generated problems held out from the search and $-0.16$ to $-0.31$ on the Fe-Co-Ni, refractory alloy and synthetic problems.
+% num: state
+This prediction weakens at 2 and 4 batches after the decision, and at 9 batches and at the end of the campaign no feature predicts the effect of a division on hypervolume.
+% num: state
+The features that predict the effect in the next batch have correlations between $-0.05$ and $+0.06$ with the effect at the end of the campaign. The campaign state therefore tells a decision-maker what an exploratory point costs in hypervolume in the next batch, and it does not tell the decision-maker whether that cost remains at the end of the campaign.
+
+% para: 5.6-P3
+For NLPD and for coverage of the 90\% interval, the largest correlation in the left panel of Fig.~\ref{fig:predict} stays at the shuffled level at every number of batches after the decision, the next batch included. No feature predicts the effect of a division on either outcome. A search that finds nothing may be a search that is unable to find an effect of the size that exists, so we measure the smallest effect that this search finds. We add an effect of known size to the data, tie it to one feature, and run the same search (Table~\ref{tab:detection}).
+% num: state
+The search recovers a planted effect on NLPD of 0.018 nats in the next batch and of 0.046 to 0.092 nats at the end of the campaign. An effect of a division on NLPD that follows a feature in our set is smaller than these values if it exists.
+
+% para: 5.6-P4
+Since no feature predicts the effect of a division at the end of the campaign, we ask how much one better decision has to offer there. The right panel of Fig.~\ref{fig:predict} compares two gains in final hypervolume for each problem. The first is the gain of the best of the three divisions tried at a campaign state over the best constant division. The best constant division is the one division with the highest mean final hypervolume when the same division is played at every state. The second is the gain that choosing the best of three continuations would give if the continuations differed only in their random numbers.
+% num: steps
+On the Fe-Co-Ni problem the first gain is 0.006 and the second is 0.012, so the best of the three divisions gains less than random numbers alone produce.
+% num: steps
+The first gain is largest on the synthetic problem, where it is 0.022 and the second gain is 0.018. This comparison is of single decisions, each followed by the same continuation of the campaign, and it is not a bound over all sequences of decisions.
+
+% para: 5.6-P5
+Every campaign in Fig.~\ref{fig:predict} explores with integrated variance reduction, which is the exploratory acquisition function of all results so far.
+% num: state
+We repeat the test on 192 campaigns in which the exploratory acquisition function is an upper confidence bound, on the generated problems and on the refractory alloy and synthetic problems (Fig.~\ref{fig:ucb}). The same features predict the hypervolume lost in the next batch when a point is given to the exploratory acquisition function.
+% num: state
+No feature predicts the effect of a division on any outcome at 4 batches, at 9 batches or at the end of the campaign. The result of the test is the same for both exploratory acquisition functions.
+
+% caption: fig:predict
+\caption{Prediction of the effect of a division of a batch from the campaign state. The left panel plots the largest correlation between any feature of the campaign state and the effect of a division against the number of batches after the decision, from the next batch to the end of the campaign. Each solid line is one outcome, which is hypervolume, NLPD or coverage of the 90\% interval. The dashed line of the same colour is the shuffled level, which is the largest correlation that the same search reaches on shuffled data. The right panel shows two gains at the end of the campaign for each problem. The first bar is the gain of the best of the three divisions tried at a campaign state over the best constant division, and the second bar is the gain that random numbers alone produce. A decision-maker can act only on an outcome whose solid line stays above the shuffled level at the end of the campaign. For each problem, compare the heights of the two bars.}

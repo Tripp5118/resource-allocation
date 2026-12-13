@@ -1,0 +1,32 @@
+\subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
+
+% para: 5.2-P1
+Of the six balances, exploration only ends with the lowest final hypervolume on the Fe-Co-Ni problem and on the refractory alloy problem (Fig.~\ref{fig:balance}).
+% num: balance
+On the Fe-Co-Ni problem it reaches a final hypervolume of 0.775, against 0.859 for exploitation only, and the difference between the two is far larger than seed-to-seed variation.
+The refractory alloy problem shows a larger loss still.
+On the synthetic problem exploration only again has the lowest mean final hypervolume, but there its difference from exploitation only cannot be distinguished from seed-to-seed variation.
+A campaign that never uses the optimizing acquisition function ends with a lower final hypervolume on both alloy problems, and on no problem does its mean final hypervolume exceed that of exploitation only.
+
+% para: 5.2-P2
+Between these two ends, the loss of final hypervolume on the Fe-Co-Ni problem is not spread evenly over the balances.
+% num: balance
+Random allocation at 25\% exploration leaves final hypervolume unchanged from exploitation only and lowers NLPD from 0.84 to 0.62 (Fig.~\ref{fig:balance}).
+% num: balance
+Raising the balance from 25\% to 50\% exploration lowers NLPD further, to 0.45, and the final hypervolume at 50\% cannot be distinguished from the final hypervolume at 25\% given seed-to-seed variation (Table~\ref{tab:steps}).
+Above 50\% each increase of the balance costs more final hypervolume and gains less model accuracy.
+% num: steps
+From 50\% to 75\% exploration, final hypervolume falls by 0.023 and NLPD falls by 0.10.
+% num: steps
+From 75\% exploration to exploration only, final hypervolume falls by 0.052 and NLPD does not fall.
+
+% para: 5.2-P3
+On all three problems, the balance with the highest final hypervolume is not the balance with the lowest NLPD (Fig.~\ref{fig:balance}).
+A balance closer to exploration only gives a more accurate model, and beyond some balance it also gives a lower final hypervolume.
+We call the loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration the tradeoff between hypervolume and model accuracy.
+Because no balance is best for both outcomes, the balance is a choice between them.
+A campaign run for its Pareto front and a campaign run for its surrogate model therefore call for different balances.
+
+% caption: fig:balance
+\caption{Each panel plots final hypervolume against the NLPD of the final model for one of the three problems. The horizontal axis is reversed, so that a more accurate model lies to the right. Each marker is one balance between exploitation and exploration and is labelled with its percentage of exploration. The line joins the balances in order from exploitation only at 0\% to exploration only at 100\%, and the four balances between them are random allocation at 12\%, 25\%, 50\% and 75\% exploration. Markers are means over 25 seeds, and the error bars on both axes are standard errors over those seeds. For the Fe-Co-Ni problem and the refractory alloy problem, compare how far the curve falls between 0\% and 25\% with how far it falls between 75\% and 100\%. On the panel of the synthetic problem, look at where the 0\% marker lies relative to all the others.}
+\label{fig:balance}

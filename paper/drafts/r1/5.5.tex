@@ -1,0 +1,50 @@
+\subsection{Performance of strategies that choose the balance from the campaign state}
+
+% para: 5.5-P1
+Every strategy compared so far fixes the balance and the placement of exploration before the campaign begins (Figs.~\ref{fig:balance} and~\ref{fig:placement}).
+Three further strategies choose the division of each batch during the campaign from the campaign state (Section~\ref{sec:strategies}).
+The rule-based strategy reads the recent outcomes of the campaign.
+It explores after two exploitation-only batches add no point to the Pareto front.
+It gives one point to the exploratory acquisition function when the hypervolume gained per added point falls three times in a row, and otherwise it exploits.
+GP-Hedge reads the predictions of the surrogate model.
+It credits each division of a batch with the hypervolume gain that the model predicts for that division, and it draws a division with a probability that grows with the credit.
+The LLM agent reads a text summary of the campaign state together with the candidate points of each division, and it chooses the division.
+Each of the three strategies arrives at a balance of its own during the campaign, so we compare each one with the fixed strategy whose balance is closest to the balance it arrives at.
+
+% para: 5.5-P2
+% num: balance
+Across the three problems the rule-based strategy and GP-Hedge give between 4 and 12\% of their experiments to the exploratory acquisition function, so their markers in Fig.~\ref{fig:adaptive} lie at the end of each curve where the balance is low.
+% num: balance
+On the Fe-Co-Ni problem the rule-based strategy ends 0.001 below random allocation at 12\% exploration in final hypervolume, and neither this difference nor the difference in NLPD can be distinguished from seed-to-seed variation (Table~\ref{tab:adaptive-full}).
+Its final hypervolume on the other two problems cannot be distinguished from that of random allocation at 12\% exploration either.
+% num: balance
+On the refractory alloy problem it uses a balance of 7\% exploration, and its NLPD lies between the NLPD of exploitation only and the NLPD of random allocation at 12\% exploration, as its balance does.
+The final hypervolume of GP-Hedge cannot be distinguished from that of exploitation only on the two alloy problems.
+On the synthetic problem GP-Hedge ends above exploitation only in final hypervolume and with a lower NLPD, as random allocation at 12\% exploration does.
+When the rule-based strategy is run on the synthetic problem with the sequence of divisions that it chose under a different seed, the divisions cannot depend on the campaign they are applied to.
+The final hypervolume and the NLPD of this replayed sequence cannot be distinguished from those of the rule-based strategy itself.
+
+% para: 5.5-P3
+The LLM agent chooses a balance close to 50\% exploration on every problem (Fig.~\ref{fig:adaptive}).
+% num: steps
+It holds this balance throughout the campaign, because on every problem the percentage of its points that it gives to the exploratory acquisition function stays between 45\% and 55\% in every quarter of the campaign.
+The LLM agent therefore does not use the one placement that changes the end of a campaign in Fig.~\ref{fig:placement}, which is exploration in the first two batches of the synthetic problem.
+The fixed strategy closest to what the LLM agent does is random allocation at 50\% exploration.
+% num: agent
+On the Fe-Co-Ni problem the LLM agent ends at a final hypervolume of 0.855 against 0.849 for random allocation at 50\% exploration, and at an NLPD of 0.517 against 0.448.
+Neither difference can be distinguished from seed-to-seed variation, and the same is true of both measures on the refractory alloy problem and on the synthetic problem (Table~\ref{tab:adaptive-full}).
+
+% para: 5.5-P4
+The LLM agent and random allocation at 50\% exploration end at the same point, and the remaining differences concern how early in the campaign the hypervolume is gained.
+We measure this with the mean hypervolume over the campaign, which is higher when hypervolume is gained earlier (Section~\ref{sec:measures}).
+% num: agent
+On the refractory alloy problem the LLM agent reaches a mean hypervolume over the campaign of 0.837 against 0.825 for random allocation at 50\% exploration (Table~\ref{tab:adaptive-full}).
+This difference is just large enough to be distinguished from seed-to-seed variation, and the corresponding differences on the other two problems are not.
+Against the exploration-first schedule, which has the same balance of 50\% exploration, the LLM agent gains hypervolume earlier on both alloy problems.
+% num: agent
+Its mean hypervolume over the campaign is higher by 0.027 on the Fe-Co-Ni problem and by 0.073 on the refractory alloy problem.
+Both of these differences can be distinguished from seed-to-seed variation, and they follow from the delay that exploring first causes in Fig.~\ref{fig:placement}.
+In model accuracy the LLM agent gains nothing, because its NLPD is not lower than the NLPD of random allocation at 50\% exploration on any of the three problems.
+
+% caption: fig:adaptive
+\caption{Final hypervolume against final NLPD for the strategies that choose the balance from the campaign state. The first three panels repeat the curves of Fig.~\ref{fig:balance}, one panel per problem, with NLPD on the horizontal axis reversed so that a more accurate model is to the right. Each point on a curve is one fixed balance from exploitation only to exploration only, labelled with its percentage of exploration. The markers show the rule-based strategy, GP-Hedge and the LLM agent at the final hypervolume and NLPD that each one reaches. Error bars are standard errors over 25 seeds. The last panel shows the percentage of exploration that the LLM agent chooses in each quarter of the campaign. A marker above and to the right of a curve would mean a better outcome than a fixed balance gives, and no marker lies there. In the last panel, compare the four quarters with one another, which stay close to 50\%.}

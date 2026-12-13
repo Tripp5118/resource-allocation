@@ -1,0 +1,314 @@
+# Skeleton of the revised manuscript (2026-12-12)
+
+This file plans what each section and paragraph of the revised manuscript conveys, which figure shows it and
+which experiment supports it. Nothing here is manuscript text. The argument as a whole is in
+another planning document. The writing rules are in another planning document.
+
+
+## 1. The chain of four questions
+
+The paper does not state a hypothesis. The results section follows this chain, and each question is asked
+because of the answer to the one before.
+
+1. Before any decision-making is considered, does mixing exploitation and exploration in a campaign change
+   its final hypervolume and the accuracy of its surrogate model? Answer: yes. The two outcomes trade against
+   each other.
+2. Does the tradeoff between exploitation and exploration change between problems? Answer: yes.
+3. Within a problem, at a fixed balance between exploitation and exploration, does the outcome change with
+   when each is used? Answer: by 0.01 in final hypervolume at most on the two alloy problems. Yes on the synthetic problem, where exploring
+   first helps the optimizing acquisition function find sharp optima.
+4. Can a decision-maker that reasons over the current state of the campaign choose a next batch that improves
+   the end of the campaign? Answer: no. No feature or combination of features of the campaign state points to
+   a benefit at the end of the campaign. One kind of feature predicts the hypervolume change of the next
+   batch, and that does not carry to the end.
+
+## 2. Names used in the paper
+
+Each row gives the one name the paper uses, how the methods define it. The
+internal names never appear in the paper.
+
+| Name in the paper | Definition for the methods |
+|---|---|
+| optimizing acquisition function | Expected hypervolume improvement for a batch, in its logarithmic form. It selects points expected to enlarge the Pareto front. |
+| exploratory acquisition function | Integrated variance reduction. It selects points that most reduce the model's predictive variance averaged over the candidate pool. |
+| balance between exploitation and exploration | The percentage of a campaign's experiments chosen by the exploratory acquisition function, with the rest chosen by the optimizing one. "A balance of 25% exploration" is the only form used. The word "share" is not used. |
+| division of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. |
+| exploitation only | Every point is chosen by the optimizing acquisition function. |
+| exploration only | Every point is chosen by the exploratory acquisition function. |
+| random allocation at x% exploration | Each point is given to the exploratory acquisition function with probability x%, independently, from a seeded generator. |
+| exploration-first schedule | Both points exploratory in the first quarter of the campaign, one of each in the middle half, both optimizing in the last quarter. The balance is 50%. |
+| exploitation-first schedule | The same schedule in reverse order. |
+| initial-exploration schedule | Two batches with both points exploratory, then exploitation only. The balance is 5%. |
+| rule-based strategy | Fixed rules on recent outcomes. It explores after two exploitation-only batches add no Pareto point, gives one point to exploration when hypervolume gained per added point falls three times in a row, and otherwise exploits. |
+| GP-Hedge | The portfolio method of Hoffman and co-authors. Each division of a batch is credited with the hypervolume gain the model predicts for it, and a division is drawn with probability that grows with its credit. |
+| LLM agent | A large language model that receives a text summary of the campaign state and the candidate points of each division, and chooses the division. |
+| campaign state | Everything computable during a campaign from the evaluated points, their measured values and the fitted model. |
+| Fe-Co-Ni problem | The soft magnetic alloy problem of the submitted manuscript, with three objectives. |
+| refractory alloy problem | The refractory high-entropy alloy problem of the submitted manuscript, with two objectives. |
+| synthetic problem | A test function with narrow peaks, built so that optima are difficult to discover. |
+| generated problems | Problems drawn from a random generator, used only to test which features of the campaign state predict the effect of a division. |
+| budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, announced during a campaign. |
+| element stock limit | A fixed mass of each element available for the whole campaign. At level 1.0 the stock of an element equals the mass that the campaign's experiments would use if every sample had the average composition of the design space. Level 1.25 is 25% more. Each sample is 10 g. |
+| final hypervolume | Hypervolume of the evaluated Pareto front at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. |
+| negative log predictive density (NLPD) | The average negative log probability density the final model assigns to the true values over a fixed test set of compositions, in nats. The test set is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions on the Fe-Co-Ni problem. Lower is a more accurate model. |
+| surrogate model accuracy | The general term for how well the final model predicts the test set. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. |
+| tradeoff between hypervolume and model accuracy | The loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration. Defined at first use in section 5.2. The words "exchange" and "price" are not used for it. |
+| coverage of the 90% interval | The fraction of true values that fall inside the model's 90% predictive interval. A calibrated model gives 0.90. |
+| mean hypervolume over the campaign | The hypervolume ratio averaged over all iterations. It is higher when hypervolume is gained earlier. Secondary measure. |
+
+## 3. Experiments, the question each serves, and why it is in the paper
+
+| What was run | Question | What it lets the paper say | Where it is reported |
+|---|---|---|---|
+| Exploitation only, random allocation at 12, 25, 50 and 75% exploration, and exploration only, on the three problems | 1 and 2 | Final hypervolume and NLPD move in opposite directions as the balance shifts, and the rate differs by problem. | Main figure A |
+| Exploration-first and exploitation-first schedules against random allocation at 50% | 3 | At the same balance, order changes how early hypervolume is gained and not the final outcome on the alloy problems. | Main figure B |
+| Initial-exploration schedule against exploitation only and random allocation at 12% | 3 | On the synthetic problem exploring first raises final hypervolume, so the acquisition functions cooperate there. | Main figure B |
+| Rule-based strategy and GP-Hedge against random allocation at their own balance | 4 | Strategies that read the campaign state end where random allocation at the same balance ends. | Main figure C |
+| Rule-based strategy replayed with the decision sequence of another seed | 4 | The rule's decisions carry no information specific to the campaign they were made in. | Supplementary, one sentence in the text |
+| LLM agent against random allocation at 50% and the two schedules at 50% | 4 | The agent chooses a balance near 50% and ends where random allocation at 50% ends. | Main figure C |
+| Share of exploration chosen by the LLM agent in each quarter of the campaign | 4 | The agent holds the same balance throughout, so it does not use the one placement that question 3 found to matter. | Main figure C, one panel |
+| Every division of a batch played from the same campaign state, continued to the end, on 198 campaigns | 4 | The effect of a division is predictable for the next batch and not at the end, for any outcome. | Main figure D |
+| Best of the three divisions tried at a state against the best constant division, per problem | 4 | What one better decision could gain is no larger than the spread from random numbers alone on the alloy problems. | Main figure D, one panel |
+| Planted effects of known size passed through the same search | 4 | The search would have found an effect of a stated size, so the null result has a detection limit. | Supplementary |
+| The same search with an upper-confidence-bound explorer on 192 campaigns | 4 | The null result does not depend on the exploratory acquisition function. | One sentence in the text, rest supplementary |
+| A decision rule built from the best next-batch feature, run as a strategy | 4 | Acting on the only predictive feature does not beat a fixed balance. | Supplementary |
+| LASSO regression of outcomes on campaign features in the main campaigns | 4 | An independent search on the main campaigns finds the same. | Supplementary |
+| All strategies under a budget cut, a budget and time cut, and two element stock limits | 4 | A constraint that changes during the campaign does not give the adaptive strategies an advantage. | Main figure E, tables supplementary |
+| Optimizing acquisition function weighted by the cost of depleting stock | 4 | A strategy built for the stock limit does not separate from the others. | Supplementary |
+| The best strategy for each seed chosen after the campaign | 4 | Supplementary context on how much the strategies differ run by run. | Supplementary |
+| Joint entropy search as the only acquisition function | Referee 1, comment 3 | An information-based method run alone, as the referee asked. | Supplementary |
+| Mutual information against NLPD | Removal of mutual information | Mutual information does not track model accuracy, which is why it is removed. | Response letter, short supplementary note |
+| Checks of the Fe-Co-Ni ground truth model | Referee 2, comment 4 | The ground truth model's accuracy on held-out compositions. | Supplementary |
+| The LLM agent's prompt and the check of the predicted values shown in it | 4 | What the agent was given. | Appendix |
+| Analysis of the LLM agent's stated reasons | 4 | What the agent attended to. | Supplementary |
+
+Not in the paper: the earlier LLM runs on the old prompt, the runs with a second LLM, the single-seed enumeration of the first three batches, the screen for a change
+of target during the campaign, and all pilot runs.
+
+## 4. Figures
+
+The existing workflow figure is redrawn for one agent and two acquisition functions. The parity figure stays.
+The design-space figure gains a panel for the synthetic problem.
+
+**Figure A. Final hypervolume against final NLPD for each balance.** One panel per problem, with NLPD on the horizontal axis reversed so that a more accurate model is to the
+right, and final hypervolume on the vertical axis. Each point is one
+balance from exploitation only to exploration only, joined in order and labelled with its percentage, with
+standard errors on both axes. This curve is reused as the background of figures C and E.
+Reader should notice: moving along the curve trades hypervolume for model accuracy, the first steps are
+nearly flat in hypervolume, and the last step is nearly vertical. The three curves have different shapes.
+Caption tells the reader: on the two alloy panels, compare how far the curve falls between 0% and 25% with how
+far it falls between 75% and 100%. On the synthetic panel, look at where the 0% point lies relative to all the
+others.
+
+**Figure B. Placement at a fixed balance.** Top row: hypervolume against iteration for the exploration-first
+schedule, the exploitation-first schedule and random allocation at 50%, one panel per problem. Bottom row:
+the same for the initial-exploration schedule, exploitation only and random allocation at 12%.
+Reader should notice: on the alloy problems the curves separate in the middle of the campaign and meet at the
+end. On the synthetic problem the initial-exploration curve ends above the others.
+Caption tells the reader: look at the right edge of each panel, where the curves meet or do not.
+
+**Figure C. Strategies that choose the balance from the campaign state.** The curves of figure A with markers
+for the rule-based strategy, GP-Hedge and the LLM agent at the balance each one used. A last panel shows the
+percentage of exploration the LLM agent chose in each quarter of the campaign.
+Reader should notice: every marker lies on the curve within its error bars. The agent's balance is flat at
+about 50%.
+Caption tells the reader: a marker above and to the right of the curve would mean a better outcome than a
+fixed balance gives. None is there.
+
+**Figure D. What the campaign state predicts.** Left: the number of features whose correlation with the
+effect of a division is above the level reached by shuffled data in all three groups of problems, against the
+number of batches after the decision (next batch, 2, 4, 9, end of campaign), for hypervolume, NLPD and
+coverage. The thick line is the effect of giving one point of the batch to exploration, and the thin lines
+are the other two comparisons between divisions. Middle and right: for final hypervolume and for NLPD. Right: for each
+problem, the gain of the best of the three divisions tried over the best constant division at the end of the
+campaign, beside the gain that random numbers alone produce.
+Reader should notice: thousands of features pass for hypervolume and coverage at the next batch, a few tens
+for hypervolume two batches later, and none or one for any outcome from nine batches on. Almost none ever
+passes for NLPD.
+Caption tells the reader: a decision-maker can act only on a feature that still passes at the end of the
+campaign.
+
+**Figure E. The same comparison under constraints.** The layout of figure C for the budget cut and for one
+element stock limit, on the Fe-Co-Ni and refractory alloy problems.
+Reader should notice: the curves shift down and the markers stay on them.
+
+## 5. Results
+
+Each paragraph entry has four parts. Knows: what the reader already has. Learns: the one thing the paragraph
+delivers. Evidence: the figure and the numbers. Leaves open: what the next paragraph takes up.
+
+### 5.1 Design space and objective space structure
+
+Kept from the submitted manuscript. One paragraph is added for the synthetic problem.
+
+- Knows: the two alloy problems. Learns: the synthetic problem has narrow peaks that a model built from few
+  points misses, which is why it is included. Evidence: the new panel of the design-space figure. Leaves
+  open: how campaigns behave on the three problems.
+
+### 5.2 Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy
+
+- P1. Knows: the two acquisition functions and the six balances from the methods. Learns: exploration only
+  ends with the lowest hypervolume on the two alloy problems, by a wide margin. On the synthetic problem its
+  mean is lowest but is not distinguishable from exploitation only. The paragraph says both.
+  Evidence: figure A, right end of each curve. Fe-Co-Ni 0.775 against 0.859 for exploitation only.
+  Leaves open: what a balance between the two ends does.
+- P2. Knows: the ends of the curve. Learns: on Fe-Co-Ni, up to 25% exploration leaves final hypervolume
+  unchanged and lowers NLPD from 0.84 to 0.62. The step from 25% to 50% lowers NLPD further and its
+  hypervolume change cannot be distinguished from seed-to-seed variation. Each step beyond 50% costs more
+  hypervolume and buys less accuracy, and the last step buys none. Evidence: figure A, Fe-Co-Ni panel, with the paired steps in a
+  supplementary table. Leaves open: whether the same holds on the other problems.
+- P3. Knows: the shape on Fe-Co-Ni. Learns: the balance is a choice between two outcomes, and no balance is
+  best for both. This paragraph defines the tradeoff. It gives no per-problem positions, which belong to
+  5.3. Evidence: figure A, all panels. Leaves open: whether the exchange is the same everywhere.
+
+### 5.3 Variation of the tradeoff between hypervolume and model accuracy across problems
+
+- P1. Knows: the Fe-Co-Ni curve. Learns: on the refractory alloy problem every step costs hypervolume from
+  the first, 0.972 to 0.962 at 25%, and exploration only loses 23%. NLPD falls at
+  every step, so accuracy is gained as hypervolume is lost. The first step alone, to 12%, is not distinguishable
+  from seed-to-seed variation in hypervolume, and the change to 25% is. Evidence: figure A, refractory panel.
+  Leaves open: the synthetic problem.
+- P2. Knows: both alloy curves fall from the start. Learns: on the synthetic problem exploitation only gives
+  a model that fails, with NLPD near 21, and a balance of 12% exploration gives the highest hypervolume, 0.582
+  against 0.516. Evidence: figure A, synthetic panel. The paper states that the hypervolume difference is
+  within about two standard errors. Leaves open: why exploration helps hypervolume here, which the next
+  subsection answers.
+- P3. Knows: three different curves. Learns: the best balance for hypervolume and the size of the tradeoff
+  both depend on the problem, and a low to moderate balance costs little hypervolume on all three.
+  Evidence: figure A. Leaves open: whether the order of exploration and exploitation matters once the balance
+  is fixed.
+
+### 5.4 Effect of the placement of exploration and exploitation within a campaign
+
+- P1. Knows: outcomes at 50% with random placement. Learns: on the alloy problems, exploring first or last
+  at 50% ends within about 0.01 in hypervolume with the same NLPD. That 0.01 cannot be distinguished from
+  seed-to-seed variation on the Fe-Co-Ni problem and can on the refractory alloy problem, where it favours
+  exploring first. Neither order differs from random placement by more. Exploring first delays the gain in
+  hypervolume. Evidence: figure B, top row. Leaves open: whether any placement changes the end.
+- P2. Knows: placement did not change the end at 50%. Learns: on the synthetic problem two exploration-only
+  batches followed by exploitation only end at 0.681, against 0.516 for exploitation only and 0.582 for a
+  balance of 12% exploration placed at random. On the alloy problems the same schedule ends where exploitation only ends.
+  Evidence: figure B, bottom row. Leaves open: why the synthetic problem differs.
+- P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover, and the
+  optimizing acquisition function cannot propose points near a peak the model has not located. Early
+  exploration locates them. The paper states that this schedule was not tuned and other lengths of initial
+  exploration were not tested. Evidence: figure B and the design-space figure. Our data show the effect and
+  the problem's structure, so this explanation is allowed in the results. Leaves open: whether a
+  decision-maker can find such moments from the campaign state.
+
+### 5.5 Performance of strategies that choose the balance from the campaign state
+
+- P1. Knows: balance sets the outcome and placement matters on one problem. Learns: what each adaptive
+  strategy reads and how it decides, in one or two sentences each, with the methods holding the detail.
+  Evidence: methods. Leaves open: where each one ends.
+- P2. Knows: the three strategies. Learns: the rule-based strategy and GP-Hedge explore 4 to 12% of the time
+  and end on the curve of figure A at that balance, in hypervolume and NLPD. Replaying the rule's decisions
+  from another seed gives the same outcome. Evidence: figure C and a supplementary table. Leaves open: the
+  LLM agent.
+- P3. Knows: the non-LLM strategies sit on the curve. Learns: the LLM agent chooses close to 50% exploration
+  on every problem and in every quarter of the campaign, and ends where random allocation at 50% ends.
+  Evidence: figure C including the quarter panel. Fe-Co-Ni hypervolume 0.855 against 0.849 and NLPD 0.517
+  against 0.448, neither difference beyond seed-to-seed variation. Leaves open: the small differences.
+- P4. Knows: the agent sits on the curve. Learns: the differences that do appear. On the refractory alloy
+  problem the agent gains hypervolume slightly earlier than random allocation at 50%. Against the
+  exploration-first schedule at the same balance it gains hypervolume earlier on both alloy problems. Its NLPD
+  is not better than random allocation at 50% anywhere. Evidence: figure C and a supplementary table. Leaves
+  open: why reading the state adds so little, which the next subsection tests.
+
+### 5.6 Predictability of the effect of an allocation decision from the campaign state
+
+- P1. Knows: adaptive strategies end on the curve. Learns: the test. From the same campaign state, each of
+  the three divisions of the next batch is played and the campaign is continued, on the three problems and on
+  generated problems. The features are every quantity a decision-maker could compute from the evaluated data
+  and the model, with their histories and pairwise combinations. Evidence: methods and the supplementary list
+  of features. Leaves open: what the features predict.
+- P2. Knows: the test. Learns: features that measure how much hypervolume the optimizing acquisition function
+  expects predict the hypervolume cost of an exploratory point in the next batch. The prediction weakens at
+  two and four batches and is gone at nine batches and at the end. Evidence: figure D, left. Leaves open: the
+  model accuracy outcomes.
+- P3. Knows: hypervolume is predictable only briefly. Learns: for NLPD no feature predicts the effect of a
+  division at any distance. For coverage, features pass for the next batch only, weakly, and not consistently on
+  the three named problems. The search recovers planted effects of a stated size, so these are not failures to
+  detect.
+  Evidence: figure D, left, and the supplementary detection-limit table. Leaves open: how much there was to
+  gain.
+- P4. Knows: nothing predicts the end. Learns: on the Fe-Co-Ni problem the best of the three divisions tried
+  gains 0.006 in final hypervolume over the best constant division, and two repeats that differ only in
+  random numbers differ by more. The synthetic problem shows the largest value, 0.022. The paper states that
+  this compares single decisions and is not a bound over all sequences of decisions. Evidence: figure D,
+  right. Leaves open: whether the choice of exploratory acquisition function matters.
+- P5. Knows: the result for integrated variance reduction. Learns: the same search with an
+  upper-confidence-bound explorer gives the same result. Evidence: supplementary figure. Leaves open:
+  constraints.
+
+### 5.7 Effects of budget and stock constraints on strategy performance
+
+- P1. Knows: no advantage without constraints. Learns: why constraints are tested. A cut or a stock limit
+  changes during the campaign and is visible to the decision-maker, so it is the case most favourable to
+  adapting. Evidence: methods. Leaves open: the result.
+- P2. Knows: the reason for the test. Learns: under a budget cut and under stock limits hypervolume is lower
+  for every strategy, and the adaptive strategies and the LLM agent remain on the curve of fixed balances.
+  Evidence: figure E and supplementary tables. Leaves open: nothing. The discussion follows.
+
+## 6. Changes to the title, abstract, introduction, methods and appendix
+
+| Part | Action | Reason |
+|---|---|---|
+| Title | Keep. | It names what is tested and states no outcome. |
+| Abstract | Keep the first four sentences on motivation. Rewrite the sentences on problems, strategies and results. | They report mutual information, two agents and an advantage for adaptive strategies. |
+| Introduction, background paragraphs | Keep. Add a short paragraph on adaptive selection among acquisition functions and LLM agents in Bayesian optimization. | Context for testing allocation, without a stated expectation. |
+| Introduction, citation of De Ath and co-authors | Correct. | It is cited for the opposite of its conclusion, which is that mostly greedy selection with occasional exploration works best. |
+| Introduction, last two paragraphs | Rewrite to say what the paper tests and in what order. | The chain of four questions. |
+| Methods, test problems | Keep. Add the synthetic problem and the generated problems. | Figures A to D. |
+| Methods, ground truth models | Keep. | Unchanged. |
+| Methods, optimization engine | Replace the model, batch size and acquisition function descriptions. | One Gaussian process per objective, batches of two, integrated variance reduction. |
+| Methods, resource allocation layer | Replace. | The decision is now the division of a batch of two. Mutual information is removed. |
+| Methods, strategies | Replace with the strategies of the name table. | Figures A to C. |
+| Methods, new subsection on outcome measures | Add final hypervolume, NLPD, coverage and mean hypervolume over the campaign. | All figures. |
+| Methods, new subsection on the test of predictability | Add the branching procedure, the feature families, the shuffled-data level and the planted effects. | Figure D. |
+| Methods, experimental design and its table | Replace. Add stock limits. Remove the time-only cut if no figure uses it. | Figure E. |
+| Results | Replace with section 5. | |
+| Discussion and conclusion | Replace with section 7 after review. | |
+| Appendix, ground truth construction | Keep. Add the held-out checks of the Fe-Co-Ni model. | Referee 2, comment 4. |
+| Appendix, prompts | Replace the two earlier prompts with the one prompt used. | Figure C. |
+| Appendix, supplementary results | Remove the mutual information table. Add the items marked supplementary in section 3, including the full list of features. | Figures A to E. |
+
+## 7. Discussion and conclusion (provisional until the results skeleton is reviewed)
+
+What I have read myself: the abstract, introduction, results and discussion of Sinha and co-authors (2026).
+The abstract, method, experimental setup, main results, ablations and conclusion of Ngo and co-authors (2026).
+The abstracts only of Hoffman and co-authors (2011) and De Ath and co-authors (2021). Nothing below goes
+further than those parts support.
+
+- D1. What the results establish, in three statements taken from sections 5.2 to 5.6.
+- D2. Two conditions for an adaptive decision-maker to help. The right balance or order is not known before
+  the campaign. The campaign state carries a signal about the end of the campaign that the decision-maker can
+  act on at each step. On our problems the first holds weakly, because a low to moderate balance is close to
+  best everywhere, and the second does not hold.
+- D3. Comparison with Sinha and co-authors. Their problems are constrained. No fixed acquisition function
+  does well on both feasible count and feasible hypervolume, the best one differs by problem, and two fixed
+  choices find no feasible alloy in their alloy study. Their adaptive controllers stay close to the best fixed
+  choice on both measures. Their text says hypervolume cannot grow until feasible points are found. Both
+  conditions of D2 hold there: the wrong fixed choice is costly, and whether feasible points have been found
+  is known at every step. Their bandit and their LLM perform alike, which fits a signal simple enough for a
+  bandit to use.
+- D4. Comparison with Ngo and co-authors. One objective, one point per iteration, twelve acquisition
+  functions, and performance measured as the area under the regret curve over 50 problems. A fixed acquisition
+  function ranks from first to thirty-fifth depending on the problem, so the first condition holds strongly.
+  Their LLM beats random selection among acquisition functions, which ours does not. The paper lists the
+  differences in setup and does not claim which one explains the difference.
+- D5. Agreement with De Ath and co-authors on hypervolume: mostly greedy selection with occasional
+  exploration. To be written only after the paper is read past its abstract.
+- D6. Model accuracy as an objective of its own. When the model is a product of the campaign, the balance is a
+  choice made before the campaign from a curve like figure A. The paper says this choice belongs to the
+  person running the campaign.
+- D7. What the LLM agent did. It chose one point of each kind in nearly every batch and gave reasons about
+  model reliability. The supplementary analysis of its reasons supports this paragraph. This answers
+  referee 1, comment 1.
+- D8. Limits. Three problems. Batches of two. Two exploratory acquisition functions. Features drawn from a
+  defined set. Single decisions branched, not all sequences. One surrogate model type.
+
+Conclusion, three statements: the balance sets hypervolume and model accuracy. Placement matters where optima
+are difficult to discover. Adaptive choice of the balance, including by an LLM, added nothing on these
+problems because the campaign state carries no signal about the end of the campaign, and it is expected to
+help where the two conditions of D2 hold.

@@ -19,7 +19,7 @@ because of the answer to the one before.
    each other.
 2. Does the tradeoff between exploitation and exploration change between problems? Answer: yes.
 3. Within a problem, at a fixed balance between exploitation and exploration, does the outcome change with
-   when each is used? Answer: no on the two alloy problems. Yes on the synthetic problem, where exploring
+   when each is used? Answer: by 0.01 in final hypervolume at most on the two alloy problems. Yes on the synthetic problem, where exploring
    first helps the optimizing acquisition function find sharp optima.
 4. Can a decision-maker that reasons over the current state of the campaign choose a next batch that improves
    the end of the campaign? Answer: no. No feature or combination of features of the campaign state points to
@@ -54,8 +54,8 @@ internal names never appear in the paper.
 | budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, announced during a campaign. | BUDGET, DUAL |
 | element stock limit | A fixed mass of each element available for the whole campaign. At level 1.0 the stock of an element equals the mass that the campaign's experiments would use if every sample had the average composition of the design space. Level 1.25 is 25% more. Each sample is 10 g. | stock 1.0x, 1.25x |
 | final hypervolume | Hypervolume of the evaluated Pareto front at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. | HV, HV ratio |
-| negative log predictive density (NLPD) | The average negative log probability the final model assigns to the true values over the candidate pool, in nats. Lower is a more accurate model. | NLPD |
-| surrogate model accuracy | The general term for how well the final model predicts the candidate pool. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. | (none) |
+| negative log predictive density (NLPD) | The average negative log probability density the final model assigns to the true values over a fixed test set of compositions, in nats. The test set is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions on the Fe-Co-Ni problem. Lower is a more accurate model. | NLPD |
+| surrogate model accuracy | The general term for how well the final model predicts the test set. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. | (none) |
 | tradeoff between hypervolume and model accuracy | The loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration. Defined at first use in section 5.2. The words "exchange" and "price" are not used for it. | (none) |
 | coverage of the 90% interval | The fraction of true values that fall inside the model's 90% predictive interval. A calibrated model gives 0.90. | cov90 |
 | mean hypervolume over the campaign | The hypervolume ratio averaged over all iterations. It is higher when hypervolume is gained earlier. Secondary measure. | speed |
@@ -115,22 +115,25 @@ Script: new, from the convergence logs.
 
 **Figure C. Strategies that choose the balance from the campaign state.** The curves of figure A with markers
 for the rule-based strategy, GP-Hedge and the LLM agent at the balance each one used. A last panel shows the
-LLM agent's share of exploration in each quarter of the campaign.
+percentage of exploration the LLM agent chose in each quarter of the campaign.
 Reader should notice: every marker lies on the curve within its error bars. The agent's balance is flat at
 about 50%.
 Caption tells the reader: a marker above and to the right of the curve would mean a better outcome than a
 fixed balance gives. None is there.
 Script: adapt `analysis/summary_figures.py` and `analysis/storyline_checks.py`.
 
-**Figure D. What the campaign state predicts.** Left: the largest correlation between any feature and the
-effect of a division, against the number of batches after the decision (next batch, 2, 4, 9, end of
-campaign), with the level reached by shuffled data, for hypervolume, NLPD and coverage. Right: for each
+**Figure D. What the campaign state predicts.** Left: the number of features whose correlation with the
+effect of a division is above the level reached by shuffled data in all three groups of problems, against the
+number of batches after the decision (next batch, 2, 4, 9, end of campaign), for hypervolume, NLPD and
+coverage. The thick line is the effect of giving one point of the batch to exploration, and the thin lines
+are the other two comparisons between divisions. Middle and right: for final hypervolume and for NLPD. Right: for each
 problem, the gain of the best of the three divisions tried over the best constant division at the end of the
 campaign, beside the gain that random numbers alone produce.
-Reader should notice: the hypervolume line starts above the shuffled level and falls to it. The NLPD and
-coverage lines never leave it.
-Caption tells the reader: a decision-maker can act only on what stays above the shuffled level at the end of
-the campaign.
+Reader should notice: thousands of features pass for hypervolume and coverage at the next batch, a few tens
+for hypervolume two batches later, and none or one for any outcome from nine batches on. Almost none ever
+passes for NLPD.
+Caption tells the reader: a decision-maker can act only on a feature that still passes at the end of the
+campaign.
 Script: new, from `figures/testbed/search_targets.csv`.
 
 **Figure E. The same comparison under constraints.** The layout of figure C for the budget cut and for one
@@ -157,10 +160,11 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   ends with the lowest hypervolume on the two alloy problems, by a wide margin. On the synthetic problem its
   mean is lowest but is not distinguishable from exploitation only. The paragraph says both.
   Evidence: figure A, right end of each curve. Fe-Co-Ni 0.775 against 0.859 for exploitation only.
-  Leaves open: what a partial share of exploration does.
+  Leaves open: what a balance between the two ends does.
 - P2. Knows: the ends of the curve. Learns: on Fe-Co-Ni, up to 25% exploration leaves final hypervolume
-  unchanged and lowers NLPD from 0.84 to 0.62. Beyond 50% each step costs more hypervolume and buys less
-  accuracy, and the last step buys none. Evidence: figure A, Fe-Co-Ni panel, with the paired steps in a
+  unchanged and lowers NLPD from 0.84 to 0.62. The step from 25% to 50% lowers NLPD further and its
+  hypervolume change cannot be distinguished from seed-to-seed variation. Each step beyond 50% costs more
+  hypervolume and buys less accuracy, and the last step buys none. Evidence: figure A, Fe-Co-Ni panel, with the paired steps in a
   supplementary table. Leaves open: whether the same holds on the other problems.
 - P3. Knows: the shape on Fe-Co-Ni. Learns: the balance is a choice between two outcomes, and no balance is
   best for both. This paragraph defines the tradeoff. It gives no per-problem positions, which belong to
@@ -169,14 +173,16 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
 ### 5.3 Variation of the tradeoff between hypervolume and model accuracy across problems
 
 - P1. Knows: the Fe-Co-Ni curve. Learns: on the refractory alloy problem every step costs hypervolume from
-  the first, 0.972 to 0.962 at 25%, and exploration only loses 23%. Evidence: figure A, refractory panel.
+  the first, 0.972 to 0.962 at 25%, and exploration only loses 23%. NLPD falls at
+  every step, so accuracy is gained as hypervolume is lost. The first step alone, to 12%, is not distinguishable
+  from seed-to-seed variation in hypervolume, and the change to 25% is. Evidence: figure A, refractory panel.
   Leaves open: the synthetic problem.
 - P2. Knows: both alloy curves fall from the start. Learns: on the synthetic problem exploitation only gives
-  a model that fails, with NLPD near 21, and a 12% share of exploration gives the highest hypervolume, 0.582
+  a model that fails, with NLPD near 21, and a balance of 12% exploration gives the highest hypervolume, 0.582
   against 0.516. Evidence: figure A, synthetic panel. The paper states that the hypervolume difference is
   within about two standard errors. Leaves open: why exploration helps hypervolume here, which the next
   subsection answers.
-- P3. Knows: three different curves. Learns: the best balance for hypervolume and the price of model accuracy
+- P3. Knows: three different curves. Learns: the best balance for hypervolume and the size of the tradeoff
   both depend on the problem, and a low to moderate balance costs little hypervolume on all three.
   Evidence: figure A. Leaves open: whether the order of exploration and exploitation matters once the balance
   is fixed.
@@ -184,11 +190,13 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
 ### 5.4 Effect of the placement of exploration and exploitation within a campaign
 
 - P1. Knows: outcomes at 50% with random placement. Learns: on the alloy problems, exploring first or last
-  at 50% ends within about 0.01 in hypervolume with the same NLPD. Exploring first delays the gain in
+  at 50% ends within about 0.01 in hypervolume with the same NLPD. That 0.01 cannot be distinguished from
+  seed-to-seed variation on the Fe-Co-Ni problem and can on the refractory alloy problem, where it favours
+  exploring first. Neither order differs from random placement by more. Exploring first delays the gain in
   hypervolume. Evidence: figure B, top row. Leaves open: whether any placement changes the end.
 - P2. Knows: placement did not change the end at 50%. Learns: on the synthetic problem two exploration-only
   batches followed by exploitation only end at 0.681, against 0.516 for exploitation only and 0.582 for a
-  12% share placed at random. On the alloy problems the same schedule ends where exploitation only ends.
+  balance of 12% exploration placed at random. On the alloy problems the same schedule ends where exploitation only ends.
   Evidence: figure B, bottom row. Leaves open: why the synthetic problem differs.
 - P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover, and the
   optimizing acquisition function cannot propose points near a peak the model has not located. Early
@@ -227,8 +235,10 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   expects predict the hypervolume cost of an exploratory point in the next batch. The prediction weakens at
   two and four batches and is gone at nine batches and at the end. Evidence: figure D, left. Leaves open: the
   model accuracy outcomes.
-- P3. Knows: hypervolume is predictable only briefly. Learns: for NLPD and coverage no feature predicts the
-  effect of a division at any distance, although the search recovers planted effects of a stated size.
+- P3. Knows: hypervolume is predictable only briefly. Learns: for NLPD no feature predicts the effect of a
+  division at any distance. For coverage, features pass for the next batch only, weakly, and not consistently on
+  the three named problems. The search recovers planted effects of a stated size, so these are not failures to
+  detect.
   Evidence: figure D, left, and the supplementary detection-limit table. Leaves open: how much there was to
   gain.
 - P4. Knows: nothing predicts the end. Learns: on the Fe-Co-Ni problem the best of the three divisions tried
