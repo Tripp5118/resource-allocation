@@ -12,7 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 D = REPO / "paper/drafts"
 OUT = D / "full"
-PARTS = ["v2/introduction", "v2/methods", "v2/5.1", "v2/5.2", "v2/5.3", "v2/5.4", "v2/5.5", "v2/discussion", "v2/conclusion"]
+PARTS = ["v4/introduction", "v4/methods", "v4/5.1", "v4/5.2", "v4/5.3", "v4/5.4", "v4/5.5", "v4/discussion", "v4/conclusion"]
 FIG = {"fig:balance": "fig_balance.pdf", "fig:placement": "fig_placement.pdf", "fig:adaptive": "fig_adaptive.pdf",
        "fig:predict": "fig_predict.pdf"}
 PROMPT = REPO.parent / "resource-allocation-agent/prompts/agent_split.md"
@@ -46,7 +46,7 @@ def main():
 """
     old = (REPO / "paper/00_abstract.tex").read_text()
     title = re.search(r"\\title\{(.*?)\}\s*\n", old, re.S).group(1)
-    abstract = "\n".join(l for l in (D / "v2/abstract.tex").read_text().splitlines() if not l.startswith("%")).strip()
+    abstract = "\n".join(l for l in (D / "v4/abstract.tex").read_text().splitlines() if not l.startswith("%")).strip()
     front = (f"\\title{{{title}\\\\[4pt]\\large Revised draft assembled from section drafts, reading copy}}\n\\author{{}}\\date{{\\today}}\n"
              f"\\maketitle\n\\begin{{abstract}}\n{abstract}\n\\end{{abstract}}")
     body = [front, "\\linenumbers"]
@@ -59,13 +59,13 @@ def main():
     for s in ["05_statements", "06_acknowledgement"]:
         body.append((REPO / f"paper/{s}.tex").read_text())
     body.append("\\nolinenumbers\n\\bibliography{../../mybibfile,../../extra}\n\\appendix")
-    app = D / "v2/appendix.tex"
+    app = D / "v4/appendix.tex"
     if app.exists():
         a = app.read_text()
         a = re.sub(r"\\input\{supp/(\w+)\}", lambda m: (D / f"supp/{m.group(1)}.tex").read_text(), a)
         a = a.replace("% INSERT PROMPT HERE", "\\begin{lstlisting}[basicstyle=\\scriptsize\\ttfamily,breaklines=true,columns=fullflexible]\n"
                       + PROMPT.read_text() + "\\end{lstlisting}")
-        a = a.replace("\\label{app:truth_checks}", "\\label{app:truth_checks}\n\\begin{figure}[htbp]\n\\centering\n"
+        a = a.replace("\\label{app:truth_datasets}", "\\label{app:truth_datasets}\n\\begin{figure}[htbp]\n\\centering\n"
                       "\\includegraphics[width=0.8\\linewidth]{figures/fig_measured_imputed.png}\n"
                       "\\caption{Distributions of measured and imputed property values in the data behind the Fe-Co-Ni ground truth model.}"
                       "\n\\label{fig:measured-imputed}\n\\end{figure}", 1)

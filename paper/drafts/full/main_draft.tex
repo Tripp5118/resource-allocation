@@ -17,14 +17,14 @@
 \author{}\date{\today}
 \maketitle
 \begin{abstract}
-The discovery of advanced materials is constrained by the high time and monetary costs of synthesis, processing, and characterization. Experiments are expensive and design spaces are large. A batch multi-objective Bayesian optimization campaign can divide its experiments between an acquisition function that optimizes the objectives, which we call exploitation, and one that improves its surrogate model, which we call exploration. We test how to set this balance between exploitation and exploration. On two alloy design problems and a synthetic problem we compare fixed balances, schedules that place exploration early or late, and strategies that divide each batch from the current data and model, including a large language model agent. We repeat the comparison under budget cuts and limits on the stock of each element. The balance sets both final hypervolume and the accuracy of the final surrogate model, and the tradeoff between the two differs by problem.
-On the Fe-Co-Ni problem, a balance of 25\% exploration lowers the model's negative log predictive density from 0.84 to 0.62 with no distinguishable loss of final hypervolume. The placement of exploration changes final hypervolume most on the synthetic problem, where two initial exploratory batches raise it above that of exploitation only.
-The strategies that use the data and model, the agent included, do not end better than the fixed balance nearest their own, and final hypervolume differs distinguishably in 3 of 39 comparisons. On these problems, no feature we search predicts the effect of a batch's division on the end of the campaign.
+The discovery of advanced materials is constrained by the high time and monetary costs of synthesis, processing, and characterization, and design spaces are large. A batch multi-objective Bayesian optimization campaign can divide its experiments between an acquisition function that optimizes the objectives, which we call exploitation, and one that improves its surrogate model, which we call exploration. We test how to set this balance between exploitation and exploration. On two alloy problems and a synthetic problem we compare fixed balances, schedules that place exploration early or late, and strategies that divide each batch using the current data and model, including a large language model agent. We repeat the comparison under budget cuts and element stock limits. The balance sets both final hypervolume and the accuracy of the surrogate model, and the tradeoff between the two differs by problem.
+On the Fe-Co-Ni problem, a balance of 25\% exploration improves the model's negative log predictive density from 0.84 to 0.62 with no distinguishable loss of final hypervolume. The placement of exploration changes final hypervolume most on the synthetic problem, where two initial exploratory batches raise it above its value without exploration. The strategies that use the data and model, the agent included, do not end better than the fixed balance nearest the one they choose.
+Final hypervolume differs distinguishably in 3 of 39 such comparisons, about what chance gives. No feature of the data and model that we search predicts how the division of a batch changes the end of the campaign.
 \end{abstract}
 
 \linenumbers
 
-% ===== v2/introduction
+% ===== v4/introduction
 \section{Introduction}
 
 Conventional experimentation in materials discovery and chemical sciences remains slow and resource-intensive, relying on sequential cycles of human intuition, hypothesis-driven testing, and trial-and-error optimization. As a result, the pace of discovery often falls short of the growing demand for advanced materials and sustainable chemical processes \cite{lee2026toward, bayley2024autonomous}. In response, self-driving labs (SDLs) and materials acceleration platforms (MAPs) have emerged as a form of accelerated scientific discovery, integrating automation, artificial intelligence (AI), and algorithmic decision-making into closed-loop workflows to perform autonomous experiments with minimal human intervention \cite{lee2026toward, bayley2024autonomous, hickman2023self, hase2019next}. Within these systems, AI models are continuously updated using real-time experimental feedback to capture the behavior of the underlying system and guide the selection of subsequent experiments \cite{flores2020materials,roch2020chemos, sim2024chemos}. This closed-loop cycle, composed of experimentation, measurement, model refinement, and decision-making, enables data-efficient progress toward predefined objectives such as discovering new materials \cite{szymanski2023autonomous}, optimizing functional properties \cite{macleod2020self}, or improving reaction performance \cite{burger2020mobile}. In addition, the effectiveness of SDLs depends on the design, coordination, and adaptability of the overall experimental workflow \cite{hysmith2024future}.
@@ -33,34 +33,34 @@ Active learning has consequently become a central algorithmic component of SDLs,
 
 Recent studies have applied and benchmarked BO and MOBO across diverse discovery tasks, including multi-property materials design \cite{liang2021benchmarking,wang2022benchmarking,arroyave2022perspective,adesiji2026benchmarking, desimpel2026bayesian, padhy2024experimentally}. In practice, these approaches are typically deployed in sequential or batched settings. In batched settings multiple experiments are proposed at each iteration to improve throughput, further increasing the complexity of decision-making.
 
-In these deployments the acquisition strategy is commonly chosen before the campaign begins and is then held fixed or tuned by hand. Such approaches implicitly assume stable experimental conditions and consistent objectives, whereas real-world experimental campaigns are often subject to changing constraints, including evolving design goals, limited budgets, and time-critical decisions. Under these conditions, the optimal balance between exploration and exploitation is inherently non-stationary, and fixed strategies can lead to inefficient allocation of experimental effort \cite{hoffman2011portfolio}. While BO provides statistically grounded mechanisms for selecting candidate experiments, it does not explicitly address the higher-level problem of adaptive policy selection, i.e., determining how the exploration-exploitation trade-off should evolve throughout the course of a campaign. This limitation can be viewed as a separation between local decision-making, governed by acquisition functions, and global decision-making, which governs how experimental effort is allocated over time \cite{armesto2023acquisition}. The absence of mechanisms to bridge this separation becomes particularly pronounced in batched and multi-objective settings, where trade-offs must be managed across competing objectives, parallel experimental allocations, and finite resource budgets~\cite{Daulton2020}.
+In these deployments the acquisition strategy is commonly chosen before the campaign begins and is then held fixed or tuned by hand. Such approaches implicitly assume stable experimental conditions and consistent objectives, whereas real-world experimental campaigns are often subject to changing constraints, including evolving design goals, limited budgets, and time-critical decisions. Under these conditions, the optimal balance between exploration and exploitation is inherently non-stationary, and fixed strategies can lead to inefficient allocation of experimental effort \cite{hoffman2011portfolio}. While BO provides statistically grounded mechanisms for selecting candidate experiments, it does not explicitly address the higher-level problem of adaptive strategy selection, i.e., determining how the exploration-exploitation trade-off should evolve throughout the course of a campaign. This limitation can be viewed as a separation between local decision-making, governed by acquisition functions, and global decision-making, which governs how experimental effort is allocated over time \cite{armesto2023acquisition}. The absence of mechanisms to bridge this separation becomes particularly pronounced in batched and multi-objective settings, where trade-offs must be managed across competing objectives, parallel experimental allocations, and finite resource budgets~\cite{Daulton2020}.
 
 In parallel with these developments, large language models (LLMs) have rapidly gained traction in chemical and materials research, primarily as interfaces for arduous tasks such as literature mining and knowledge extraction, planning, and tool-mediated assistance \cite{lei2024materials,jablonka202314,ramos2025review, jiang2025applications,dagdelen2024structured,katzer2025towards}. However, cautious assessments suggest that generic LLMs are not yet reliable domain reasoners and that effective deployment requires stronger grounding in domain-specific data, multimodal inputs, and structured interaction with expert tools \cite{miret2025enabling}. This perspective is supported by systems such as ChemCrow \cite{m2024augmenting}, which show that LLMs become substantially more useful when orchestrating search, safety, molecular, and reaction tools. CLAIRify \cite{yoshikawa2023large} and Coscientist \cite{boiko2023autonomous} show that language models can already participate in planning and execution layers of closed research workflows. Collectively, these studies suggest that LLMs are most effective as domain-aware coordinators that integrate prior knowledge, computational tools, laboratory systems, and human intent. This, in turn, raises the question of whether such systems can be extended to play structured roles in experimental decision-making.
 
-In this context, a more concrete question is whether an LLM agent can dynamically manage a BO experiment, much like a human experimenter. Motivated by this perspective, recent work has begun to explore the role of LLMs in BO. For example, in chemistry, BoChemian \cite{rankovic2023bochemian} uses LLM embeddings of textual reaction procedures as feature representations for BO, whereas Kristiadi \etal \cite{kristiadi2024sober} takes a more cautious view in the discovery of molecular materials, showing that LLM-derived representations aid principled BO only when the underlying model is specific to the chemistry or adapted with domain data. In more general BO settings, LLAMBO \cite{liu2024large} uses natural-language descriptions of prior evaluations for zero-shot warm starting, surrogate enhancement, and candidate sampling, showing the potential of language-based priors to influence early-stage search. 
+In this context, a more concrete question is whether an LLM agent can dynamically manage a BO experiment, much like a human experimenter. Motivated by this perspective, recent work has begun to explore the role of LLMs in BO. For example, in chemistry, BoChemian \cite{rankovic2023bochemian} uses LLM embeddings of textual reaction procedures as feature representations for BO, whereas Kristiadi \etal \cite{kristiadi2024sober} takes a more cautious view in the discovery of molecular materials, showing that LLM-derived representations aid BO only when the underlying model is specific to the chemistry or adapted with domain data. In more general BO settings, LLAMBO \cite{liu2024large} uses natural-language descriptions of prior evaluations for zero-shot warm starting, surrogate enhancement, and candidate sampling, showing the potential of language-based priors to influence early-stage search. 
 
-More recent work has shifted from end-to-end proposal generation toward higher-level control. Gupta \emph{et al.} \cite{gupta2025llms} show that the open-source instruction-tuned LLM agents they evaluate are largely insensitive to experimental feedback and are consistently outperformed by linear bandits and Gaussian-process-based methods, motivating hybrid frameworks that separate prior-based reasoning from posterior-updating acquisition policies. In contrast, LMABO \cite{ngo2026adaptive} uses an LLM as a zero-shot strategist that selects among acquisition functions based on structured summaries of the optimization state, suggesting a more constrained and potentially more effective role for LLMs in guiding optimization. Their setting has a single objective and one point per iteration, and they report a lower area under the regret curve than the best fixed acquisition function. A fixed acquisition function ranks between first and thirty-fifth depending on the problem, and their LLM does better than random selection.
+More recent work has shifted from end-to-end proposal generation toward higher-level control. Gupta \emph{et al.} \cite{gupta2025llms} show that the open-source instruction-tuned LLM agents they evaluate are largely insensitive to experimental feedback and are consistently outperformed by linear bandits and Gaussian-process-based methods, motivating hybrid frameworks that separate prior-based reasoning from posterior-updating acquisition strategies. In contrast, LMABO \cite{ngo2026adaptive} uses an LLM as a zero-shot strategist that selects among acquisition functions based on structured summaries of the optimization state, suggesting a more constrained and potentially more effective role for LLMs in guiding optimization. Their setting has a single objective and one point per iteration, and they report a lower area under the regret curve than the best fixed acquisition function. A fixed acquisition function ranks between first and thirty-fifth depending on the problem, and their LLM does better than random selection.
 
 % para: I-A
-Adaptive selection among acquisition functions predates LLMs. Hoffman \etal \cite{hoffman2011portfolio} draw one acquisition function from a portfolio in single-objective BO and conclude that such portfolios often perform substantially better than the best-performing individual acquisition function and almost never worse. De Ath \etal \cite{de2021greed} conclude that an effective strategy is to be mostly greedy and occasionally select a random exploratory solution. Sinha \etal \cite{sinha2026portfolio} choose the acquisition function adaptively, with a bandit and with an LLM, in constrained MOBO for alloy design. No fixed acquisition function does well there on both the number of feasible candidates found and the hypervolume of the feasible Pareto front, which is the volume of objective space between the best feasible candidates and a fixed reference point. Their bandit and their LLM stay close to the best fixed choice on both measures.
+Adaptive selection among acquisition functions predates LLMs. Hoffman \etal \cite{hoffman2011portfolio} draw one acquisition function from a portfolio in single-objective BO and conclude that such portfolios often perform substantially better than the best-performing individual acquisition function and almost never worse. De Ath \etal \cite{de2021greed} conclude that an effective strategy is to be mostly greedy and occasionally select a random exploratory solution. Sinha \etal \cite{sinha2026portfolio} choose the acquisition function adaptively, with a bandit and an LLM, in constrained MOBO for alloy design. They measure the number of feasible candidates found and the hypervolume of the feasible Pareto front, which is the volume of objective space between the best feasible candidates and a fixed reference point. No fixed acquisition function does well on both measures, and their bandit and their LLM stay close to the best fixed choice on both.
 
 % para: I-B
-We test how a batched MOBO campaign should divide its experiments between two acquisition functions, one that optimizes the objectives and one that improves the surrogate model. The percentage of experiments chosen by the second is the balance between exploitation and exploration. We ask whether this balance changes the hypervolume at the end of a campaign and the accuracy of its final surrogate model, and whether that change differs between problems. We then ask whether, at a fixed balance, the outcome depends on where in the campaign exploration falls. Last, we test whether a decision-maker that divides each batch from the state of the campaign, such as an LLM agent, ends better than a fixed balance.
+We test how a batched MOBO campaign should divide its experiments between two acquisition functions, one that optimizes the objectives, for exploitation, and one that improves the surrogate model, for exploration. The percentage of experiments chosen by the second is the balance between exploitation and exploration. We ask whether this balance changes the hypervolume at the end of a campaign and the accuracy of its final surrogate model, and whether that change differs between problems. We then ask whether, at a fixed balance, the outcome depends on where in the campaign exploration falls. Last, we test whether a decision-maker, such as an LLM agent, that divides each batch using the data and model so far ends better than a fixed balance.
 
 % para: I-C
-The tests use two alloy design problems, a Fe-Co-Ni soft magnetic alloy problem and a refractory high-entropy alloy problem, and a synthetic problem whose optima are narrow peaks that are difficult to discover. We compare fixed balances, schedules that place exploration early or late in a campaign, and three strategies that divide each batch from the state of the campaign. These are a rule-based strategy, the portfolio method of Hoffman \etal \cite{hoffman2011portfolio} and an LLM agent. We repeat the comparison under a budget reduction announced during the campaign and a limit on the mass of each element. Separately, from one state of a campaign we play each possible division of the next batch, continue each campaign to its end, and search for features of the state related to the difference in outcome between the divisions.
+The tests use a Fe-Co-Ni soft magnetic alloy problem, a refractory high-entropy alloy problem and a synthetic problem whose optima are narrow peaks that are difficult to discover. We compare fixed balances, schedules that place exploration early or late, and three strategies that divide each batch using the data and model so far. These are a rule-based strategy, the portfolio method of Hoffman \etal \cite{hoffman2011portfolio} and an LLM agent. We repeat the comparison under a budget cut announced during the campaign and a limit on the stock of each element. Separately, from the same point in a campaign we run each possible division of the next batch, continue each to its end, and search for features of the data and model related to the difference in outcome between the divisions.
 
 
-% ===== v2/methods
+% ===== v4/methods
 \section{Methods}
 \label{sec:methods}
 
-We test how the experiments of a batch multi-objective Bayesian optimization (MOBO) campaign are divided between an acquisition function that optimizes the objectives and one that improves the surrogate model. The study has three components. Ground truth models stand in for experiments, a batch MOBO engine proposes compositions, and an allocation strategy decides at each iteration how the batch is divided between the two acquisition functions. We run the campaigns on two multi-objective alloy composition problems and on one synthetic problem. Figure~\ref{fig:workflow} shows how these components interact within one iteration of a campaign.
+We test how the experiments of a batch multi-objective Bayesian optimization (MOBO) campaign are divided between an acquisition function that optimizes the objectives and one that improves the surrogate model. Ground truth models stand in for experiments, a batch MOBO engine proposes compositions, and an allocation strategy decides at each iteration how the batch is divided between the two acquisition functions. We run the campaigns on two alloy composition problems and one synthetic problem. Figure~\ref{fig:workflow} shows one iteration of a campaign.
 
 \begin{figure}
     \centering
     \includegraphics[width=1\linewidth]{figures/workflow.pdf}
-    \caption{Overview of one iteration of a campaign. The surrogate model is fitted to the evaluated points, the two acquisition functions compute one batch for each way of dividing it between them, an allocation strategy chooses one of these batches, and the ground truth model evaluates the chosen batch. The loop is the same for every strategy. The strategies differ only in how this choice is made.}
+    \caption{Overview of one iteration of a campaign. The surrogate model is fitted to the evaluated points, the two acquisition functions compute one batch for each way of dividing the batch between them, an allocation strategy chooses the division of the batch, and the ground truth model evaluates the chosen batch. The strategies differ in how they choose the division.}
     \label{fig:workflow}
 \end{figure}
 
@@ -69,16 +69,16 @@ We test how the experiments of a batch multi-objective Bayesian optimization (MO
 \subsection{Test Problems}
 \label{sec:problems}
 
-We evaluate two alloy problems and one synthetic problem. The two alloy systems evaluated comprised a three-objective problem in a high-dimensional multi-component soft-magnetic alloy composition space and a two-objective problem over a septenary refractory high-entropy alloy space. In every problem the design space is a finite set of compositions in which the content of each component takes values separated by a fixed composition step. We call this set the composition grid.
+The two alloy systems evaluated comprised a three-objective problem in a high-dimensional multi-component soft-magnetic alloy composition space and a two-objective problem over a septenary refractory high-entropy alloy space. In every problem the design space is a finite set of compositions in which the content of each component takes values separated by a fixed composition step. We call this set the composition grid.
 
 The Fe-Co-Ni-based multi-component soft-magnetic alloy system was optimized by maximizing saturation magnetization $M_s$ in T, minimizing the logarithm of coercivity $\log_{10} H_c$ in A/m, and maximizing the logarithm of Vickers hardness $\log_{10} H_V$. High $M_s$ drives magnetic flux density, low $H_c$ reduces hysteresis losses, and sufficient $H_V$ ensures mechanical integrity, which together define the core trade-off surface for soft-magnetic applications such as transformers, inductors, and electromagnetic actuators~\cite{padhy2024experimentally}. The composition space comprises three primary elements, Fe, Co and Ni, each ranging over [0, 100] at.\%, subject to a group constraint requiring their sum to fall within [90, 100] at.\%, and six dopant elements, V, Mo, C, Nb, Ti and Si, each at most 5 at.\%, with their combined contribution constrained to at most 10 at.\%. All elements are sampled at 2 at.\% increments under these group constraints, yielding exactly 331,227 unique valid compositions. Training data were sourced from~\cite{padhy2024experimentally}. This literature-compiled database contains many compositions reported multiple times under different processing conditions, which composition-only inputs cannot distinguish, and its missing property values were imputed by Padhy \etal\ using property-specific machine learning models. We call this three-objective problem the Fe-Co-Ni problem.
 
 \label{sec:mpd-problem}
 The septenary Ti-V-Nb-Mo-Hf-Ta-W refractory high-entropy alloy system was optimized by maximizing melting temperature $T_m$ in K and minimizing density $\rho$ in g\,cm$^{-3}$ ~\cite{hastings2025leveraging}. High-temperature, low-density refractory alloys are of high interest for high-temperature structural applications such as aerospace propulsion applications~\cite{SENKOV20101758, ZHUO20241097}. Per-element bounds are Ti [0,35], V [0,50], Nb [22.5,67.5], Mo [0,12.5], Hf [0,12.5], Ta [0,45], W [0,12.5] at.\%, sampled at 5 at.\% spacing under the simplex constraint, yielding exactly 9,454 unique compositions. We call this two-objective problem the refractory alloy problem.
 
-The synthetic problem is a test function with narrow peaks, built so that its optima are difficult to discover. Its response is smooth, unlike the piecewise-constant response of the random forest ground truth models of the two alloy problems (Section~\ref{sec:truth-models}). It has five components, each from 0 to 100\% in steps of 5\%, which gives 10,626 compositions, and two objectives that are both maximized. Each objective is a smooth function of composition to which three Gaussian peaks are added. The standard deviation of a peak is 0.05 in units of composition fraction, which is just under the distance of 0.071 between neighbouring compositions of the composition grid. Each peak is centred at least 0.3 away from every composition of the Pareto front of the function without peaks, and it lies on the Pareto front of the full function, where it accounts for 2 to 25\% of the hypervolume (Eq.~\ref{eq:hypervolume}).
+The synthetic problem is a test function with narrow peaks, built so that its optima are difficult to discover. Its response is smooth, unlike the piecewise-constant response of the random forest ground truth models of the two alloy problems (Section~\ref{sec:truth-models}). It has five components, each from 0 to 100\% in steps of 5\%, which gives 10,626 compositions, and two objectives that are both maximized. Each objective is a smooth function of composition to which three Gaussian peaks are added. The standard deviation of a peak is 0.05 in units of composition fraction, which is just under the distance of 0.071 between neighbouring compositions of the composition grid. Each peak is centred at least 0.3 away from every composition of the Pareto front of the function without peaks. Each peak lies on the Pareto front of the full function, and it accounts for 2 to 25\% of the hypervolume of that front (Eq.~\ref{eq:hypervolume}).
 
-The generated problems are 60 further problems drawn from a random generator that varies the number of components, the strength of the tradeoff between the objectives, and the presence of bumps, fine texture, narrow peaks and noise. They are used only in the test of Section~\ref{sec:predict-methods}.
+For the test of what the campaign state predicts (Section~\ref{sec:predict-methods}) only, we use 60 generated problems, drawn from a random generator that varies the number of components, the strength of the tradeoff between the objectives, and the presence of bumps, fine texture, narrow peaks and noise.
 
 % -----------------------------------------------------------------------
 
@@ -106,7 +106,7 @@ Fe-Co-Ni problem & 134 & 113 & 7 & 1 \\
 \label{tab:rfr-hyperparameters}
 \end{table}
 
-Both models achieve strong predictive accuracy, as confirmed by the parity plots in Fig.~\ref{fig:parity-plots}. Test $R^2$ values for the Fe-Co-Ni problem were 0.97 for $M_s$, 0.91 for $\log H_c$, and 0.77 for $\log H_V$. For the refractory alloy problem, they were 0.89 for $T_m$ and 0.93 for $\rho$. The lower $\log H_V$ accuracy reflects the greater scatter in hardness measurements across the dopant composition space, though the model captures the broad trends sufficient for comparative strategy evaluation. The slightly lower $T_m$ accuracy reflects the difficulty of predicting melting temperature across a wide compositional range, though the model captures the broad trends sufficient for comparative strategy evaluation. Further checks of the Fe-Co-Ni ground truth model on held-out compositions are reported in \ref{app:truth_datasets}. Prior to their use as inputs to the surrogate model (Section~\ref{sec:gp}), all model outputs are standardized to improve numerical conditioning. Standardization statistics, which are the per-objective mean and standard deviation, are estimated from 100 compositions sampled via quasi-random Sobol sequences from the enumerated design space and held fixed across all strategies and random seeds, ensuring that hypervolume values and the length scales of the surrogate model remain numerically consistent throughout the comparative study.
+The test $R^2$ of the two models ranges from 0.77 to 0.97 over their five objectives (Fig.~\ref{fig:parity-plots}). Test $R^2$ values for the Fe-Co-Ni problem were 0.97 for $M_s$, 0.91 for $\log H_c$, and 0.77 for $\log H_V$. For the refractory alloy problem, they were 0.89 for $T_m$ and 0.93 for $\rho$. The lower $\log H_V$ accuracy reflects the greater scatter in hardness measurements across the dopant composition space, though the model captures the broad trends sufficient for comparative strategy evaluation. The slightly lower $T_m$ accuracy reflects the difficulty of predicting melting temperature across a wide compositional range. Further checks of the Fe-Co-Ni ground truth model on held-out compositions are reported in \ref{app:truth_datasets}. Prior to their use as inputs to the surrogate model (Section~\ref{sec:gp}), all model outputs are standardized to improve numerical conditioning. Standardization statistics, which are the per-objective mean and standard deviation, are estimated from 100 compositions sampled via quasi-random Sobol sequences from the enumerated design space and held fixed across all strategies and random seeds, ensuring that hypervolume values and the length scales of the surrogate model remain numerically consistent throughout the comparative study.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1\linewidth]{figures/fig2_parity_plots.png}
@@ -141,7 +141,7 @@ The hypervolume indicator of a Pareto front~\citep{Zitzler1998} is the quantity 
 where $\lambda$ denotes the Lebesgue measure, which is the $M$-dimensional volume, and $\preceq$ denotes component-wise inequality.
 
 \label{sec:reference-point}
-A fixed reference point $\mathbf{r}$ for hypervolume calculation is computed once by evaluating the full enumerated design space through the ground truth model and taking the per-objective minimum minus a margin of 0.1 in the post-processed objective space. This fixed $\mathbf{r}$ is shared across all strategies and seeds, ensuring that hypervolume values are directly comparable throughout the study.
+A fixed reference point $\mathbf{r}$ for hypervolume calculation is computed once by evaluating the full enumerated design space through the ground truth model and taking the per-objective minimum minus a margin of 0.1 in the post-processed objective space. This $\mathbf{r}$ is shared across all strategies and seeds, ensuring that hypervolume values are directly comparable throughout the study.
 
 \label{sec:acqf}
 We use two acquisition functions. The optimizing acquisition function is the expected hypervolume improvement for a batch~\cite{Daulton2020}, used in its logarithmic form~\cite{Ament2023}. It selects points that are expected to enlarge the Pareto front. The expected hypervolume improvement of a batch is the expected increase in the hypervolume of the Pareto front if the batch were evaluated,
@@ -154,34 +154,36 @@ We use two acquisition functions. The optimizing acquisition function is the exp
 \end{equation}
 where $X_S$ is the batch, $f(\cdot)$ is the unknown objective function, $\mathcal{Y}_\mathrm{obs}$ is the set of all previously observed objective values, and the expectation is taken over the predictive distribution of the surrogate model. The exploratory acquisition function is integrated variance reduction~\cite{Cohn1996,Seo2000}. It selects points that most reduce the predictive variance of the surrogate model averaged over the candidate pool.
 
-Because the expectation in Eq.~(\ref{eq:ehvi}) is taken over the predictive distribution, the optimizing acquisition function also accounts for predictive uncertainty and is not purely exploitative. In this article the words exploitation and exploration name what each acquisition function is used for, so exploitation means the use of the optimizing acquisition function and exploration means the use of the exploratory acquisition function.
+Because the expectation in Eq.~(\ref{eq:ehvi}) is taken over the predictive distribution, the optimizing acquisition function also accounts for predictive uncertainty and is not purely exploitative. In this article exploitation means the use of the optimizing acquisition function and exploration means the use of the exploratory one.
 
 % -----------------------------------------------------------------------
 
 \subsection{Resource Allocation Layer}
 \label{sec:allocation-framework}
 
-The decision made at each iteration is the division of the batch. The division of a batch is the number of its two points given to each acquisition function, and there are three divisions. Both points are chosen by the optimizing acquisition function, or one point is chosen by each, or both points are chosen by the exploratory acquisition function. At each iteration the batch for each of the three divisions is computed from the current surrogate model, an allocation strategy chooses one of them, and the chosen batch is evaluated (Fig.~\ref{fig:workflow}).
+The decision at each iteration is the division of the batch. The division of a batch is the number of its two points given to each acquisition function. The three divisions are both points optimizing, one point of each kind, and both points exploratory. At each iteration the batch for each of the three divisions is computed from the current surrogate model, an allocation strategy chooses one of them, and the chosen batch is evaluated (Fig.~\ref{fig:workflow}).
+% num: steps
+The LLM agent of Section~\ref{sec:strategies} may instead compose a batch of its own from the candidate pool, which it did in 3.2\% of its decisions.
 
-The balance between exploitation and exploration is the percentage of the experiments of a campaign that are chosen by the exploratory acquisition function, with the rest chosen by the optimizing acquisition function. A balance of 25\% exploration, for example, means that a quarter of the points evaluated after the initial points are exploratory. Under exploitation only, every point is chosen by the optimizing acquisition function, and the balance is 0\%. Under exploration only, every point is chosen by the exploratory acquisition function, and the balance is 100\%. The six balances are 0\%, 12\%, 25\%, 50\%, 75\% and 100\% exploration, and they are the balances of the strategies that hold a fixed balance.
+The balance between exploitation and exploration is the percentage of the experiments of a campaign that are chosen by the exploratory acquisition function, with the rest chosen by the optimizing acquisition function. A balance of 25\% exploration means that a quarter of the points evaluated after the initial points are exploratory. Under exploitation only, every point is chosen by the optimizing acquisition function, and the balance is 0\%. Under exploration only, every point is chosen by the exploratory one, and the balance is 100\%. The six balances that we compare are 0\%, 12\%, 25\%, 50\%, 75\% and 100\% exploration. The four balances between 0\% and 100\% are run with random allocation, which assigns points to the two acquisition functions at random (Section~\ref{sec:strategies}), so a campaign has its balance on average.
 
 % -----------------------------------------------------------------------
 \subsection{Resource Allocation Strategies}
 \label{sec:strategies}
 
-The allocation strategies form three groups. The first group holds a fixed balance, the second follows a fixed schedule, and the third reads the campaign state. The campaign state is everything that can be computed during a campaign from the evaluated points, their measured values and the fitted surrogate model.
+The allocation strategies form three groups. The first holds a fixed balance, the second follows a fixed schedule, and the third reads the campaign state. The campaign state is everything that can be computed during a campaign from the evaluated points, their measured values and the fitted surrogate model.
 
-The first group contains exploitation only, exploration only and random allocation. Under random allocation at a stated percentage of exploration, a seeded random number generator gives each point of each batch to the exploratory acquisition function with that probability, independently of the other points and of the campaign. We run random allocation at 12\%, 25\%, 50\% and 75\% exploration.
+The first group contains exploitation only, exploration only and random allocation. Under random allocation at a stated percentage of exploration, a seeded random number generator assigns the points of each batch to the two acquisition functions at random and without reference to the campaign, so that the stated percentage of the points of a campaign is exploratory on average.
 
-The second group contains three schedules, which fix the placement of exploration before the campaign starts. Placement is where in a campaign the exploratory experiments fall at a given balance. The exploration-first schedule makes both points exploratory in the first quarter of the campaign, gives one point to each acquisition function in the middle half, and makes both points optimizing in the last quarter. Its balance is 50\% exploration. The exploitation-first schedule uses the same phases in reverse order and has the same balance. The initial-exploration schedule makes both points exploratory in the first two iterations and then follows exploitation only. Its balance is 5\% exploration.
+Placement is where in a campaign the exploratory experiments fall at a given balance. The second group contains three schedules, each of which fixes the placement before the campaign starts. The exploration-first schedule makes both points exploratory in the first quarter of the campaign, gives one point to each acquisition function in the middle half, and makes both points optimizing in the last quarter. Its balance is 50\% exploration. The exploitation-first schedule uses the same phases in reverse order and has the same balance. The initial-exploration schedule makes both points exploratory in the first two iterations and then follows exploitation only. Its balance is 5\% exploration.
 
-The third group contains three strategies that choose the division from the campaign state. Every strategy of this group receives the same information, including an announced cut of the budget or the time limit (Section~\ref{sec:experimental-design}).
+The third group contains three strategies that choose the division from the campaign state. Every strategy of this group receives the same information about the campaign, including any cut, which is a reduction of the budget or of the time limit announced during a campaign (Section~\ref{sec:experimental-design}).
 
-The rule-based strategy applies fixed rules to recent outcomes, with thresholds that are the same on every problem. It makes both points exploratory if the last two exploitation-only iterations added no point to the Pareto front, and it makes one point exploratory if the hypervolume gained per point added to the Pareto front has fallen three times in a row. Otherwise it exploits, and it always exploits after an iteration that used exploration and when fewer than 25 evaluations are left. As a control on the synthetic problem, we also replay the sequence of divisions that the rule-based strategy produced on a different seed, so the replayed strategy explores as often as the rule-based strategy and ignores its own campaign.
+The rule-based strategy applies fixed rules to recent outcomes in a fixed order, with thresholds that are the same on every problem. It exploits after any iteration that used exploration and whenever fewer than 25 evaluations are left. Otherwise it makes both points exploratory if the last two exploitation-only iterations added no point to the Pareto front, makes one point exploratory if the hypervolume gained per point added to the Pareto front has fallen three times in a row, and exploits if neither holds. As a control on the synthetic problem, we also replay the sequence of divisions that the rule-based strategy produced on a different seed, so the replayed strategy explores as often and ignores its own campaign.
 
 GP-Hedge is the portfolio method of Hoffman, Brochu and de Freitas~\cite{hoffman2011portfolio}. At every iteration each division is credited with the hypervolume gain that the surrogate model predicts for its batch, and a division is drawn with a probability that grows with its cumulative credit.
 
-The LLM agent is a large language model (LLM) that receives a text summary of the campaign state and the candidate points of each division, and chooses the division. The model is Claude Opus 5.5, and it is called once per iteration. Its instructions state how the system works and that the campaign is scored on final hypervolume and on the accuracy of the final surrogate model (Section~\ref{sec:experimental-design}). The instructions give no rule about when to explore. Each call shows the agent the number of evaluations left including any announced cut, the history of past batches with their outcomes, and the batch of each division with its predicted hypervolume gain and its predicted reduction in predictive variance. The agent can also run code on tables of the candidate pool and of the history. It returns either a number of exploratory points or two points of its own choice from the candidate pool, with a written reason. The full instructions are given in \ref{app:prompts}.
+The LLM agent is a large language model (LLM) that receives a text summary of the campaign state and the candidate points of each division, and chooses the division. The model is Claude Opus 5.5, and it is called once per iteration. Its instructions state how a campaign proceeds and that the campaign is scored on final hypervolume and on the accuracy of the final surrogate model (Section~\ref{sec:experimental-design}), and they give no rule about when to explore. Each call shows the agent the number of evaluations left including any announced cut, the history of past batches with their outcomes, and the batch of each division with its predicted hypervolume gain and its predicted reduction in predictive variance. The agent can also run code on tables of the candidate pool and of the history. It returns either a number of exploratory points or two points of its own choice from the candidate pool, with a written reason. The full instructions are given in \ref{app:prompts}.
 
 % -----------------------------------------------------------------------
 \subsection{Experimental Design}
@@ -189,7 +191,7 @@ The LLM agent is a large language model (LLM) that receives a text summary of th
 
 \subsubsection{Constraints}
 
-Every campaign has a budget and a time limit, and at the start each allows exactly 40 iterations. The first kind of constraint is a cut announced during the campaign. A budget cut reduces the remaining budget at iteration 15 so that 10 more iterations remain. A budget and time cut reduces the time limit at iteration 11 so that 17 iterations remain, and then reduces the budget at iteration 16 so that 8 iterations remain. A cut is announced to every strategy one iteration before it takes effect. After a cut the exploration-first and exploitation-first schedules divide what remains of the campaign into their phases again.
+Every campaign has a budget and a time limit, and at the start each allows exactly 40 iterations. The first kind of constraint is a cut. A budget cut reduces the remaining budget at iteration 15 so that 10 more iterations remain. A budget and time cut reduces the time limit at iteration 11 so that 17 iterations remain, and then reduces the budget at iteration 16 so that 8 iterations remain. A cut is announced to every strategy one iteration before it takes effect. After a cut the exploration-first and exploitation-first schedules divide what remains of the campaign into their phases again.
 
 The second kind of constraint is an element stock limit, which is a fixed mass of each element that is available for the whole campaign. Each sample is 10 g. At level 1.0 the stock of an element equals the mass that the experiments of the campaign would use if every sample had the average composition of the design space, and level 1.25 is 25\% more. A composition is removed from the candidate pool when the remaining stock cannot supply a batch of two such samples.
 
@@ -216,23 +218,22 @@ After a campaign ends, the surrogate model is refit on all evaluated points and 
 
 The final hypervolume is the hypervolume of the Pareto front of the evaluated points at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. The mean hypervolume over the campaign is the same ratio averaged over all iterations. It is higher when hypervolume is gained earlier, and we use it as a secondary measure.
 
-Surrogate model accuracy is how well the final surrogate model predicts a fixed test set of compositions, and we write model accuracy for short. Its measure is the negative log predictive density (NLPD), which is the average negative log probability density that the final surrogate model assigns to the true values over the test set, in nats. A lower NLPD is a more accurate model. The coverage of the 90\% interval is the fraction of true values that fall inside the 90\% predictive interval of the final surrogate model, and a calibrated model gives 0.90. The test set for NLPD and for coverage is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions chosen once on the Fe-Co-Ni problem. All strategies are scored on the same test set.
+Surrogate model accuracy is how well the final surrogate model predicts a fixed test set of compositions, and we write model accuracy for short. Its measure is the negative log predictive density (NLPD), which is the average negative log probability density that the final surrogate model assigns to the true values over the test set, in nats. A lower NLPD is a more accurate model. The coverage of the 90\% interval is the fraction of true values that fall inside the 90\% predictive interval of the final surrogate model, and a calibrated model gives 0.90. The test set for NLPD and for coverage, the same for all strategies, is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions chosen once on the Fe-Co-Ni problem.
 
-A difference between two strategies is the mean over the 25 seeds of the difference paired by seed, with its standard error. A distinguishable difference is a difference larger than about two of its standard errors, and we then say that it is distinguishable from seed-to-seed variation. Where two outcomes do not differ by this amount, we say that they do not differ distinguishably.
-
-Mutual information, the second measure of the submitted manuscript, is not used in this article, because across runs it does not track the accuracy of the surrogate model.
+A difference between two strategies is the mean over the 25 seeds of the difference paired by seed, with its standard error. A difference is distinguishable from seed-to-seed variation, or distinguishable for short, when it is larger than about two of its standard errors.
 
 \subsubsection{Test of what the campaign state predicts}
 \label{sec:predict-methods}
 
-A strategy that reads the campaign state can help only if the campaign state indicates which division of the next batch leads to a better outcome.
-
+This test asks whether anything a decision-maker could compute during a campaign indicates which division of the next batch leads to a better outcome.
 % num: state
 The test uses 198 campaigns, which are the 60 generated problems with 3 seeds each and the Fe-Co-Ni, refractory alloy and synthetic problems with 6 seeds each.
-We call the last three the three named problems. Each campaign follows a fixed balance and uses the surrogate model and the acquisition functions of Section~\ref{sec:bo-framework}.
+We call the last three the three named problems. Each campaign follows a fixed balance of 0\%, 25\%, 50\%, 75\% or 100\% exploration and uses the surrogate model and the acquisition functions of Section~\ref{sec:bo-framework}.
 % num: state
-At 4 iterations of each campaign, which gives 792 states, each of the three divisions of the next batch is played from the same campaign state and continued to the end with the same later decisions.
-A continuation is the rest of a campaign played from a given state after a given division. The effect of a division is the difference in an outcome between two divisions played from the same campaign state, with the rest of the campaign continued in the same way. The outcomes are hypervolume, NLPD and the coverage of the 90\% interval. We read each outcome after the next batch, 2, 4 and 9 batches later, and at the end of the campaign.
+At iterations 2, 8, 16 and 26 of each campaign, which gives 792 states, each of the three divisions of the next batch is played from the same campaign state.
+A continuation is the rest of a campaign played from a given state after a given division. The three continuations from a state use the same divisions in every later batch. The effect of a division is the difference in an outcome between two divisions played from the same campaign state. The outcomes are hypervolume, NLPD and the coverage of the 90\% interval.
+% num: state
+We read each outcome after the next batch, 2, 4 and 9 batches after the decision, and at the end of the campaign.
 
 % num: state
 A feature is a quantity computed from the campaign state, and we start from 114 such quantities, of which 111 vary.
@@ -242,14 +243,14 @@ Quantities that describe the history of each feature bring the number of feature
 % num: state
 Pairs of features are combined by product, ratio, sum and difference, which gives 41,945 candidates.
 
-For each candidate the search computes the correlation with the effect. The shuffled level is the largest correlation that the search reaches after the effects are shuffled among the states of each problem, so that no feature can be related to them. A feature passes when its correlation with the effect is above the shuffled level in each of three groups of problems. One half of the generated problems is the first group, the other half is the second, and the three named problems are the third.
+For each outcome, each pair of divisions and each time at which the outcome is read, we search the candidates by computing the correlation of each candidate with the effect of a division over the states. The shuffled level is the largest correlation that the search reaches after the effects are shuffled among the states of each problem, so that no feature can be related to them. A feature passes when its correlation with the effect is above the shuffled level in each of three groups of problems. One half of the generated problems is the first group, the other half is the second, and the three named problems are the third.
 
 A planted effect is an effect of known size that is added to the data and tied to one feature. The smallest planted effect that the search recovers is its detection limit (Table~\ref{tab:detection}).
 
-The best constant division is the single division that gives the best mean outcome on a problem when it is played at every state. At the end of the campaign, the gain of a single decision is the outcome of the best of the three divisions tried at a state minus the outcome of the best constant division. Part of this gain comes from random numbers and not from the division. The gain that random numbers alone produce is what choosing the best of three divisions would appear to gain if the divisions did not differ. We compute it from two continuations of the division that the campaign itself used, which differ only in their random numbers.
+The best constant division of a problem is the one division of the three whose outcome, averaged over all the states of that problem at which the divisions were played, is best. The gain of a single decision is the outcome at the end of the campaign of the best of the three divisions tried at a state minus that of the best constant division. The random numbers of a campaign are the Monte Carlo samples used to estimate the optimizing acquisition function. At each state we run two continuations of the division that the campaign itself used, from the same evaluated points and with different samples. The two differ only by chance, and the spread between them measures how much chance alone moves an outcome. From that spread we compute how far the best of three such continuations would lie above their mean. This value is the gain that random numbers alone produce, which is what choosing the best of three divisions would appear to gain if the divisions did not differ.
 
 
-% ===== v2/5.1
+% ===== v4/5.1
 % ---------------------------------------------------------------------------
 \section{Results}
 \label{sec:results}
@@ -271,11 +272,11 @@ The best constant division is the single division that gives the best mean outco
     \label{fig:design-objectives}
 \end{figure}
 
-The refractory alloy problem and Fe-Co-Ni problem design spaces were evaluated using the developed ground truth models to explore the actual Pareto fronts the strategies tried to discover. Fig.~\ref{fig:design-objectives} shows the composition and objective spaces for the two alloy problems.
+The ground truth models were evaluated on the design spaces of the refractory alloy problem and the Fe-Co-Ni problem. This gives the actual Pareto fronts that the strategies try to discover. Fig.~\ref{fig:design-objectives} shows the composition and objective spaces for the two alloy problems.
 
-The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in panel a. This spatial concentration carries over directly into the objective space in panel b, where the Pareto front of density and melting temperature spans a smooth and nearly linear tradeoff, with all optimal compositions grouped in a compact cluster. The optimization problem here is essentially one of locating and refining within a focused, well-connected region of the design space, a characteristic that distinguishes it from the Fe-Co-Ni problem and will bear on interpreting the performance differences between them.
+The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in panel a. This spatial concentration carries over directly into the objective space in panel b, where the Pareto front of density and melting temperature is smooth and nearly linear, with all optimal compositions grouped in a compact cluster.
 
-In contrast, the Fe-Co-Ni problem looks quite different. Training data, shown in panel c, is extensive along the binary edges of the ternary representation but becomes sparse in the interior. Despite this uneven coverage, the Pareto-optimal points clustered along specific binary edges and within isolated regions of the ternary interior, with clear discontinuities between groups. The three objective-space projections in panels d to f reinforce this picture, with every projection showing multiple distinct clusters of Pareto-optimal points rather than a continuous front. The optimization problem here involves finding and navigating a fragmented, multi-modal design space substantially larger than the refractory alloy design space, representative of materials systems where the Pareto front is discontinuous and difficult to discover in full.
+The training data of the Fe-Co-Ni problem, shown in panel c, is extensive along the binary edges of the ternary representation but becomes sparse in the interior. The Pareto-optimal points cluster along specific binary edges and within isolated regions of the ternary interior, with clear discontinuities between groups. Each of the three objective-space projections in panels d to f shows several separate clusters of Pareto-optimal points rather than a continuous front.
 
 % para: 5.1-P1
 The synthetic problem is a test function of five components, each varied from 0 to 100\% in steps of 5\%, with two objectives that are both maximized (Fig.~\ref{fig:design-synthetic}). Its response is smooth, whereas the random forest ground truth models of the two alloy problems give a piecewise-constant response. Three narrow Gaussian peaks are added to both objectives, and each peak lies on the Pareto front. The standard deviation of a peak is 0.05 in units of composition fraction, which is just under the distance of 0.071 between neighbouring compositions of the composition grid. A model built from few points therefore misses the peaks. We include the synthetic problem for this reason, as a problem whose optima are difficult to discover.
@@ -290,10 +291,8 @@ The synthetic problem is a test function of five components, each varied from 0 
     \label{fig:design-synthetic}
 \end{figure}
 
-The three problems differ in the size of the design space and in how difficult their optima are to discover.
 
-
-% ===== v2/5.2
+% ===== v4/5.2
 \subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
 
 % para: 5.2-P1
@@ -301,7 +300,6 @@ The three problems differ in the size of the design space and in how difficult t
 On the Fe-Co-Ni problem, final hypervolume at balances of 12\% and 25\% exploration is indistinguishable from that of exploitation only, while NLPD falls from 0.84 at 0\% to 0.62 at 25\% (Fig.~\ref{fig:balance}).
 % num: balance
 Between 25\% and 50\%, NLPD falls further to 0.45, and the change in final hypervolume between these two balances is not distinguishable.
-Beyond 50\%, each step to the next balance costs more final hypervolume and gains less model accuracy than the step before it.
 The step from 50\% to 75\% lowers both final hypervolume and NLPD distinguishably (Table~\ref{tab:steps}).
 From 75\% to 100\%, final hypervolume falls again by a larger amount, and NLPD does not change distinguishably.
 % num: balance
@@ -312,8 +310,7 @@ On the refractory alloy problem, mean final hypervolume is lower at each balance
 % num: balance
 It falls from 0.972 at 0\% to 0.962 at 25\%, which is a distinguishable loss, and to 0.750 for exploration only.
 % num: balance
-NLPD falls at each balance as well, from 0.41 at 0\% to $-0.13$ at 100\%.
-A lower NLPD is a more accurate model, so on this problem model accuracy is gained as hypervolume is lost along the whole curve.
+NLPD falls at each balance as well, from 0.41 at 0\% to $-0.13$ at 100\%, so on this problem model accuracy is gained as hypervolume is lost along the whole curve.
 
 % para: 5.2-P3
 % num: balance
@@ -322,7 +319,7 @@ On the synthetic problem, exploitation only ends with a far less accurate surrog
 The highest mean final hypervolume of the six balances on this problem is at 12\% exploration, 0.582 against 0.516 for exploitation only, but the difference between these two values is not distinguishable.
 
 % para: 5.2-P4
-Mixing the two acquisition functions changes both the final hypervolume of a campaign and the accuracy of its surrogate model on every problem.
+The balance changes the accuracy of the surrogate model on every problem. On the two alloy problems a balance further toward exploration also lowers final hypervolume, and the balance at which this loss becomes distinguishable differs between the two problems.
 In every panel of Fig.~\ref{fig:balance}, the balance with the highest mean final hypervolume is not the balance with the lowest mean NLPD.
 We call the loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration the tradeoff between hypervolume and model accuracy.
 The size of this tradeoff depends on the problem.
@@ -339,60 +336,68 @@ A balance of 12\% exploration loses no distinguishable final hypervolume on any 
 
 
 
-% ===== v2/5.3
+% ===== v4/5.3
 \subsection{Effect of the placement of exploration and exploitation within a campaign}
 
 % para: 5.3-P1
 Random allocation spreads its exploratory experiments over the whole campaign, and the two schedules at a balance of 50\% exploration move them to its start or its end.
 % num: balance
 On both alloy problems the exploration-first schedule and the exploitation-first schedule end within about 0.01 of each other in final hypervolume, and the two are indistinguishable in NLPD (Fig.~\ref{fig:placement}, top row).
-This difference in final hypervolume cannot be distinguished from seed-to-seed variation on the Fe-Co-Ni problem. On the refractory alloy problem it is distinguishable and favours the exploration-first schedule.
+The difference in final hypervolume is not distinguishable on the Fe-Co-Ni problem, and on the refractory alloy problem it is distinguishable and favours the exploration-first schedule.
+% num: steps
+Neither schedule differs from random allocation at 50\% exploration by more than about 0.01 in final hypervolume on either alloy problem.
 % num: balance
-The final hypervolume of neither schedule differs from that of random allocation at 50\% exploration by more than about 0.01 on either alloy problem.
-The exploration-first schedule gains its hypervolume later, and its line lies below the other two through the middle of the campaign before it meets them at the end.
+On the synthetic problem the two schedules end 0.030 apart in final hypervolume, which is not distinguishable.
+The exploration-first schedule gains its hypervolume later, and its line lies below the other two through the middle of the campaign.
 
 % para: 5.3-P2
 % num: initial
 On the synthetic problem, the initial-exploration schedule ends at a final hypervolume of 0.681, which is 0.165 above exploitation only and 0.099 above random allocation at 12\% exploration (Fig.~\ref{fig:placement}, bottom row).
 Both differences are distinguishable.
-On the two alloy problems the same schedule and exploitation only are indistinguishable in final hypervolume.
+The NLPD of the schedule on this problem is lower than that of exploitation only and indistinguishable from that of random allocation at 12\% exploration.
+On the two alloy problems the schedule is indistinguishable from exploitation only in final hypervolume and ends with a lower NLPD.
+The balance of the initial-exploration schedule is 5\%, which lies between exploitation only and random allocation at 12\% exploration, and on the synthetic problem the schedule ends above both in final hypervolume.
+Its final hypervolume there is therefore not an effect of the balance alone, and we attribute it to where the exploration is placed.
 % num: balance
-Among the placements tested, which are the two schedules at 50\% exploration and the initial-exploration schedule, placement changes final hypervolume by more than about 0.01 only on the synthetic problem.
+Among the placements tested, this is the only case in which placement changes final hypervolume by a distinguishable amount larger than about 0.01.
 
 % para: 5.3-P3
 The optima of the synthetic problem are narrow peaks, and we count a peak as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.
 % num: peaks
-These peaks are difficult to discover. With exploitation only, about a quarter of runs evaluate a peak (Table~\ref{tab:peaks}).
-The two exploratory batches of the initial-exploration schedule evaluate no peak in any run.
+These optima are difficult to discover. Of the campaigns run with exploitation only, about a quarter evaluate a peak (Table~\ref{tab:peaks}).
+The two exploratory batches of the initial-exploration schedule evaluate no peak in any campaign, so the optimizing acquisition function evaluates every peak that is evaluated under this schedule.
 % num: peaks
-The mean number of peaks evaluated per run is 0.72 for runs that begin with these two batches and 0.32 for exploitation only, and this difference is distinguishable.
+It evaluates more peaks after these two batches than under exploitation only, a mean of 0.72 per campaign against 0.32, which is a distinguishable difference.
 % num: peaks
-Exploration only evaluates the fewest peaks of all the strategies, a mean of 0.20 per run.
-Under the initial-exploration schedule every peak is therefore evaluated by the optimizing acquisition function, and it evaluates more peaks when its model starts from the two exploratory batches than it does under exploitation only.
-In this sense the two acquisition functions cooperate on the synthetic problem, although the schedule is not tuned, no other length of initial exploration is tested, and the schedule is run only without a constraint.
+Exploration only evaluates the fewest peaks of all the strategies, a mean of 0.20 per campaign.
+We say that the two acquisition functions cooperate on the synthetic problem because the optimizing acquisition function evaluates more peaks when its model is first built from exploratory points.
+% num: peaks
+Random allocation at 12\% exploration evaluates about as many peaks as this schedule, a mean of 0.64 per campaign, and still ends lower in final hypervolume.
+The number of peaks evaluated can account for the gain of the schedule over exploitation only and not for its gain over random allocation at 12\% exploration.
+The initial-exploration schedule is not tuned, no other length of initial exploration is tested, and the schedule is run only in campaigns without a constraint.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/fig_placement.pdf}
-    \caption{Hypervolume against iteration for strategies that differ in where in the campaign their exploratory experiments fall, with one column for each problem. The top row shows three strategies at a balance of 50\% exploration, which are the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, whose balance is 5\%, with exploitation only and random allocation at 12\% exploration. Each line is the mean over 25 seeds and the shaded band around it is one standard error. On the two alloy problems the lines separate in the middle of the campaign and meet at the end, and on the synthetic problem the line of the initial-exploration schedule ends above the others. The bands do not show whether two strategies differ distinguishably, which is determined from differences paired by seed (Section~\ref{sec:experimental-design}).}
+    \caption{Hypervolume against iteration for strategies that differ in where in the campaign their exploratory experiments fall, with one column for each problem. The top row shows three strategies at a balance of 50\% exploration, which are the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, whose balance is 5\%, with exploitation only and random allocation at 12\% exploration. Each line is the mean over 25 seeds and the shaded band around it is one standard error. On the two alloy problems the lines separate in the middle of the campaign and come close together at the end, and on the synthetic problem the line of the initial-exploration schedule ends above the others. The bands do not show whether two strategies differ distinguishably, which is determined from differences paired by seed (Section~\ref{sec:experimental-design}).}
     \label{fig:placement}
 \end{figure}
 
 
 
-% ===== v2/5.4
+% ===== v4/5.4
 \subsection{Performance of strategies that choose the balance from the campaign state}
 
 % para: 5.4-P1
-The balance sets the final hypervolume and the NLPD of a campaign, and on the synthetic problem the placement of exploration changes final hypervolume as well. A strategy could then do better than a fixed balance by choosing the division of each batch from the campaign state, and we test the three strategies that do so (Section~\ref{sec:strategies}).
+The balance sets the final hypervolume and the NLPD of a campaign, and on the synthetic problem the placement of exploration changes final hypervolume as well. We test whether a strategy that chooses the division of each batch from the campaign state ends better than a fixed balance, with the three such strategies of Section~\ref{sec:strategies}.
 % num: adaptive
 The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration, and in the top row of Fig.~\ref{fig:adaptive} the marker of each lies on the curve of fixed balances near the points for 0\% and 12\% exploration.
-A further test on the synthetic problem asks whether the decisions of the rule-based strategy depend on the campaign in which they are made. Each campaign in this test replays the sequence of decisions that the rule-based strategy made from another seed, which would end worse if the decisions used the state of their own campaign. Neither final hypervolume nor NLPD differs distinguishably between the replayed campaigns and the rule-based strategy (Table~\ref{tab:adaptive-full}), so on this problem we find no sign that the decisions use information specific to the campaign in which they are made.
+A further test on the synthetic problem asks whether the outcomes of the rule-based strategy depend on its decisions being made in response to the campaign they are applied in. Each campaign of this test follows the sequence of decisions that the rule-based strategy made in a campaign from another seed, so the decisions it follows do not respond to its own state. Neither final hypervolume nor NLPD differs distinguishably between these replayed campaigns and the campaigns of the rule-based strategy (Table~\ref{tab:adaptive-full}). On this problem we detect no gain from the decisions having been made in response to their own campaign.
 
 % para: 5.4-P2
 The LLM agent chooses a balance close to 50\% exploration on every problem, which places its marker beside the point for 50\% in each panel of the top row of Fig.~\ref{fig:adaptive}. In most batches the agent chooses the division that gives one point to each acquisition function.
 % num: steps
-The fourth panel shows that the percentage of exploration the agent chooses stays between 45\% and 55\% in every quarter of the campaign.
+The fourth panel shows that, without a constraint, the percentage of exploration the agent chooses stays between 45\% and 55\% in every quarter of the campaign.
 % num: steps
 In the first two batches of a campaign the agent also chooses close to 50\% exploration, so it does not concentrate exploration at the start of the campaign as the initial-exploration schedule does.
 % num: adaptive
@@ -406,45 +411,43 @@ Without a constraint, the agent and random allocation at 50\% exploration differ
 On the refractory alloy problem the agent's mean hypervolume over the campaign is higher than that of random allocation at 50\% exploration by 0.012 (Table~\ref{tab:adaptive-full}). The NLPD of the agent is not lower than that of random allocation at 50\% exploration on any problem.
 
 % para: 5.4-P4
-A budget cut or a budget and time cut is announced part of the way through a campaign, and under an element stock limit the stock of each element falls as samples are made. A strategy that chooses the balance from the campaign state is given each of these changes, whereas a fixed balance cannot respond to them. Of the conditions we test, a campaign under a constraint is therefore the one that should most favour such a strategy. Under a budget cut and under an element stock limit, the curve of fixed balances on the two alloy problems is lower in final hypervolume at every balance up to 75\% exploration (Fig.~\ref{fig:adaptive}, bottom row). The three markers lie along the lowered curve.
+A budget cut or a budget and time cut is announced part of the way through a campaign, and under an element stock limit the stock of each element falls as samples are made. Every strategy that chooses the balance from the campaign state is told of the cut and of the remaining stock, whereas a fixed balance cannot respond to them. Of the conditions we test, a campaign under a constraint is therefore the one that should most favour such a strategy. Under a budget cut and under an element stock limit, the curve of fixed balances on the two alloy problems is lower in final hypervolume than the curve without the constraint at every balance up to 75\% exploration (Fig.~\ref{fig:adaptive}, bottom row). The three markers lie along the lowered curve.
 % num: adaptive
 On the Fe-Co-Ni problem, exploitation only ends at a final hypervolume of 0.859 without a constraint, 0.801 under the budget cut and 0.826 under the element stock limit at level 1.0.
 % num: adaptive
-Over the three problems, with and without constraints (Table~\ref{tab:experiments}), there are 39 comparisons of a strategy with the fixed balance nearest its own (Table~\ref{tab:adaptive-full}).
+Over all problems and constraints, the campaigns without a constraint included, there are 39 comparisons of one of the three strategies with the fixed balance nearest its own, and Table~\ref{tab:adaptive-full} marks those that are distinguishable.
 % num: adaptive
-Final hypervolume differs distinguishably in 3 of the 39 comparisons, and the strategy ends higher in two of them and lower in one.
+Final hypervolume differs distinguishably in 3 of the 39 comparisons, with the strategy higher in two and lower in one, which is about the number that chance gives at a threshold of two standard errors.
 % num: adaptive
-In NLPD, a strategy is distinguishably worse than the fixed balance nearest its own in three comparisons under a constraint. A strategy has a distinguishably lower NLPD only in comparisons where that nearest fixed balance is exploitation only, which includes no exploration. On these problems, choosing the balance from the campaign state does not end better than a nearby fixed balance, with or without a constraint.
+The NLPD of the strategy is distinguishably higher, which is a less accurate model, in 4 of the 39 comparisons. It is distinguishably lower only where the nearest fixed balance is exploitation only, where a little exploration is expected to lower NLPD. On these problems, choosing the balance from the campaign state gives no gain in final hypervolume over a nearby fixed balance beyond what chance gives. It gives no gain in NLPD over any nearby fixed balance other than exploitation only.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/fig_adaptive.pdf}
-    \caption{Final hypervolume and NLPD of the strategies that choose the balance from the campaign state. In every panel except the fourth of the top row, the horizontal axis is NLPD, reversed so that a more accurate model lies to the right, and the vertical axis is final hypervolume, as in Fig.~\ref{fig:balance}. The square is the rule-based strategy, the triangle is GP-Hedge and the star is the LLM agent. Error bars are standard errors over the seeds. The first three panels of the top row show one problem each without a constraint, and the joined points are the fixed balances, each labelled with its percentage of exploration. The fourth panel of the top row shows the percentage of exploration that the LLM agent chooses in each quarter of the campaign, with one line per problem. The bottom row shows the Fe-Co-Ni problem and the refractory alloy problem, each under the budget cut and under the element stock limit at level 1.0. In each of these panels the grey curve joins the fixed balances without the constraint, the black curve joins the fixed balances under the constraint, and the three markers are the strategies under the constraint. Every marker lies along the curve of fixed balances, with and without a constraint, and none lies above and to the right of it, where a better outcome than a fixed balance gives would lie. The lines of the fourth panel stay near 50\% and move little from one quarter to the next.}
+    \caption{Final hypervolume and NLPD of the strategies that choose the balance from the campaign state. In every panel except the fourth of the top row, the horizontal axis is NLPD, reversed so that a more accurate model lies to the right, and the vertical axis is final hypervolume, as in Fig.~\ref{fig:balance}. The square is the rule-based strategy, the triangle is GP-Hedge and the star is the LLM agent. Error bars are standard errors over the seeds. The first three panels of the top row show one problem each without a constraint, and the joined points are the fixed balances, each labelled with its percentage of exploration. The fourth panel of the top row shows the percentage of exploration that the LLM agent chooses in each quarter of the campaign, with one line per problem. The bottom row shows the Fe-Co-Ni problem and the refractory alloy problem, each under the budget cut and under the element stock limit at level 1.0. In each of these panels the grey curve joins the fixed balances without the constraint, the black curve joins the fixed balances under the constraint, and the three markers are the strategies under the constraint. Every marker lies along the curve of fixed balances, with and without a constraint. No marker lies above and to the right of the curve, which is where a strategy that ended better than the fixed balances would lie. The lines of the fourth panel stay near 50\% and move little from one quarter to the next.}
     \label{fig:adaptive}
 \end{figure}
 
 
 
-% ===== v2/5.5
-\subsection{Predictability of the effect of an allocation decision from the campaign state}
+% ===== v4/5.5
+\subsection{Predictability of the effect of a division of a batch from the campaign state}
 
 % para: 5.5-P1
-A strategy that reads the campaign state can do better than a fixed balance only if the state indicates which division of the next batch leads to a better outcome, and we test whether it does (Section~\ref{sec:predict-methods}). From the same campaign state we play each of the three divisions of the next batch and continue each campaign to the end, on the Fe-Co-Ni, refractory alloy and synthetic problems and on generated problems. The effect of a division is the difference in an outcome between two divisions played from the same state, and we read it for hypervolume, for NLPD and for coverage of the 90\% interval.
+We now test whether the campaign state indicates which division of the next batch leads to a better outcome (Section~\ref{sec:predict-methods}). From the same campaign state we play each of the three divisions of the next batch and continue each campaign to the end, on the Fe-Co-Ni, refractory alloy and synthetic problems and on generated problems.
 % num: state
-Each effect is read after the next batch, then 2, 4 and 9 batches later, and at the end of the campaign. The candidates of the search are features that a strategy can compute from the campaign state, together with the product, ratio, sum and difference of pairs of features.
-% num: state
-In all the search covers 41,945 candidates. A candidate passes when its correlation with the effect is above the shuffled level in every group of problems, where the shuffled level is the largest correlation the search reaches after the effects are shuffled among the states. For each effect we count the candidates that pass (Fig.~\ref{fig:predict}, left panel).
+We search 41,945 candidate features of the campaign state for any whose correlation with the effect of a division is above the shuffled level in every group of problems, and the left panel of Fig.~\ref{fig:predict} shows how many candidates pass for each outcome at each number of batches after the decision.
 
 % para: 5.5-P2
 For the next batch, the campaign state predicts the effect on hypervolume of giving one point of the batch to exploration in place of none. The features that pass measure how much hypervolume the optimizing acquisition function expects to gain, and the hypervolume lost by giving one point to exploration is larger when that expected gain is larger (Table~\ref{tab:search}).
 % num: state
 For this effect 22,668 candidates pass for the next batch, 58 pass two batches later, and none passes four batches later, nine batches later or at the end of the campaign.
 % num: state
-For NLPD, at most one candidate passes at any number of batches after the decision, the next batch included.
+For NLPD, one candidate passes four batches later, and none passes at any other number of batches after the decision, the next batch and the end of the campaign included.
 % num: state
 For coverage of the 90\% interval, 4,114 candidates pass for the next batch and none passes later. A count of zero could also mean that the search fails to detect an effect that exists. To test this we add an effect of known size to the data, tie it to one feature and run the search again.
 % num: state
-At the end of the campaign the search recovers every added effect of 0.0055 or more in final hypervolume and of 0.092 nats or more in NLPD (Table~\ref{tab:detection}). The counts of zero are therefore not failures to detect effects of these sizes. The search so far uses one exploratory acquisition function. With the upper-confidence-bound explorer in its place, the same features predict the effect on hypervolume for the next batch, and no candidate passes for any outcome from four batches later to the end of the campaign (Section~\ref{app:ucb}).
+At the end of the campaign the search recovers every added effect of 0.0055 or more in final hypervolume and of 0.092 nats or more in NLPD (Table~\ref{tab:detection}). For these two outcomes at the end of the campaign, a count of zero is therefore not a failure to detect an effect of these sizes. These results are for integrated variance reduction as the exploratory acquisition function. With the upper-confidence-bound explorer in its place, the same features predict the effect on hypervolume for the next batch, and no candidate passes for any outcome from four batches later to the end of the campaign (Section~\ref{app:ucb}).
 
 % para: 5.5-P3
 The middle panel of Fig.~\ref{fig:predict} shows how much one better decision could have gained. At each state we pick the best of the three divisions played, after the campaigns have ended.
@@ -462,7 +465,7 @@ The gain in final hypervolume that random numbers alone produce is 0.012 on the 
 
 
 
-% ===== v2/discussion
+% ===== v4/discussion
 \subsection{Discussion}
 \label{sec:discussion}
 
@@ -470,62 +473,61 @@ The gain in final hypervolume that random numbers alone produce is 0.012 on the 
 The balance between exploitation and exploration sets both the final hypervolume of a campaign and the accuracy of its surrogate model (Fig.~\ref{fig:balance}).
 % num: balance
 Among the placements we test, placement changes final hypervolume by more than about 0.01 only on the synthetic problem (Fig.~\ref{fig:placement}).
-The rule-based strategy, GP-Hedge and the LLM agent end where a nearby fixed balance ends (Fig.~\ref{fig:adaptive}), and the test of what the campaign state predicts gives a reason. Features of the campaign state predict the hypervolume lost in the next batch when one point is given to exploration, and at the end of the campaign no more features pass than chance gives (Fig.~\ref{fig:predict}).
-These results, together with two studies that we compare with ours below~\cite{sinha2026portfolio,ngo2026adaptive}, point to two conditions under which a decision-maker that adapts during a campaign can be expected to help.
-The first condition is that the right balance, or the right order of exploration and exploitation, is not known before the campaign starts.
-The second condition is that the campaign state carries a signal about the end of the campaign, and that the decision-maker can act on this signal at each step.
+The rule-based strategy, GP-Hedge and the LLM agent end where a nearby fixed balance ends (Fig.~\ref{fig:adaptive}), and the test of what the campaign state predicts is consistent with this outcome. No feature we search predicts the effect of a division at the end of the campaign (Fig.~\ref{fig:predict}).
+We read these results, together with the study of Sinha and co-authors~\cite{sinha2026portfolio}, as suggesting two conditions under which a strategy that chooses the balance from the campaign state can be expected to help.
+The first condition is that the right balance, or the right placement of exploration, is not known before the campaign starts.
+The second condition is that the campaign state indicates which decision improves the end of the campaign, and that the strategy can act on this indication at each step.
 On our problems the first condition holds weakly. A balance of 12\% exploration can be chosen in advance and loses no distinguishable final hypervolume on any of the three problems, and placement has more than a small effect on one of them only.
-The second condition does not hold among the features we search.
+The second condition does not hold for any feature we search.
 
 % para: 7-D2
-Sinha and co-authors study constrained multi-objective Bayesian optimization for alloy design~\cite{sinha2026portfolio}.
+Sinha and co-authors study constrained multi-objective Bayesian optimization for alloy design, in which a candidate that satisfies the constraints is called feasible~\cite{sinha2026portfolio}.
 They choose the acquisition function adaptively with a bandit algorithm, a method that chooses among options according to the reward each option has earned so far, and with an LLM.
-In their study no fixed acquisition function does well on both the number of feasible candidates found and the hypervolume of the feasible candidates. The best fixed choice differs by problem, and two fixed choices find no feasible alloy in their alloy study.
-Their adaptive methods stay close to the best fixed choice on both measures.
-Both conditions hold in that setting. The first condition holds because the best fixed choice is not the same on every problem, so the right one is not known before the campaign.
-The second condition holds because, as they state, the hypervolume of the feasible candidates cannot grow until feasible points have been found, and whether feasible points have been found is known at every step.
-Their bandit algorithm and their LLM perform alike.
+In their study no fixed acquisition function does well on both the number of feasible candidates found and the hypervolume of the feasible candidates. Two fixed choices find no feasible alloy.
+Their adaptive methods stay close to the best fixed choice on both measures without knowing in advance which fixed choice that is, and their bandit algorithm and their LLM perform alike.
+We read both conditions as holding there. The best fixed choice differs by problem, so it is not known before the campaign.
+As they state, the hypervolume of the feasible candidates cannot grow until feasible points have been found. Whether any have been found is known at every step, and a method that chooses the acquisition function at each step can act on it.
 
 % para: 7-D3
 Ngo and co-authors let an LLM select one of twelve acquisition functions at each iteration from a summary of the optimization state, with a single objective and one point per iteration~\cite{ngo2026adaptive}.
-In their results a fixed acquisition function takes a rank between first and thirty-fifth depending on the problem, so the first condition holds more strongly in their setting than in ours.
-Their LLM does better than random selection among the acquisition functions. Our LLM agent does not differ distinguishably from random allocation at 50\% exploration in final hypervolume or in NLPD on any of the three problems (Fig.~\ref{fig:adaptive}).
-Hoffman and co-authors, who introduce GP-Hedge, also use a single objective and one point per iteration. They report that adaptive portfolios of acquisition functions often perform substantially better, and almost never worse, than the best individual acquisition function~\cite{hoffman2011portfolio}.
-In our tests GP-Hedge ends where a nearby fixed balance ends.
-Our setting differs from that of both studies in several ways. Our problems have two or three objectives, we evaluate batches of two points, and a decision chooses among three divisions of a batch where theirs chooses among three to twelve acquisition functions. Ngo and co-authors measure performance over the whole run and report no measure of model accuracy, and our outcomes are read at the end of the campaign.
+In their results a fixed acquisition function ranks very differently from one problem to another, so the first condition holds more strongly in their setting than in ours, and the second cannot be judged from their paper.
+Their LLM does better than random selection among the acquisition functions. Our LLM agent does not differ distinguishably from random allocation at 50\% exploration in final hypervolume or in NLPD on any problem (Fig.~\ref{fig:adaptive}).
+Hoffman and co-authors, who introduce GP-Hedge, also use a single objective and one point per iteration. They report that adaptive portfolios of acquisition functions often perform substantially better, and almost never worse, than the best individual acquisition function~\cite{hoffman2011portfolio}, whereas in our tests GP-Hedge does not end better than a nearby fixed balance.
+Our setting differs from theirs and from that of Ngo and co-authors. Our problems have two or three objectives, we evaluate batches of two points, and a decision chooses among three divisions of a batch where theirs chooses among three to twelve acquisition functions. Ngo and co-authors measure performance over the whole run and report no measure of model accuracy. We read our outcomes at the end of the campaign, and NLPD is one of them.
 We do not know which of these differences explains the different results.
 
 % para: 7-D4
 De Ath and co-authors conclude, for single-objective Bayesian optimization, that an effective strategy is to be mostly greedy and occasionally select a random exploratory solution, and that the result is not sensitive to how often~\cite{de2021greed}.
-Our final hypervolume at a balance of 12\% exploration agrees with this conclusion on problems with two or three objectives.
+Our final hypervolume at a balance of 12\% exploration agrees with the first part of this conclusion on problems with two or three objectives.
+We do not claim agreement with the second part, because at a balance of 25\% exploration final hypervolume is distinguishably lower than that of exploitation only on the refractory alloy problem.
 Our tests add a second outcome, model accuracy. The same balance of 12\% exploration gives a distinguishably lower NLPD than exploitation only on all three problems (Fig.~\ref{fig:balance}).
-The strategies we test that choose the balance from the campaign state do not end better than a nearby fixed balance. When the surrogate model is itself a product of the campaign, the balance is therefore a choice that the person who runs the campaign makes before it starts, from a curve like the one in Fig.~\ref{fig:balance}.
+When an accurate surrogate model is one of the things a campaign is meant to deliver, the balance is a choice that the person who runs the campaign makes before it starts, and Fig.~\ref{fig:balance} shows what each balance gives on our problems.
 
 % para: 7-D5
 The instructions given to the LLM agent name final hypervolume and model accuracy as the two outcomes on which a campaign is scored, and they give no rule for weighing one against the other.
 % num: steps
 The agent chooses the division with one point from each acquisition function in 86.5\% of its 11,232 decisions.
-Taking one point for each outcome is a reasonable answer to instructions that name two outcomes without a weighting. It is the same answer at nearly every campaign state, so it is not a use of the campaign state, which is consistent with the second condition not holding in our tests.
-The one distinguishable difference between the agent and random allocation at 50\% exploration is that the agent gains hypervolume earlier on the refractory alloy problem (Table~\ref{tab:adaptive-full}).
 % num: steps
-A batch with both points exploratory contains no point chosen by the optimizing acquisition function, and the agent chooses that division in 6.0\% of its decisions, less often than random allocation at 50\% exploration produces it.
-We do not claim that this explains the earlier gain.
+A choice repeated in 86.5\% of decisions cannot depend much on the campaign state. This is consistent with the test of what the campaign state predicts, which finds no feature that indicates the better division for the end of the campaign.
+Without a constraint, the one distinguishable difference between the agent and random allocation at 50\% exploration is that the agent gains hypervolume earlier on the refractory alloy problem (Table~\ref{tab:adaptive-full}).
+% num: steps
+The agent gives both points of a batch to exploration in 6.0\% of its decisions, and random allocation at 50\% exploration does so in 32.9\% of its batches.
+Our tests do not show whether this difference causes the earlier gain.
 
 % para: 7-D6
-We test three problems, two with alloy design spaces and one synthetic.
-Every campaign uses batches of two points.
-We use two exploratory acquisition functions, and the upper-confidence-bound explorer appears only in the test of what the campaign state predicts.
-The features in that test come from a defined set (Table~\ref{tab:features}).
+We test three problems, and every campaign uses batches of two points.
+Outside the test of what the campaign state predicts, every campaign uses one exploratory acquisition function, and that test adds only the upper-confidence-bound explorer.
+Its search covers only the candidate features we define (Table~\ref{tab:features}), so a feature outside them is not ruled out.
 The test changes a single decision and continues the campaign, so it does not bound what a whole sequence of better decisions could gain.
 The surrogate model is of one type in every campaign, one Gaussian process for each objective.
-The ground truth models of the two alloy problems are random forests, so their response is piecewise constant, and a Gaussian process with a smooth kernel is not the right model for such a response.
-% num: balance
-The final models on the Fe-Co-Ni problem are overconfident, with 80 to 84\% of true values inside the 90\% interval, and we do not claim that the piecewise constant response is the cause.
+The ground truth models of the two alloy problems (Section~\ref{sec:truth-models}) are random forests, so their response is piecewise constant, and a Gaussian process with a smooth kernel is not the right model for such a response.
 The synthetic problem has a smooth response, and on it the campaign state also does not indicate which division improves the end of the campaign.
+% num: balance
+The final models on the Fe-Co-Ni problem are overconfident, with 80 to 84\% of true values inside the 90\% interval (Table~\ref{tab:outcomes-full}), and we have not determined the cause.
 The alloy ground truth models are test functions built from real data, and they are not validated predictors of the properties of unseen alloys.
 
 
-% ===== v2/conclusion
+% ===== v4/conclusion
 \section{Conclusion}
 
 % para: conclusion-P1
@@ -533,11 +535,11 @@ We test how to divide the experiments of a batch multi-objective Bayesian optimi
 The balance between exploitation and exploration sets both the final hypervolume of a campaign and the accuracy of its surrogate model. On every problem the balance with the highest mean final hypervolume is not the balance with the most accurate model, and how much hypervolume is lost for a given gain in accuracy differs between the three problems.
 % num: balance
 Where in the campaign the exploratory experiments fall changes the final hypervolume by more than about 0.01 on the synthetic problem only, whose optima are difficult to discover. On that problem two exploratory batches at the start of the campaign raise the final hypervolume above that of exploitation only (Fig.~\ref{fig:placement}).
-Choosing the balance from the campaign state, by fixed rules, by a portfolio method or by an LLM agent, does not end better than a nearby fixed balance on these problems. This holds with and without a constraint on budget, time or element stock. A search over features of the campaign state gives a reason. Features predict the effect of a decision on the hypervolume of the next batch, and at the end of the campaign no more of them predict it than chance gives.
+Choosing the balance from the campaign state, by fixed rules, by a portfolio method or by an LLM agent, does not end better than a nearby fixed balance on these problems. This holds with and without a constraint on budget, time or element stock. A search over features of the campaign state is consistent with this result. Features predict the effect of a decision on the hypervolume of the next batch, but no feature we search predicts the effect of a decision at the end of the campaign.
 
 % para: conclusion-P2
-A practitioner can take two things from these results. A balance of 12\% exploration gives a more accurate surrogate model than exploitation only and loses no distinguishable final hypervolume on any of the three problems (Fig.~\ref{fig:balance}). The balance can also be chosen before the campaign, from the final hypervolume and model accuracy that each balance gives, according to how much the model is worth after the campaign ends.
-We expect a decision-maker that adapts during a campaign to help only under two conditions. The right balance or order is not known before the campaign, and the campaign state carries a signal about the end of the campaign that the decision-maker can act on at each step.
+For a practitioner, a balance of 12\% exploration gives a more accurate surrogate model than exploitation only and loses no distinguishable final hypervolume on any of the three problems (Fig.~\ref{fig:balance}). The balance can be chosen before the campaign, according to how much an accurate model is worth after the campaign ends.
+Our results and the studies of Sinha and co-authors and of Ngo and co-authors~\cite{sinha2026portfolio,ngo2026adaptive} suggest that a decision-maker that adapts during a campaign helps under two conditions. The right balance or placement of exploration is not known before the campaign, and the campaign state indicates which decision improves the end of the campaign in a way the decision-maker can act on at each step.
 
 
 \section*{Author contributions}
@@ -661,11 +663,8 @@ $n_\mathrm{trees}$           & [10, 150] & integer, uniform \\
 \label{tab:armote-search-space}
 \end{table}
 
-\subsection{Truth-Function Generated Datasets}
-\label{app:truth_datasets}
-
 \subsection{Held-out checks of the Fe-Co-Ni ground truth model}
-\label{app:truth_checks}
+\label{app:truth_datasets}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/fig_measured_imputed.png}
@@ -676,14 +675,15 @@ $n_\mathrm{trees}$           & [10, 150] & integer, uniform \\
 % num: truth
 The ground truth model of the Fe-Co-Ni problem is evaluated in Algorithm~\ref{alg:armote} with a random split of the rows of the data into 80\% for training and 20\% for testing.
 The data contain the same composition under several processing conditions, so a random split can place rows of one composition on both sides of the split.
-Part of the property values are also imputed and not measured (Fig.~\ref{fig:measured-imputed}).
-For each property we therefore train a random forest with the same settings on the rows where that property is measured.
-We evaluate it with the random split and with a cross-validation of five folds in which all rows of a composition are kept in the same fold (Table~\ref{tab:truth-checks}).
+In addition, some of the property values are imputed and not measured (Fig.~\ref{fig:measured-imputed}).
+For each property we therefore train a separate random forest, with the settings of the ground truth model, on the rows where that property is measured.
+We evaluate each of these forests with the random split and with a cross-validation of five folds in which all rows of a composition are kept in the same fold (Table~\ref{tab:truth-checks}).
 % num: truth
 With compositions kept together, the coefficient of determination ($R^2$) of saturation magnetization is 0.95 against 0.96 in the random split, and $R^2$ of coercivity falls from 0.87 to 0.47.
-For hardness $R^2$ is negative, so the model of hardness predicts compositions it has not seen no better than a constant does.
+For hardness $R^2$ is negative, so for compositions it has not seen the forest predicts hardness no better than a constant does.
 We keep the ground truth model of the Fe-Co-Ni problem as it is constructed in Section~\ref{app:armote}, as a fixed, reproducible test function built from real composition and property data.
-It is not a validated predictor of the properties of unseen alloys, and no conclusion of this article depends on it being one.
+It is not a validated predictor of the properties of unseen alloys.
+The conclusions of this article concern how strategies compare on this fixed test function.
 
 \begin{table}[H]
 \centering
@@ -692,8 +692,11 @@ It is not a validated predictor of the properties of unseen alloys, and no concl
 \toprule
 Property & Measured rows & Distinct compositions & Shared test rows & $R^2$, random split & $R^2$, compositions kept together \\
 \midrule
+% num: truth
 saturation magnetization & 907 & 398 & 74\% & 0.96 & 0.95 \\
+% num: truth
 coercivity, logarithm    & 602 & 221 & 79\% & 0.87 & 0.47 \\
+% num: truth
 hardness, logarithm      & 175 & 91  & 74\% & 0.77 & $-0.26$ \\
 \bottomrule
 \end{tabular}
@@ -706,8 +709,9 @@ hardness, logarithm      & 175 & 91  & 74\% & 0.77 & $-0.26$ \\
 \label{app:prompts}
 % ===========================================================================
 
-The instructions state how the system works and how a campaign is scored, on final hypervolume and on the NLPD and the coverage of the final model, and they give no rule about when to explore.
-Each call then shows the campaign state, and quantities filled in by the campaign are shown in braces.
+The instructions describe how a campaign proceeds and state that it is scored on final hypervolume, the NLPD of the final model and the coverage of its 90\% interval.
+They give no rule about when to explore.
+Each call then shows the campaign state, with braces around the quantities filled in by the campaign.
 
 \begin{lstlisting}[basicstyle=\scriptsize\ttfamily,breaklines=true,columns=fullflexible]
 You are a coding agent directing a batch multi-objective Bayesian optimization campaign with a fixed number of true-function evaluations, one batch per iteration. Each iteration evaluates exactly q points at the same cost whatever you pick, and a Gaussian process (GP) per objective is refit afterwards. You are called once per iteration.
@@ -745,10 +749,13 @@ Commit with n_explore = k (0 to q) or with exactly q pool ids. In the rationale,
 \label{app:outcomes}
 
 Table~\ref{tab:outcomes-full} gives final hypervolume, NLPD, NLPD at the Pareto front and the coverage of the 90\% interval for every strategy without a constraint, and it holds the values behind the points of Figs.~\ref{fig:balance}, \ref{fig:placement} and \ref{fig:adaptive}.
-The table includes joint entropy search \cite{Tu2022} used alone, which is an information-based acquisition function that here chooses every point of a campaign.
+The table includes joint entropy search \cite{Tu2022} used alone, an information-based acquisition function that selects the points expected to give the most information about the Pareto-optimal compositions and their objective values.
 % num: outcomes
-On the Fe-Co-Ni problem joint entropy search used alone ends with a mean final hypervolume of 0.849 and a mean NLPD of 0.431, against 0.859 and 0.842 for exploitation only.
-On the refractory alloy problem random allocation at 25\% exploration has a higher mean final hypervolume and a lower mean NLPD than joint entropy search used alone.
+On the Fe-Co-Ni problem joint entropy search used alone ends with a lower mean NLPD than exploitation only, 0.431 against 0.842, at a mean final hypervolume of 0.849 against 0.859.
+% num: outcomes
+Its mean NLPD on the refractory alloy problem is also lower than that of exploitation only, 0.198 against 0.411, at a mean final hypervolume of 0.928 against 0.972.
+% num: outcomes
+Random allocation at 25\% exploration ends there with a higher mean final hypervolume and a lower mean NLPD than joint entropy search used alone, 0.962 and 0.126.
 
 \begin{longtable}{p{1.6cm}p{4.2cm}llll}
 \caption{Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison.}\label{tab:outcomes-full}\\
@@ -803,9 +810,10 @@ synthetic & random allocation at 75\% & $0.533 \pm 0.017$ & $0.238 \pm 0.092$ & 
 \subsection{Change between neighbouring balances}
 \label{app:steps}
 
-Table~\ref{tab:steps} gives the change in final hypervolume and in NLPD from each of the six balances to the next one.
-On the Fe-Co-Ni problem no change of balance up to 50\% exploration alters final hypervolume distinguishably and both changes beyond 50\% lower it, and on the refractory alloy problem every change lowers NLPD.
-The table supports the statements of the main text on which changes of balance cost final hypervolume and which improve model accuracy (Fig.~\ref{fig:balance}).
+Table~\ref{tab:steps} gives the change in final hypervolume and in NLPD from each of the six balances to the next one, which are the steps along the curves of Fig.~\ref{fig:balance}.
+On the Fe-Co-Ni problem no change of balance up to 50\% exploration alters final hypervolume distinguishably.
+The changes from 50\% to 75\% and from 75\% to 100\% both lower it.
+On the refractory alloy problem every change lowers NLPD.
 
 \begin{longtable}{llll}
 \caption{Change in final hypervolume and in NLPD between neighbouring balances, as the mean over 25 seeds of the paired difference with its standard error. A balance is given as its percentage of exploration.}\label{tab:steps}\\
@@ -835,49 +843,50 @@ synthetic & 75\% to 100\% & $-0.044 \pm 0.020$ & $-0.019 \pm 0.116$ \\
 \subsection{Strategies that choose the balance from the campaign state against fixed balances}
 \label{app:adaptive}
 
-Table~\ref{tab:adaptive-full} compares the rule-based strategy, GP-Hedge and the LLM agent with the fixed balance nearest the percentage of exploration that each strategy chose, for every problem and constraint.
-Its rows are the 39 comparisons of the main text, and a difference in a row that is smaller than about two of its standard errors is not distinguishable.
-The table supports the statement of the main text that choosing the balance from the campaign state does not end better than a nearby fixed balance, with and without a constraint (Fig.~\ref{fig:adaptive}).
+Table~\ref{tab:adaptive-full} compares the rule-based strategy, GP-Hedge and the LLM agent with the fixed balance nearest the percentage of exploration that each strategy chose, for every problem and constraint (Fig.~\ref{fig:adaptive}).
+Its rows are the 39 comparisons of the main text, and an asterisk marks each distinguishable difference.
+Final hypervolume differs distinguishably in 3 of the 39 rows, two higher and one lower.
+NLPD is distinguishably higher in 4 of the 39 rows, and it is distinguishably lower only where the nearest fixed balance is exploitation only.
 
 \begin{longtable}{p{1.4cm}p{1.8cm}p{2.2cm}lp{2.6cm}lll}
-\caption{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balance nearest its own, for every problem and constraint. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose.}\label{tab:adaptive-full}\\
+\caption{Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balance nearest its own, for every problem and constraint. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose. An asterisk marks a distinguishable difference, one larger than two of its standard errors before rounding.}\label{tab:adaptive-full}\\
 \hline
 Problem & Constraint & Strategy & Expl. & Compared with & Final hypervolume & NLPD (nats) & Mean hypervolume \\
 \hline
 \endhead
-refractory alloy & stock limit, level 1.0 & LLM agent & 51\% & random allocation at 50\% & $-0.006 \pm 0.005$ & $-0.024 \pm 0.026$ & $+0.013 \pm 0.006$ \\
-refractory alloy & stock limit, level 1.0 & GP-Hedge & 6\% & exploitation only & $+0.001 \pm 0.006$ & $-0.061 \pm 0.039$ & $-0.024 \pm 0.008$ \\
-refractory alloy & stock limit, level 1.0 & rule-based strategy & 12\% & exploitation only & $-0.004 \pm 0.004$ & $-0.176 \pm 0.029$ & $-0.004 \pm 0.004$ \\
+refractory alloy & stock limit, level 1.0 & LLM agent & 51\% & random allocation at 50\% & $-0.006 \pm 0.005$ & $-0.024 \pm 0.026$ & $+0.013 \pm 0.006$$^{*}$ \\
+refractory alloy & stock limit, level 1.0 & GP-Hedge & 6\% & exploitation only & $+0.001 \pm 0.006$ & $-0.061 \pm 0.039$ & $-0.024 \pm 0.008$$^{*}$ \\
+refractory alloy & stock limit, level 1.0 & rule-based strategy & 12\% & exploitation only & $-0.004 \pm 0.004$ & $-0.176 \pm 0.029$$^{*}$ & $-0.004 \pm 0.004$ \\
 Fe-Co-Ni & stock limit, level 1.0 & LLM agent & 50\% & random allocation at 50\% & $+0.001 \pm 0.010$ & $+0.072 \pm 0.087$ & $+0.002 \pm 0.008$ \\
-Fe-Co-Ni & stock limit, level 1.0 & GP-Hedge & 7\% & exploitation only & $-0.000 \pm 0.008$ & $-0.216 \pm 0.103$ & $+0.000 \pm 0.007$ \\
-Fe-Co-Ni & stock limit, level 1.0 & rule-based strategy & 11\% & exploitation only & $-0.001 \pm 0.008$ & $-0.177 \pm 0.074$ & $+0.006 \pm 0.007$ \\
+Fe-Co-Ni & stock limit, level 1.0 & GP-Hedge & 7\% & exploitation only & $-0.000 \pm 0.008$ & $-0.216 \pm 0.103$$^{*}$ & $+0.000 \pm 0.007$ \\
+Fe-Co-Ni & stock limit, level 1.0 & rule-based strategy & 11\% & exploitation only & $-0.001 \pm 0.008$ & $-0.177 \pm 0.074$$^{*}$ & $+0.006 \pm 0.007$ \\
 synthetic & stock limit, level 1.0 & LLM agent & 57\% & random allocation at 50\% & $-0.003 \pm 0.023$ & $+0.127 \pm 0.148$ & $-0.008 \pm 0.018$ \\
-synthetic & stock limit, level 1.0 & GP-Hedge & 7\% & exploitation only & $-0.031 \pm 0.024$ & $+2.168 \pm 1.632$ & $+0.032 \pm 0.015$ \\
-synthetic & stock limit, level 1.0 & rule-based strategy & 12\% & exploitation only & $+0.007 \pm 0.030$ & $-0.551 \pm 0.276$ & $+0.035 \pm 0.011$ \\
+synthetic & stock limit, level 1.0 & GP-Hedge & 7\% & exploitation only & $-0.031 \pm 0.024$ & $+2.168 \pm 1.632$ & $+0.032 \pm 0.015$$^{*}$ \\
+synthetic & stock limit, level 1.0 & rule-based strategy & 12\% & exploitation only & $+0.007 \pm 0.030$ & $-0.551 \pm 0.276$ & $+0.035 \pm 0.011$$^{*}$ \\
 refractory alloy & stock limit, level 1.25 & LLM agent & 49\% & random allocation at 50\% & $+0.000 \pm 0.003$ & $-0.002 \pm 0.017$ & $+0.010 \pm 0.006$ \\
-refractory alloy & stock limit, level 1.25 & GP-Hedge & 5\% & exploitation only & $+0.005 \pm 0.007$ & $-0.110 \pm 0.026$ & $-0.018 \pm 0.008$ \\
-refractory alloy & stock limit, level 1.25 & rule-based strategy & 9\% & exploitation only & $-0.001 \pm 0.002$ & $-0.130 \pm 0.024$ & $-0.006 \pm 0.003$ \\
+refractory alloy & stock limit, level 1.25 & GP-Hedge & 5\% & exploitation only & $+0.005 \pm 0.007$ & $-0.110 \pm 0.026$$^{*}$ & $-0.018 \pm 0.008$$^{*}$ \\
+refractory alloy & stock limit, level 1.25 & rule-based strategy & 9\% & exploitation only & $-0.001 \pm 0.002$ & $-0.130 \pm 0.024$$^{*}$ & $-0.006 \pm 0.003$ \\
 Fe-Co-Ni & stock limit, level 1.25 & LLM agent & 46\% & random allocation at 50\% & $+0.007 \pm 0.008$ & $+0.067 \pm 0.053$ & $+0.001 \pm 0.007$ \\
-Fe-Co-Ni & stock limit, level 1.25 & GP-Hedge & 6\% & exploitation only & $+0.001 \pm 0.008$ & $-0.203 \pm 0.093$ & $-0.002 \pm 0.008$ \\
+Fe-Co-Ni & stock limit, level 1.25 & GP-Hedge & 6\% & exploitation only & $+0.001 \pm 0.008$ & $-0.203 \pm 0.093$$^{*}$ & $-0.002 \pm 0.008$ \\
 Fe-Co-Ni & stock limit, level 1.25 & rule-based strategy & 10\% & exploitation only & $-0.006 \pm 0.007$ & $-0.018 \pm 0.115$ & $-0.000 \pm 0.006$ \\
 synthetic & stock limit, level 1.25 & LLM agent & 50\% & random allocation at 50\% & $+0.029 \pm 0.024$ & $+0.103 \pm 0.161$ & $-0.015 \pm 0.015$ \\
-synthetic & stock limit, level 1.25 & GP-Hedge & 7\% & exploitation only & $+0.054 \pm 0.040$ & $-0.261 \pm 0.405$ & $+0.050 \pm 0.020$ \\
-synthetic & stock limit, level 1.25 & rule-based strategy & 11\% & exploitation only & $+0.063 \pm 0.025$ & $-0.806 \pm 0.260$ & $+0.043 \pm 0.011$ \\
+synthetic & stock limit, level 1.25 & GP-Hedge & 7\% & exploitation only & $+0.054 \pm 0.040$ & $-0.261 \pm 0.405$ & $+0.050 \pm 0.020$$^{*}$ \\
+synthetic & stock limit, level 1.25 & rule-based strategy & 11\% & exploitation only & $+0.063 \pm 0.025$$^{*}$ & $-0.806 \pm 0.260$$^{*}$ & $+0.043 \pm 0.011$$^{*}$ \\
 refractory alloy & budget cut & LLM agent & 46\% & random allocation at 50\% & $+0.012 \pm 0.006$ & $-0.017 \pm 0.035$ & $+0.004 \pm 0.010$ \\
-refractory alloy & budget cut & GP-Hedge & 8\% & random allocation at 12\% & $+0.007 \pm 0.003$ & $+0.130 \pm 0.037$ & $-0.009 \pm 0.007$ \\
+refractory alloy & budget cut & GP-Hedge & 8\% & random allocation at 12\% & $+0.007 \pm 0.003$$^{*}$ & $+0.130 \pm 0.037$$^{*}$ & $-0.009 \pm 0.007$ \\
 refractory alloy & budget cut & rule-based strategy & 5\% & exploitation only & $-0.002 \pm 0.002$ & $-0.038 \pm 0.032$ & $-0.003 \pm 0.003$ \\
 refractory alloy & budget and time cut & LLM agent & 45\% & random allocation at 50\% & $-0.003 \pm 0.006$ & $-0.015 \pm 0.033$ & $-0.002 \pm 0.008$ \\
 refractory alloy & budget and time cut & GP-Hedge & 7\% & random allocation at 12\% & $+0.000 \pm 0.004$ & $+0.078 \pm 0.052$ & $-0.014 \pm 0.009$ \\
 refractory alloy & budget and time cut & rule-based strategy & 7\% & random allocation at 12\% & $+0.005 \pm 0.004$ & $+0.007 \pm 0.044$ & $-0.000 \pm 0.006$ \\
-refractory alloy & none & LLM agent & 48\% & random allocation at 50\% & $+0.002 \pm 0.003$ & $+0.007 \pm 0.021$ & $+0.012 \pm 0.006$ \\
-refractory alloy & none & GP-Hedge & 4\% & exploitation only & $+0.001 \pm 0.003$ & $-0.084 \pm 0.035$ & $-0.017 \pm 0.007$ \\
-refractory alloy & none & rule-based strategy & 7\% & random allocation at 12\% & $+0.001 \pm 0.003$ & $+0.043 \pm 0.020$ & $+0.003 \pm 0.005$ \\
+refractory alloy & none & LLM agent & 48\% & random allocation at 50\% & $+0.002 \pm 0.003$ & $+0.007 \pm 0.021$ & $+0.012 \pm 0.006$$^{*}$ \\
+refractory alloy & none & GP-Hedge & 4\% & exploitation only & $+0.001 \pm 0.003$ & $-0.084 \pm 0.035$$^{*}$ & $-0.017 \pm 0.007$$^{*}$ \\
+refractory alloy & none & rule-based strategy & 7\% & random allocation at 12\% & $+0.001 \pm 0.003$ & $+0.043 \pm 0.020$$^{*}$ & $+0.003 \pm 0.005$ \\
 Fe-Co-Ni & budget cut & LLM agent & 49\% & random allocation at 50\% & $-0.006 \pm 0.013$ & $+0.073 \pm 0.076$ & $+0.001 \pm 0.010$ \\
-Fe-Co-Ni & budget cut & GP-Hedge & 11\% & random allocation at 12\% & $-0.015 \pm 0.007$ & $+0.056 \pm 0.090$ & $-0.012 \pm 0.010$ \\
+Fe-Co-Ni & budget cut & GP-Hedge & 11\% & random allocation at 12\% & $-0.015 \pm 0.007$$^{*}$ & $+0.056 \pm 0.090$ & $-0.012 \pm 0.010$ \\
 Fe-Co-Ni & budget cut & rule-based strategy & 6\% & random allocation at 12\% & $-0.010 \pm 0.009$ & $-0.056 \pm 0.069$ & $-0.019 \pm 0.011$ \\
-Fe-Co-Ni & budget and time cut & LLM agent & 48\% & random allocation at 50\% & $+0.010 \pm 0.011$ & $+0.168 \pm 0.077$ & $+0.023 \pm 0.012$ \\
+Fe-Co-Ni & budget and time cut & LLM agent & 48\% & random allocation at 50\% & $+0.010 \pm 0.011$ & $+0.168 \pm 0.077$$^{*}$ & $+0.023 \pm 0.012$ \\
 Fe-Co-Ni & budget and time cut & GP-Hedge & 12\% & random allocation at 12\% & $+0.010 \pm 0.012$ & $+0.053 \pm 0.061$ & $+0.001 \pm 0.011$ \\
-Fe-Co-Ni & budget and time cut & rule-based strategy & 7\% & random allocation at 12\% & $+0.018 \pm 0.011$ & $+0.153 \pm 0.061$ & $+0.003 \pm 0.009$ \\
+Fe-Co-Ni & budget and time cut & rule-based strategy & 7\% & random allocation at 12\% & $+0.018 \pm 0.011$ & $+0.153 \pm 0.061$$^{*}$ & $+0.003 \pm 0.009$ \\
 Fe-Co-Ni & none & LLM agent & 49\% & random allocation at 50\% & $+0.005 \pm 0.007$ & $+0.069 \pm 0.046$ & $-0.003 \pm 0.009$ \\
 Fe-Co-Ni & none & GP-Hedge & 6\% & exploitation only & $-0.008 \pm 0.008$ & $-0.051 \pm 0.155$ & $-0.004 \pm 0.008$ \\
 Fe-Co-Ni & none & rule-based strategy & 10\% & random allocation at 12\% & $-0.001 \pm 0.006$ & $+0.096 \pm 0.081$ & $-0.008 \pm 0.006$ \\
@@ -888,12 +897,12 @@ synthetic & none & rule-based strategy & 12\% & random allocation at 12\% & $+0.
 \end{longtable}
 
 
-\subsection{Peaks of the synthetic problem evaluated}
+\subsection{Evaluated peaks of the synthetic problem}
 \label{app:peaks}
 
-Table~\ref{tab:peaks} gives, for each strategy on the synthetic problem, the number of peaks evaluated per run, the fraction of runs in which a peak is evaluated, and the number of peaks evaluated in the first two iterations.
-The initial-exploration schedule evaluates the most peaks per run and exploration only the fewest, and no strategy evaluates a peak in the first two iterations.
-The table supports the statement of the main text that the peaks are found by the optimizing acquisition function, more often when its model is first built from exploratory points (Fig.~\ref{fig:placement}).
+Table~\ref{tab:peaks} gives the peaks that each strategy evaluates on the synthetic problem.
+The initial-exploration schedule evaluates the most peaks per run, exploration only evaluates the fewest, and no strategy evaluates a peak in the first two iterations.
+These counts support the statement of the main text that the optimizing acquisition function finds the peaks, more often when its model is first built from exploratory points (Fig.~\ref{fig:placement}).
 
 \begin{longtable}{llll}
 \caption{Peaks of the synthetic problem evaluated in a campaign, as means over 25 seeds. The problem has three peaks. A peak counts as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.}\label{tab:peaks}\\
@@ -923,9 +932,10 @@ exploitation only & 0.32 & 0.24 & 0.0 \\
 \label{app:features}
 
 Table~\ref{tab:features} lists the families of features of the campaign state that enter the search of Section~\ref{sec:predict-methods}, with the number of base features in each family.
+A base feature is one quantity computed from the campaign state at one iteration.
 % num: state
 The families contain 114 base features, of which 111 vary between campaign states.
-The definition of every feature is published with the code of this article.
+The search also uses the history of each base feature, which is its values one and two iterations earlier, its change over one and over four iterations, its running mean, its distance from that mean, and an exponentially weighted mean.
 
 \begin{longtable}{p{0.27\textwidth}p{0.55\textwidth}r}
 \caption{Families of features of the campaign state used in the search, with the number of base features in each family. The numbers sum to 114 base features, and 111 of them vary between campaign states. The three that do not vary are in the first family. The features are also used through seven summaries of their history and in pairwise combinations.}\label{tab:features}\\
@@ -951,9 +961,12 @@ Outcomes of past batches & The hypervolume gained and the prediction error in ea
 \subsection{Results of the search and planted effects}
 \label{app:search}
 
-Table~\ref{tab:search} gives, for each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect of giving one point of a batch to exploration, beside the shuffled level, and the number of candidates that pass.
+Table~\ref{tab:search} reports the search for features that predict the effect of giving one point of a batch to exploration.
+A candidate is a feature or a combination of two features.
+The shuffled level is the largest correlation the search reaches after the effects are shuffled among the states of each problem.
+A candidate passes when its correlation with the effect is above the shuffled level in each of the three groups of problems of the table.
 % num: state
-Candidates pass for hypervolume at the next batch and two batches later, for coverage at the next batch and in 1 case for NLPD at four batches.
+Candidates pass for hypervolume at the next batch and two batches later and for coverage at the next batch, and one candidate passes for NLPD at four batches.
 No candidate passes for any outcome at nine batches or at the end of the campaign (Fig.~\ref{fig:predict}).
 
 \begin{longtable}{llllll}
@@ -981,9 +994,11 @@ coverage & end of campaign & 0.16 / 0.20 & 0.20 / 0.21 & 0.35 / 0.42 & 0 \\
 \end{longtable}
 
 
+A planted effect is an effect of known size that is added to the data and tied to one feature, after which the search is run unchanged.
 Table~\ref{tab:detection} gives the smallest planted effect that the search recovers.
 % num: state
-At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD, so a count of zero passing candidates there is not a failure to detect an effect of these sizes.
+At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD.
+The absence of passing candidates there is not a failure to detect effects of these sizes.
 
 \begin{longtable}{lllll}
 \caption{Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome.}\label{tab:detection}\\
@@ -1012,22 +1027,36 @@ per-point & NLPD & end of campaign & 0.2 & 0.0460 \\
 \subsection{Further checks}
 \label{app:ucb}
 
-We repeat the test of Section~\ref{sec:predict-methods} with the upper-confidence-bound explorer as the exploratory acquisition function, on the generated problems and the refractory alloy and synthetic problems.
+The upper-confidence-bound explorer is a second exploratory acquisition function, which scores a point by its predicted mean plus two predicted standard deviations under a random weighting of the objectives.
+We repeat the test of Section~\ref{sec:predict-methods} with it as the exploratory acquisition function, on the refractory alloy and synthetic problems and on the generated problems of Section~\ref{sec:problems}.
 % num: state
-The features that predict the next-batch effect on hypervolume in the main test predict it here as well, with a negative rank correlation of size 0.33 to 0.39 on generated problems held out from the search and 0.39 to 0.48 on the refractory alloy and synthetic problems.
-No feature passes for any outcome at four batches, at nine batches or at the end of the campaign, so the result of the test does not depend on the exploratory acquisition function.
+The features that predict the next-batch effect on hypervolume in the main test predict it here as well.
 % num: state
-A decision rule that gives points to exploration when these features say the next-batch loss of hypervolume is small explores 77\% of the time.
+Their rank correlation with it is $-0.33$ to $-0.39$ on generated problems held out from the search and $-0.39$ to $-0.48$ on the refractory alloy and synthetic problems.
+No feature passes for any outcome at four batches, at nine batches or at the end of the campaign.
+As in the main test, the campaign state predicts the next-batch effect on hypervolume and not the effect at the end of the campaign.
+
+A decision rule built from the features that predict the next-batch loss of hypervolume gives points to exploration when these features predict that the loss is small.
+% num: state
+We run this rule as a strategy on 30 further generated problems and on the Fe-Co-Ni, refractory alloy and synthetic problems, where it explores 77\% of the time.
 % num: state
 Its final hypervolume is lower than that of exploitation only by 0.045, with a standard error of 0.017.
-None of the outcomes of this rule differs distinguishably from that of random allocation at 75\% exploration, so acting on the one kind of feature that predicts an effect does not end better than a fixed balance.
-A second search, on the campaigns with random allocation at 25\%, 50\% and 75\% exploration, regresses the later change in hypervolume and in NLPD on the number of exploratory points in a batch, on features of the campaign state and on their products.
+No outcome of this rule differs distinguishably from the same outcome of random allocation at 75\% exploration, so acting on these features gives no gain over that fixed balance.
+
+A second search uses the campaigns with random allocation at 25\%, 50\% and 75\% exploration.
+It regresses the later change in hypervolume and in NLPD on the number of exploratory points in a batch, on features of the campaign state, and on the products of the features with that number.
 % num: state
-The products of features with the number of exploratory points raise the explained variance on held-out runs by at most 0.023 for any problem, constraint and outcome, and by at most 0.007 for an outcome at the end of the campaign.
+These products raise the explained variance on held-out runs by at most 0.023 for any problem, constraint and outcome, and by at most 0.007 for an outcome at the end of the campaign.
+The campaign state adds little to this prediction.
+
+Mutual information is a measure of information gain that is computed from the surrogate model's own uncertainty.
 % num: balance
-Over runs with all strategies pooled, the total mutual information collected in a campaign has a positive rank correlation with the NLPD of the final model, of size 0.37 on the Fe-Co-Ni problem, 0.70 on the refractory alloy problem and 0.24 on the synthetic problem.
+Over runs with all strategies pooled, the total mutual information collected in a campaign has a positive rank correlation with the NLPD of the final model on every problem, 0.37 on the Fe-Co-Ni problem, 0.70 on the refractory alloy problem and 0.24 on the synthetic problem.
 More mutual information therefore goes with a less accurate model.
 % num: balance
-Within a single strategy this correlation has no consistent direction, from a negative correlation of size 0.74 to a positive correlation of size 0.37, which is why mutual information is not used as an outcome measure (Section~\ref{sec:experimental-design}).
+Within a single strategy the correlation has no consistent direction and ranges from $-0.74$ to $+0.37$, so mutual information does not measure how accurate the model is and we do not use it as an outcome measure.
+
+Under the element stock limit we also run a strategy that chooses every point with the optimizing acquisition function weighted by the cost of depleting stock.
+Its outcomes do not separate from those of the other strategies.
 
 \end{document}
