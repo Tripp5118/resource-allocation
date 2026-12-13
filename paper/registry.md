@@ -120,10 +120,9 @@ Source for all of this: `../resource-allocation-stock/src/resource_allocation/ex
   removed from the pool when a batch of such compositions could overdraw a stock. A run ends early when two or
   fewer affordable candidates remain. Source: `../resource-allocation-stock/src/resource_allocation/stock.py`,
   commit 765ee4e9.
-- No added observation noise was found: a search for "noise" in `batched_runs.py` and `run_campaign.py` on the
-  `stock` branch returns nothing, so measured values appear to be the ground truth model's output. The Gaussian
-  process still fits a noise term. [checked by text search only; read the evaluation code before the methods
-  state it]
+- Measured values are the ground truth model's output with no added noise. Observation noise was never part
+  of the study and is out of scope. The Gaussian process still fits a noise term. [author, 2026-12-12; a text
+  search of the campaign code agrees]
 
 ## 5. The problems
 
@@ -145,18 +144,18 @@ must be regenerated before use. [note]
 
 ## 6. The strategies
 
-Code: `../resource-allocation-stock/src/resource_allocation/fixed_policy.py` and
-`experiments/run_campaign.py`. [checked] unless marked.
+Code: `src/resource_allocation/fixed_policy.py` and `experiments/run_campaign.py` on branch `agent-redesign`
+(folder `../resource-allocation-agent`), which contains the `stock` branch and defines every strategy. [checked] unless marked.
 
 | Internal name | What it does | Realized exploration |
 |---|---|---|
 | qEHVI | Always both points optimizing. | 0% |
 | IVR-only | Always both points exploratory. | 100% |
 | Random-25pct-IVR, Random-75pct-IVR | Each point is exploratory with probability 25% or 75%, independently, seeded. | 24%, 76% |
-| Random-50pct-IVR | One of the three divisions drawn uniformly each iteration, seeded. This is not the same rule as the 25% and 75% strategies: it picks one-of-each a third of the time, not half. The methods must say so. | 48 to 52% |
-| Random-12pct-IVR | Random allocation at about 12%, added on the main branch on 2026-12-10. The exact rule is [unknown] here. Check the main folder's `run_campaign.py`. | 11 to 13% |
+| Random-50pct-IVR | One of the three divisions drawn uniformly each iteration, seeded. The 12, 25 and 75% strategies assign each point independently, so the two rules differ in how often a batch is mixed. Both give 50% on average. The author's decision on 2026-12-12: this is too small a detail for the paper, and the released code documents it. The schedules and the LLM agent, which reach 50% in three other ways, end at the same final hypervolume and NLPD on the alloy problems, so how the 50% is made up did not change the outcome there. | 48 to 52% |
+| Random-12pct-IVR | Each point is exploratory with probability 12%, independently, seeded. Same rule as the 25% and 75% strategies. Defined in `run_campaign.py` on branch `agent-redesign`. [checked] | 11 to 13% |
 | Fixed-Mixed | Both exploratory while more than 75% of budget or time remains, one of each down to 25%, both optimizing below 25%, and always both optimizing in the last 20%. After a cut it re-plans over what is left and never moves back a phase. | 50% without events |
-| Exploit-First | The same schedule in reverse. Commit a23764e1. Its code location was not found on 2026-12-12. | 50% without events |
+| Exploit-First | The same schedule in reverse. Commit a23764e1, defined in `run_campaign.py` on branch `agent-redesign`. [checked] | 50% without events |
 | Seq-22 | Two iterations with both points exploratory, then exploitation only. Commit f4b78b9c. | 5% |
 | Rule-Based | Rules checked in order. After an iteration that used exploration: exploit. Fewer than 25 evaluations left: exploit. The last two exploitation-only iterations added no Pareto point: both exploratory. Hypervolume gained per added Pareto point fell three times in a row: one of each. Otherwise exploit. Thresholds are the same on every problem. | 5 to 12% |
 | Rule-Based-replay | Plays the decision sequence the rule-based strategy produced on a different seed. | same as Rule-Based |
@@ -358,11 +357,10 @@ Sinha and co-authors is not yet in the bibliography.
 
 ## 15. Things nobody has established yet
 
-1. The exact rule of random allocation at 12% and the code of the exploitation-first schedule. Neither name
-   appears in `run_campaign.py` or `fixed_policy.py` of the main folder or the `stock` branch [checked by text
-   search], so they are built somewhere else.
-2. Confirmation, by reading the evaluation code, that observations carry no added noise.
-3. Which commit produced each result folder. The branch is known, the commit is not recorded per folder.
+1. (Resolved 2026-12-12: both are defined on branch `agent-redesign`.)
+2. (Resolved 2026-12-12: no observation noise, by the author's statement.)
+3. Which commit produced each result folder. It was not recorded at run time. `paper/nervous_system.md` lists
+   every run with its command and a hash of its data, and describes the rerun check that would close this.
 4. Which prompt file and problem description text the final LLM runs loaded. `agent_calls.jsonl` settles it.
 5. The supplementary list of all features.
 6. The analysis of the LLM agent's written reasons.
