@@ -1,0 +1,57 @@
+## 1. Paired change between neighbouring shares (mean +- SEM over seeds; HV also in % of the qEHVI mean)
+### Magnets-MAIN
+  HV   qEHVI -> Random-12pct-IVR: -0.002 +- 0.007 (-0.2%), t -0.3, n 25
+  HV   Random-12pct-IVR -> Random-25pct-IVR: +0.001 +- 0.005 (+0.1%), t +0.2, n 25
+  HV   Random-25pct-IVR -> Random-50pct-IVR: -0.009 +- 0.007 (-1.0%), t -1.3, n 25
+  HV   Random-50pct-IVR -> Random-75pct-IVR: -0.023 +- 0.008 (-2.6%), t -2.7, n 25
+  HV   Random-75pct-IVR -> IVR-only: -0.052 +- 0.010 (-6.0%), t -5.4, n 25
+  NLPD qEHVI -> Random-12pct-IVR: -0.170 +- 0.055, t -3.1, n 25
+  NLPD Random-12pct-IVR -> Random-25pct-IVR: -0.052 +- 0.055, t -0.9, n 25
+  NLPD Random-25pct-IVR -> Random-50pct-IVR: -0.172 +- 0.056, t -3.1, n 25
+  NLPD Random-50pct-IVR -> Random-75pct-IVR: -0.104 +- 0.039, t -2.6, n 25
+  NLPD Random-75pct-IVR -> IVR-only: +0.037 +- 0.029, t +1.3, n 25
+### MP-D_MAIN
+  HV   qEHVI -> Random-12pct-IVR: -0.003 +- 0.002 (-0.3%), t -1.3, n 25
+  HV   Random-12pct-IVR -> Random-25pct-IVR: -0.007 +- 0.003 (-0.7%), t -2.3, n 25
+  HV   Random-25pct-IVR -> Random-50pct-IVR: -0.014 +- 0.003 (-1.4%), t -4.6, n 25
+  HV   Random-50pct-IVR -> Random-75pct-IVR: -0.032 +- 0.006 (-3.3%), t -5.3, n 25
+  HV   Random-75pct-IVR -> IVR-only: -0.166 +- 0.007 (-17.1%), t -23.2, n 25
+  NLPD qEHVI -> Random-12pct-IVR: -0.194 +- 0.031, t -6.2, n 25
+  NLPD Random-12pct-IVR -> Random-25pct-IVR: -0.092 +- 0.018, t -5.2, n 25
+  NLPD Random-25pct-IVR -> Random-50pct-IVR: -0.145 +- 0.016, t -9.1, n 25
+  NLPD Random-50pct-IVR -> Random-75pct-IVR: -0.070 +- 0.021, t -3.3, n 25
+  NLPD Random-75pct-IVR -> IVR-only: -0.037 +- 0.018, t -2.0, n 25
+### SYN-PEAKS_MAIN
+  HV   qEHVI -> Random-12pct-IVR: +0.066 +- 0.036 (+12.8%), t +1.8, n 25
+  HV   Random-12pct-IVR -> Random-25pct-IVR: -0.037 +- 0.033 (-7.1%), t -1.1, n 25
+  HV   Random-25pct-IVR -> Random-50pct-IVR: -0.028 +- 0.026 (-5.5%), t -1.1, n 25
+  HV   Random-50pct-IVR -> Random-75pct-IVR: +0.016 +- 0.022 (+3.1%), t +0.7, n 25
+  HV   Random-75pct-IVR -> IVR-only: -0.044 +- 0.020 (-8.5%), t -2.2, n 25
+  NLPD qEHVI -> Random-12pct-IVR: -20.426 +- 6.389, t -3.2, n 25
+  NLPD Random-12pct-IVR -> Random-25pct-IVR: +0.389 +- 0.183, t +2.1, n 25
+  NLPD Random-25pct-IVR -> Random-50pct-IVR: -0.452 +- 0.232, t -2.0, n 25
+  NLPD Random-50pct-IVR -> Random-75pct-IVR: -0.195 +- 0.179, t -1.1, n 25
+  NLPD Random-75pct-IVR -> IVR-only: -0.019 +- 0.116, t -0.2, n 25
+
+## 2. Test bed, end of campaign, per problem (larger = better; NLPD negated; coverage as -|cov-.9|)
+  HV    GEN (generated)  states  720: best of 3 minus best constant 0.0142; same from random numbers alone ~0.0393 (repeat sd 0.0464); mean by division k=0/1/2 0.826/0.834/0.817
+  HV    MP-D             states   24: best of 3 minus best constant 0.0023; same from random numbers alone ~0.0010 (repeat sd 0.0012); mean by division k=0/1/2 0.960/0.957/0.957
+  HV    Magnets          states   24: best of 3 minus best constant 0.0062; same from random numbers alone ~0.0122 (repeat sd 0.0144); mean by division k=0/1/2 0.887/0.885/0.884
+  HV    SYN-PEAKS        states   24: best of 3 minus best constant 0.0220; same from random numbers alone ~0.0183 (repeat sd 0.0217); mean by division k=0/1/2 0.643/0.633/0.641
+  NLPD  GEN (generated)  states  720: best of 3 minus best constant 0.4313; same from random numbers alone ~4.0687 (repeat sd 4.8093); mean by division k=0/1/2 -1.035/-0.914/-0.931
+  NLPD  MP-D             states   24: best of 3 minus best constant 0.0353; same from random numbers alone ~0.0296 (repeat sd 0.0349); mean by division k=0/1/2 0.119/0.123/0.103
+  NLPD  Magnets          states   24: best of 3 minus best constant 0.0721; same from random numbers alone ~0.0545 (repeat sd 0.0644); mean by division k=0/1/2 -0.381/-0.406/-0.429
+  NLPD  SYN-PEAKS        states   24: best of 3 minus best constant 0.1022; same from random numbers alone ~0.1472 (repeat sd 0.1739); mean by division k=0/1/2 -0.155/-0.195/-0.208
+  COV   GEN (generated)  states  720: best of 3 minus best constant 0.0103; same from random numbers alone ~0.0178 (repeat sd 0.0211); mean by division k=0/1/2 -0.055/-0.052/-0.051
+  COV   MP-D             states   24: best of 3 minus best constant 0.0096; same from random numbers alone ~0.0131 (repeat sd 0.0154); mean by division k=0/1/2 -0.022/-0.030/-0.035
+  COV   Magnets          states   24: best of 3 minus best constant 0.0157; same from random numbers alone ~0.0167 (repeat sd 0.0197); mean by division k=0/1/2 -0.053/-0.064/-0.071
+  COV   SYN-PEAKS        states   24: best of 3 minus best constant 0.0134; same from random numbers alone ~0.0140 (repeat sd 0.0166); mean by division k=0/1/2 -0.028/-0.028/-0.029
+
+## 3. LLM agent: share of exploratory points by quarter of the campaign (mean over seeds)
+  MP-D_BUDGET      n 25: quarters 0.46 0.43 0.45 0.49; first two batches 0.50
+  MP-D_DUAL        n 25: quarters 0.47 0.43 0.45 0.46; first two batches 0.52
+  MP-D_MAIN        n 25: quarters 0.45 0.45 0.48 0.54; first two batches 0.53
+  Magnets-BUDGET   n 25: quarters 0.50 0.51 0.48 0.46; first two batches 0.52
+  Magnets-DUAL     n 25: quarters 0.48 0.49 0.48 0.49; first two batches 0.47
+  Magnets-MAIN     n 25: quarters 0.49 0.47 0.47 0.51; first two batches 0.47
+  SYN-PEAKS_MAIN   n 25: quarters 0.46 0.45 0.50 0.55; first two batches 0.49
