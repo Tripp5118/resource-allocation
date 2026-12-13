@@ -12,7 +12,7 @@ internal names never appear in the paper.
 | division of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. |
 | exploitation only | Every point is chosen by the optimizing acquisition function. |
 | exploration only | Every point is chosen by the exploratory acquisition function. |
-| random allocation at x% exploration | Each point is given to the exploratory acquisition function with probability x%, independently, from a seeded generator. |
+| random allocation at x% exploration | The points of each batch are assigned to the two acquisition functions at random, from a seeded generator and without reference to the campaign, so that x% of a campaign's points are exploratory on average. |
 | exploration-first schedule | Both points exploratory in the first quarter of the campaign, one of each in the middle half, both optimizing in the last quarter. The balance is 50%. |
 | exploitation-first schedule | The same schedule in reverse order. |
 | initial-exploration schedule | Two batches with both points exploratory, then exploitation only. The balance is 5%. |

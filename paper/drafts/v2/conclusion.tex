@@ -1,0 +1,12 @@
+\section{Conclusion}
+
+% para: conclusion-P1
+We test how to divide the experiments of a batch multi-objective Bayesian optimization campaign between an acquisition function that optimizes the objectives and one that improves the surrogate model.
+The balance between exploitation and exploration sets both the final hypervolume of a campaign and the accuracy of its surrogate model. On every problem the balance with the highest mean final hypervolume is not the balance with the most accurate model, and how much hypervolume is lost for a given gain in accuracy differs between the three problems.
+% num: balance
+Where in the campaign the exploratory experiments fall changes the final hypervolume by more than about 0.01 on the synthetic problem only, whose optima are difficult to discover. On that problem two exploratory batches at the start of the campaign raise the final hypervolume above that of exploitation only (Fig.~\ref{fig:placement}).
+Choosing the balance from the campaign state, by fixed rules, by a portfolio method or by an LLM agent, does not end better than a nearby fixed balance on these problems. This holds with and without a constraint on budget, time or element stock. A search over features of the campaign state gives a reason. Features predict the effect of a decision on the hypervolume of the next batch, and at the end of the campaign no more of them predict it than chance gives.
+
+% para: conclusion-P2
+A practitioner can take two things from these results. A balance of 12\% exploration gives a more accurate surrogate model than exploitation only and loses no distinguishable final hypervolume on any of the three problems (Fig.~\ref{fig:balance}). The balance can also be chosen before the campaign, from the final hypervolume and model accuracy that each balance gives, according to how much the model is worth after the campaign ends.
+We expect a decision-maker that adapts during a campaign to help only under two conditions. The right balance or order is not known before the campaign, and the campaign state carries a signal about the end of the campaign that the decision-maker can act on at each step.

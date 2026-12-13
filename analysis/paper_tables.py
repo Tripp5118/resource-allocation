@@ -30,6 +30,7 @@ def table(name, label, caption, cols, rows, align=None):
 
 
 pm = lambda d, t, nd=3: f"${d:+.{nd}f} \\pm {abs(d / t) if t else 0:.{nd}f}$"
+pmd = lambda d, t: pm(d, t) + ("$^{*}$" if abs(t) >= 2 else "")      # an asterisk marks a distinguishable difference
 
 # paired steps between neighbouring balances
 txt = (REPO / "figures/v4/storyline_checks.txt").read_text().split("## 2.")[0]
@@ -55,11 +56,12 @@ rows = []
 for _, r in a.iterrows():
     prob, con = P[r.problem]
     con = con if r.level == "none" else f"stock limit, level {r.level}"
-    rows.append((prob, con, S[r.strategy], f"{100 * r['share']:.0f}\\%", S[r.against], pm(r.HV_diff, r.HV_t), pm(r.NLPD_diff, r.NLPD_t), pm(r.speed_diff, r.speed_t)))
+    rows.append((prob, con, S[r.strategy], f"{100 * r['share']:.0f}\\%", S[r.against], pmd(r.HV_diff, r.HV_t), pmd(r.NLPD_diff, r.NLPD_t), pmd(r.speed_diff, r.speed_t)))
 table("tab_adaptive.tex", "tab:adaptive-full",
       "Each strategy that chooses the division of a batch from the campaign state, compared with the fixed balance nearest its own, "
       "for every problem and constraint. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, "
-      "with its standard error. The fourth column is the percentage of exploration the strategy chose.",
+      "with its standard error. The fourth column is the percentage of exploration the strategy chose. An asterisk marks a distinguishable difference, "
+      "one larger than two of its standard errors before rounding.",
       ["Problem", "Constraint", "Strategy", "Expl.", "Compared with", "Final hypervolume", "NLPD (nats)", "Mean hypervolume"], rows,
       "p{1.4cm}p{1.8cm}p{2.2cm}lp{2.6cm}lll")
 

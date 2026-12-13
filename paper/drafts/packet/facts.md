@@ -141,8 +141,9 @@ Sheet `numbers_state.md` describes the test and its counts. For the methods:
   supplementary information.
 - The held-out checks of the Fe-Co-Ni ground truth model are in the appendix section labelled
   `app:truth_datasets`.
-- Citation keys: GP-Hedge is `hoffman2011portfolio`. No key is available yet for the logarithmic form of
-  expected hypervolume improvement or for integrated variance reduction, so leave `% NEEDS CITATION` there.
+- Citation keys: GP-Hedge `hoffman2011portfolio`; BoTorch `Balandat2020`; batch expected hypervolume
+  improvement `Daulton2020` and its logarithmic form `Ament2023`; integrated variance reduction `Cohn1996` and
+  `Seo2000`; joint entropy search `Tu2022`.
 
 - The campaigns of the test use the same model and acquisition functions as the main campaigns. They differ in
   using one fixed candidate pool per campaign. Each campaign follows a fixed balance of 0, 25, 50, 75 or 100%.

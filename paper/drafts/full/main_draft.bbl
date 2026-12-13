@@ -1,4 +1,4 @@
-\begin{thebibliography}{51}
+\begin{thebibliography}{55}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -359,6 +359,12 @@ Takuya Akiba, Shotaro Sano, Toshihiko Yanase, Takeru Ohta, and Masanori Koyama.
   Conference on Knowledge Discovery and Data Mining}, pages 2623--2631, 2019.
 \newblock \doi{10.1145/3292500.3330701}.
 
+\bibitem[Rasmussen and Williams(2006)]{Rasmussen2006}
+Carl~Edward Rasmussen and Christopher K.~I. Williams.
+\newblock \emph{Gaussian Processes for Machine Learning}.
+\newblock {MIT} Press, 2006.
+\newblock ISBN 978-0-262-18253-9.
+
 \bibitem[Balandat et~al.(2020)Balandat, Karrer, Jiang, Daulton, Letham, Wilson,
   and Bakshy]{Balandat2020}
 Maximilian Balandat, Brian Karrer, Daniel~R. Jiang, Samuel Daulton, Benjamin
@@ -368,12 +374,6 @@ Maximilian Balandat, Brian Karrer, Daniel~R. Jiang, Samuel Daulton, Benjamin
 \newblock In \emph{Advances in Neural Information Processing Systems},
   volume~33, pages 21524--21538, 2020.
 
-\bibitem[Rasmussen and Williams(2006)]{Rasmussen2006}
-Carl~Edward Rasmussen and Christopher K.~I. Williams.
-\newblock \emph{Gaussian Processes for Machine Learning}.
-\newblock {MIT} Press, 2006.
-\newblock ISBN 978-0-262-18253-9.
-
 \bibitem[Zitzler and Thiele(1998)]{Zitzler1998}
 Eckart Zitzler and Lothar Thiele.
 \newblock Multiobjective optimization using evolutionary algorithms: A
@@ -382,6 +382,30 @@ Eckart Zitzler and Lothar Thiele.
   Problem Solving from Nature}, volume 1498 of \emph{Lecture Notes in Computer
   Science}, pages 292--301, 1998.
 \newblock \doi{10.1007/BFb0056872}.
+
+\bibitem[Ament et~al.(2023)Ament, Daulton, Eriksson, Balandat, and
+  Bakshy]{Ament2023}
+Sebastian Ament, Samuel Daulton, David Eriksson, Maximilian Balandat, and Eytan
+  Bakshy.
+\newblock Unexpected improvements to expected improvement for {Bayesian}
+  optimization.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, pages 20577--20612, 2023.
+\newblock \doi{10.52202/075280-0904}.
+
+\bibitem[Cohn et~al.(1996)Cohn, Ghahramani, and Jordan]{Cohn1996}
+David~A. Cohn, Zoubin Ghahramani, and Michael~I. Jordan.
+\newblock Active learning with statistical models.
+\newblock \emph{Journal of Artificial Intelligence Research}, 4:\penalty0
+  129--145, 1996.
+
+\bibitem[Seo et~al.(2000)Seo, Wallat, Graepel, and Obermayer]{Seo2000}
+Sambu Seo, Marko Wallat, Thore Graepel, and Klaus Obermayer.
+\newblock {Gaussian} process regression: Active data selection and test point
+  rejection.
+\newblock In \emph{Proceedings of the IEEE-INNS-ENNS International Joint
+  Conference on Neural Networks (IJCNN 2000)}, volume~3, pages 241--246, 2000.
+\newblock \doi{10.1109/IJCNN.2000.861310}.
 
 \bibitem[Robinson et~al.(2026)Robinson, Padhy, Sinha, Alvi, Florez~Coronel,
   Vela, Hastings, Allaire, and Arr{\'o}yave]{robinson2026agentic}
@@ -403,5 +427,12 @@ Shakti~Prasad Padhy, Varun Chaudhary, Yee-Fun Lim, Ruiming Zhu, Maung Thway,
 \newblock Zenodo, 2024{\natexlab{b}}.
 \newblock URL \url{https://doi.org/10.5281/zenodo.10686272}.
 \newblock Version v1.0.1.
+
+\bibitem[Tu et~al.(2022)Tu, Gandy, Kantas, and Shafei]{Tu2022}
+Ben Tu, Axel Gandy, Nikolas Kantas, and Behrang Shafei.
+\newblock Joint entropy search for multi-objective {Bayesian} optimization.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~35, pages 9922--9938, 2022.
+\newblock \doi{10.52202/068431-0721}.
 
 \end{thebibliography}

@@ -1,0 +1,195 @@
+\section{Methods}
+\label{sec:methods}
+
+We test how the experiments of a batch multi-objective Bayesian optimization (MOBO) campaign are divided between an acquisition function that optimizes the objectives and one that improves the surrogate model. The study has three components. Ground truth models stand in for experiments, a batch MOBO engine proposes compositions, and an allocation strategy decides at each iteration how the batch is divided between the two acquisition functions. We run the campaigns on two multi-objective alloy composition problems and on one synthetic problem. Figure~\ref{fig:workflow} shows how these components interact within one iteration of a campaign.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{figures/workflow.pdf}
+    \caption{Overview of one iteration of a campaign. The surrogate model is fitted to the evaluated points, the two acquisition functions compute one batch for each way of dividing it between them, an allocation strategy chooses one of these batches, and the ground truth model evaluates the chosen batch. The loop is the same for every strategy. The strategies differ only in how this choice is made.}
+    \label{fig:workflow}
+\end{figure}
+
+% -----------------------------------------------------------------------
+
+\subsection{Test Problems}
+\label{sec:problems}
+
+We evaluate two alloy problems and one synthetic problem. The two alloy systems evaluated comprised a three-objective problem in a high-dimensional multi-component soft-magnetic alloy composition space and a two-objective problem over a septenary refractory high-entropy alloy space. In every problem the design space is a finite set of compositions in which the content of each component takes values separated by a fixed composition step. We call this set the composition grid.
+
+The Fe-Co-Ni-based multi-component soft-magnetic alloy system was optimized by maximizing saturation magnetization $M_s$ in T, minimizing the logarithm of coercivity $\log_{10} H_c$ in A/m, and maximizing the logarithm of Vickers hardness $\log_{10} H_V$. High $M_s$ drives magnetic flux density, low $H_c$ reduces hysteresis losses, and sufficient $H_V$ ensures mechanical integrity, which together define the core trade-off surface for soft-magnetic applications such as transformers, inductors, and electromagnetic actuators~\cite{padhy2024experimentally}. The composition space comprises three primary elements, Fe, Co and Ni, each ranging over [0, 100] at.\%, subject to a group constraint requiring their sum to fall within [90, 100] at.\%, and six dopant elements, V, Mo, C, Nb, Ti and Si, each at most 5 at.\%, with their combined contribution constrained to at most 10 at.\%. All elements are sampled at 2 at.\% increments under these group constraints, yielding exactly 331,227 unique valid compositions. Training data were sourced from~\cite{padhy2024experimentally}. This literature-compiled database contains many compositions reported multiple times under different processing conditions, which composition-only inputs cannot distinguish, and its missing property values were imputed by Padhy \etal\ using property-specific machine learning models. We call this three-objective problem the Fe-Co-Ni problem.
+
+\label{sec:mpd-problem}
+The septenary Ti-V-Nb-Mo-Hf-Ta-W refractory high-entropy alloy system was optimized by maximizing melting temperature $T_m$ in K and minimizing density $\rho$ in g\,cm$^{-3}$ ~\cite{hastings2025leveraging}. High-temperature, low-density refractory alloys are of high interest for high-temperature structural applications such as aerospace propulsion applications~\cite{SENKOV20101758, ZHUO20241097}. Per-element bounds are Ti [0,35], V [0,50], Nb [22.5,67.5], Mo [0,12.5], Hf [0,12.5], Ta [0,45], W [0,12.5] at.\%, sampled at 5 at.\% spacing under the simplex constraint, yielding exactly 9,454 unique compositions. We call this two-objective problem the refractory alloy problem.
+
+The synthetic problem is a test function with narrow peaks, built so that its optima are difficult to discover. Its response is smooth, unlike the piecewise-constant response of the random forest ground truth models of the two alloy problems (Section~\ref{sec:truth-models}). It has five components, each from 0 to 100\% in steps of 5\%, which gives 10,626 compositions, and two objectives that are both maximized. Each objective is a smooth function of composition to which three Gaussian peaks are added. The standard deviation of a peak is 0.05 in units of composition fraction, which is just under the distance of 0.071 between neighbouring compositions of the composition grid. Each peak is centred at least 0.3 away from every composition of the Pareto front of the function without peaks, and it lies on the Pareto front of the full function, where it accounts for 2 to 25\% of the hypervolume (Eq.~\ref{eq:hypervolume}).
+
+The generated problems are 60 further problems drawn from a random generator that varies the number of components, the strength of the tradeoff between the objectives, and the presence of bumps, fine texture, narrow peaks and noise. They are used only in the test of Section~\ref{sec:predict-methods}.
+
+% -----------------------------------------------------------------------
+
+\subsection{Ground Truth Models}
+\label{sec:truth-models}
+
+To enable the large-scale, multi-seed comparative study presented here, spanning hundreds of individual optimization campaigns, ground truth models were developed to be computational proxies for experimental evaluation. These ground truth models provide rapid and deterministic predictions for material properties. When the BO loop proposes a composition, the model returns objective values treated as exact experimental measurements.
+
+Model construction was performed using the Automated Regression workflow with Multi-Objective hyperparameter optimization using Tree-Parzen Estimator for Multi-Output regression (ARMOTE-MO), a framework that automates the end-to-end multi-output regression workflow, including data preprocessing, hyperparameter optimization, model training, and evaluation. ARMOTE-MO extends our previously developed automated regression workflow (ARW)~\cite{padhy2025automated,saurabh2026automated} to multi-output regression with multi-objective hyperparameter optimization. For both alloy systems, ARMOTE-MO trained a multi-output Random Forest Regressor (RFR)~\cite{Breiman2001} using scikit-learn~\cite{Pedregosa2011}, jointly predicting all objectives. A RFR model was selected owing to its strong baseline performance on tabular compositional data, computational tractability at the dataset scales used here, which are $10^4$--$10^5$ compositions, and native multi-output support without wrapper overhead.
+
+The framework manages train/test splitting at 80/20 and standardizes inputs to zero mean and unit variance and scales outputs internally, ensuring fair comparison across properties with different physical units and magnitudes. Hyperparameters were optimized via multi-objective Bayesian optimization using Optuna~\cite{Akiba2019} with the Tree-Parzen Estimator (TPE), simultaneously minimizing MSE and maximizing $R^2$ across all outputs through 5-fold cross-validation on scaled split train dataset. This dual-objective search produces a Pareto front of hyperparameter configurations, from which the configuration with the highest mean $R^2$ across all objectives is selected.
+The optimal hyperparameters for each system are listed in Table~\ref{tab:rfr-hyperparameters}. The complete ARMOTE-MO algorithm and full hyperparameter search spaces are provided in \ref{app:armote}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Problem & $n_\text{trees}$ & max\_depth & min\_samples\_split & min\_samples\_leaf \\
+\midrule
+Refractory alloy problem & 53 & 56 & 3 & 1 \\
+Fe-Co-Ni problem & 134 & 113 & 7 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Optimal RFR hyperparameters for each alloy problem selected by ARMOTE-MO.}
+\label{tab:rfr-hyperparameters}
+\end{table}
+
+Both models achieve strong predictive accuracy, as confirmed by the parity plots in Fig.~\ref{fig:parity-plots}. Test $R^2$ values for the Fe-Co-Ni problem were 0.97 for $M_s$, 0.91 for $\log H_c$, and 0.77 for $\log H_V$. For the refractory alloy problem, they were 0.89 for $T_m$ and 0.93 for $\rho$. The lower $\log H_V$ accuracy reflects the greater scatter in hardness measurements across the dopant composition space, though the model captures the broad trends sufficient for comparative strategy evaluation. The slightly lower $T_m$ accuracy reflects the difficulty of predicting melting temperature across a wide compositional range, though the model captures the broad trends sufficient for comparative strategy evaluation. Further checks of the Fe-Co-Ni ground truth model on held-out compositions are reported in \ref{app:truth_datasets}. Prior to their use as inputs to the surrogate model (Section~\ref{sec:gp}), all model outputs are standardized to improve numerical conditioning. Standardization statistics, which are the per-objective mean and standard deviation, are estimated from 100 compositions sampled via quasi-random Sobol sequences from the enumerated design space and held fixed across all strategies and random seeds, ensuring that hypervolume values and the length scales of the surrogate model remain numerically consistent throughout the comparative study.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/fig2_parity_plots.png}
+    \caption{Parity plots for the ground truth random forest regression models. Panels a to c show the Fe-Co-Ni problem with predicted versus measured values for $M_s$ in T with $R^2 = 0.97$, $\log H_c$ in $\log(\text{A/m})$ with $R^2 = 0.91$, and $\log H_V$ in $\log(\text{HV})$ with $R^2 = 0.77$. Panels d and e show the refractory alloy problem with predicted versus measured values for $T_m$ in K with $R^2 = 0.89$ and $\rho$ in g/cm$^3$ with $R^2 = 0.93$. The dashed line indicates perfect agreement.}
+    \label{fig:parity-plots}
+\end{figure}
+% -----------------------------------------------------------------------
+
+\subsection{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}
+\label{sec:bo-framework}
+
+A campaign starts from 5 initial points and runs 40 iterations. A point is one evaluated composition, and no observation noise is added to its measured value. Each iteration fits the surrogate model to all points evaluated so far, selects a batch of 2 new points from a candidate pool of 5,000 compositions drawn from the design space, and evaluates them, so a campaign evaluates 85 points in total. Each campaign is repeated with 25 seeds. The 5 initial points of a seed are drawn at random from the design space, and all strategies share them within that seed, so comparisons between strategies are paired by seed.
+
+\label{sec:gp}
+The surrogate model is one independent Gaussian process~\cite{Rasmussen2006} per objective, fitted at every iteration with BoTorch~\cite{Balandat2020}. Input compositions are scaled to the unit cube, and the objectives are standardized with constants that are fixed once per problem (Section~\ref{sec:truth-models}).
+
+The hypervolume indicator of a Pareto front~\citep{Zitzler1998} is the quantity that a campaign maximizes. Given a fixed reference point $\mathbf{r} \in \mathbb{R}^M$ and the set of non-dominated evaluated compositions $\mathcal{Y}_\mathrm{pareto}$ accumulated through iteration $t$, the hypervolume is
+%
+\begin{equation}
+\label{eq:hypervolume}
+\mathrm{HV}(\mathcal{Y}_\mathrm{pareto}, \mathbf{r})
+    = \lambda\!\left(
+        \left\{
+            \mathbf{y} \in \mathbb{R}^M \;\middle|\;
+            \mathbf{r} \preceq \mathbf{y}
+            \text{ and }
+            \exists\, \mathbf{p} \in \mathcal{Y}_\mathrm{pareto} : \mathbf{y} \preceq \mathbf{p}
+        \right\}
+    \right)
+\end{equation}
+%
+where $\lambda$ denotes the Lebesgue measure, which is the $M$-dimensional volume, and $\preceq$ denotes component-wise inequality.
+
+\label{sec:reference-point}
+A fixed reference point $\mathbf{r}$ for hypervolume calculation is computed once by evaluating the full enumerated design space through the ground truth model and taking the per-objective minimum minus a margin of 0.1 in the post-processed objective space. This fixed $\mathbf{r}$ is shared across all strategies and seeds, ensuring that hypervolume values are directly comparable throughout the study.
+
+\label{sec:acqf}
+We use two acquisition functions. The optimizing acquisition function is the expected hypervolume improvement for a batch~\cite{Daulton2020}, used in its logarithmic form~\cite{Ament2023}. It selects points that are expected to enlarge the Pareto front. The expected hypervolume improvement of a batch is the expected increase in the hypervolume of the Pareto front if the batch were evaluated,
+\begin{equation}
+\label{eq:ehvi}
+\mathrm{EHVI}(X_S) = \mathbb{E}\!\left[
+    \mathrm{HV}\!\left(\mathcal{Y}_\mathrm{obs} \cup f(X_S),\, \mathbf{r}\right)
+    - \mathrm{HV}\!\left(\mathcal{Y}_\mathrm{obs},\, \mathbf{r}\right)
+\right]
+\end{equation}
+where $X_S$ is the batch, $f(\cdot)$ is the unknown objective function, $\mathcal{Y}_\mathrm{obs}$ is the set of all previously observed objective values, and the expectation is taken over the predictive distribution of the surrogate model. The exploratory acquisition function is integrated variance reduction~\cite{Cohn1996,Seo2000}. It selects points that most reduce the predictive variance of the surrogate model averaged over the candidate pool.
+
+Because the expectation in Eq.~(\ref{eq:ehvi}) is taken over the predictive distribution, the optimizing acquisition function also accounts for predictive uncertainty and is not purely exploitative. In this article the words exploitation and exploration name what each acquisition function is used for, so exploitation means the use of the optimizing acquisition function and exploration means the use of the exploratory acquisition function.
+
+% -----------------------------------------------------------------------
+
+\subsection{Resource Allocation Layer}
+\label{sec:allocation-framework}
+
+The decision made at each iteration is the division of the batch. The division of a batch is the number of its two points given to each acquisition function, and there are three divisions. Both points are chosen by the optimizing acquisition function, or one point is chosen by each, or both points are chosen by the exploratory acquisition function. At each iteration the batch for each of the three divisions is computed from the current surrogate model, an allocation strategy chooses one of them, and the chosen batch is evaluated (Fig.~\ref{fig:workflow}).
+
+The balance between exploitation and exploration is the percentage of the experiments of a campaign that are chosen by the exploratory acquisition function, with the rest chosen by the optimizing acquisition function. A balance of 25\% exploration, for example, means that a quarter of the points evaluated after the initial points are exploratory. Under exploitation only, every point is chosen by the optimizing acquisition function, and the balance is 0\%. Under exploration only, every point is chosen by the exploratory acquisition function, and the balance is 100\%. The six balances are 0\%, 12\%, 25\%, 50\%, 75\% and 100\% exploration, and they are the balances of the strategies that hold a fixed balance.
+
+% -----------------------------------------------------------------------
+\subsection{Resource Allocation Strategies}
+\label{sec:strategies}
+
+The allocation strategies form three groups. The first group holds a fixed balance, the second follows a fixed schedule, and the third reads the campaign state. The campaign state is everything that can be computed during a campaign from the evaluated points, their measured values and the fitted surrogate model.
+
+The first group contains exploitation only, exploration only and random allocation. Under random allocation at a stated percentage of exploration, a seeded random number generator gives each point of each batch to the exploratory acquisition function with that probability, independently of the other points and of the campaign. We run random allocation at 12\%, 25\%, 50\% and 75\% exploration.
+
+The second group contains three schedules, which fix the placement of exploration before the campaign starts. Placement is where in a campaign the exploratory experiments fall at a given balance. The exploration-first schedule makes both points exploratory in the first quarter of the campaign, gives one point to each acquisition function in the middle half, and makes both points optimizing in the last quarter. Its balance is 50\% exploration. The exploitation-first schedule uses the same phases in reverse order and has the same balance. The initial-exploration schedule makes both points exploratory in the first two iterations and then follows exploitation only. Its balance is 5\% exploration.
+
+The third group contains three strategies that choose the division from the campaign state. Every strategy of this group receives the same information, including an announced cut of the budget or the time limit (Section~\ref{sec:experimental-design}).
+
+The rule-based strategy applies fixed rules to recent outcomes, with thresholds that are the same on every problem. It makes both points exploratory if the last two exploitation-only iterations added no point to the Pareto front, and it makes one point exploratory if the hypervolume gained per point added to the Pareto front has fallen three times in a row. Otherwise it exploits, and it always exploits after an iteration that used exploration and when fewer than 25 evaluations are left. As a control on the synthetic problem, we also replay the sequence of divisions that the rule-based strategy produced on a different seed, so the replayed strategy explores as often as the rule-based strategy and ignores its own campaign.
+
+GP-Hedge is the portfolio method of Hoffman, Brochu and de Freitas~\cite{hoffman2011portfolio}. At every iteration each division is credited with the hypervolume gain that the surrogate model predicts for its batch, and a division is drawn with a probability that grows with its cumulative credit.
+
+The LLM agent is a large language model (LLM) that receives a text summary of the campaign state and the candidate points of each division, and chooses the division. The model is Claude Opus 5.5, and it is called once per iteration. Its instructions state how the system works and that the campaign is scored on final hypervolume and on the accuracy of the final surrogate model (Section~\ref{sec:experimental-design}). The instructions give no rule about when to explore. Each call shows the agent the number of evaluations left including any announced cut, the history of past batches with their outcomes, and the batch of each division with its predicted hypervolume gain and its predicted reduction in predictive variance. The agent can also run code on tables of the candidate pool and of the history. It returns either a number of exploratory points or two points of its own choice from the candidate pool, with a written reason. The full instructions are given in \ref{app:prompts}.
+
+% -----------------------------------------------------------------------
+\subsection{Experimental Design}
+\label{sec:experimental-design}
+
+\subsubsection{Constraints}
+
+Every campaign has a budget and a time limit, and at the start each allows exactly 40 iterations. The first kind of constraint is a cut announced during the campaign. A budget cut reduces the remaining budget at iteration 15 so that 10 more iterations remain. A budget and time cut reduces the time limit at iteration 11 so that 17 iterations remain, and then reduces the budget at iteration 16 so that 8 iterations remain. A cut is announced to every strategy one iteration before it takes effect. After a cut the exploration-first and exploitation-first schedules divide what remains of the campaign into their phases again.
+
+The second kind of constraint is an element stock limit, which is a fixed mass of each element that is available for the whole campaign. Each sample is 10 g. At level 1.0 the stock of an element equals the mass that the experiments of the campaign would use if every sample had the average composition of the design space, and level 1.25 is 25\% more. A composition is removed from the candidate pool when the remaining stock cannot supply a batch of two such samples.
+
+Table~\ref{tab:experiments} lists the constraints under which each problem is run. The element stock limits are applied without a cut. The initial-exploration schedule is run only without a constraint, and random allocation at 12\% exploration and the exploitation-first schedule are not run under the element stock limits.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Problem & No constraint & Budget cut & Budget and time cut & Stock limit 1.0 & Stock limit 1.25 \\
+\midrule
+Fe-Co-Ni problem         & yes & yes & yes & yes & yes \\
+Refractory alloy problem & yes & yes & yes & yes & yes \\
+Synthetic problem        & yes & no  & no  & yes & yes \\
+\bottomrule
+\end{tabular}
+\caption{Constraints under which each problem is run. Each row is one problem and each column is one constraint. The stock limit columns give the level of the element stock limit. Every campaign starts from 5 initial points and runs at most 40 iterations of 2 points, with 25 seeds for each strategy.}
+\label{tab:experiments}
+\end{table}
+
+\subsubsection{Outcome measures}
+
+After a campaign ends, the surrogate model is refit on all evaluated points and scored against the ground truth model.
+
+The final hypervolume is the hypervolume of the Pareto front of the evaluated points at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. The mean hypervolume over the campaign is the same ratio averaged over all iterations. It is higher when hypervolume is gained earlier, and we use it as a secondary measure.
+
+Surrogate model accuracy is how well the final surrogate model predicts a fixed test set of compositions, and we write model accuracy for short. Its measure is the negative log predictive density (NLPD), which is the average negative log probability density that the final surrogate model assigns to the true values over the test set, in nats. A lower NLPD is a more accurate model. The coverage of the 90\% interval is the fraction of true values that fall inside the 90\% predictive interval of the final surrogate model, and a calibrated model gives 0.90. The test set for NLPD and for coverage is every composition of the design space on the refractory alloy and synthetic problems and 5,000 compositions chosen once on the Fe-Co-Ni problem. All strategies are scored on the same test set.
+
+A difference between two strategies is the mean over the 25 seeds of the difference paired by seed, with its standard error. A distinguishable difference is a difference larger than about two of its standard errors, and we then say that it is distinguishable from seed-to-seed variation. Where two outcomes do not differ by this amount, we say that they do not differ distinguishably.
+
+Mutual information, the second measure of the submitted manuscript, is not used in this article, because across runs it does not track the accuracy of the surrogate model.
+
+\subsubsection{Test of what the campaign state predicts}
+\label{sec:predict-methods}
+
+A strategy that reads the campaign state can help only if the campaign state indicates which division of the next batch leads to a better outcome.
+
+% num: state
+The test uses 198 campaigns, which are the 60 generated problems with 3 seeds each and the Fe-Co-Ni, refractory alloy and synthetic problems with 6 seeds each.
+We call the last three the three named problems. Each campaign follows a fixed balance and uses the surrogate model and the acquisition functions of Section~\ref{sec:bo-framework}.
+% num: state
+At 4 iterations of each campaign, which gives 792 states, each of the three divisions of the next batch is played from the same campaign state and continued to the end with the same later decisions.
+A continuation is the rest of a campaign played from a given state after a given division. The effect of a division is the difference in an outcome between two divisions played from the same campaign state, with the rest of the campaign continued in the same way. The outcomes are hypervolume, NLPD and the coverage of the 90\% interval. We read each outcome after the next batch, 2, 4 and 9 batches later, and at the end of the campaign.
+
+% num: state
+A feature is a quantity computed from the campaign state, and we start from 114 such quantities, of which 111 vary.
+They belong to five families, which are the hyperparameters and leave-one-out errors of the surrogate model, quantities of the Pareto front, quantities for each division, properties of the candidate points, and the record of past decisions and their outcomes (Table~\ref{tab:features}). None of them uses the ground truth model.
+% num: state
+Quantities that describe the history of each feature bring the number of features to 884.
+% num: state
+Pairs of features are combined by product, ratio, sum and difference, which gives 41,945 candidates.
+
+For each candidate the search computes the correlation with the effect. The shuffled level is the largest correlation that the search reaches after the effects are shuffled among the states of each problem, so that no feature can be related to them. A feature passes when its correlation with the effect is above the shuffled level in each of three groups of problems. One half of the generated problems is the first group, the other half is the second, and the three named problems are the third.
+
+A planted effect is an effect of known size that is added to the data and tied to one feature. The smallest planted effect that the search recovers is its detection limit (Table~\ref{tab:detection}).
+
+The best constant division is the single division that gives the best mean outcome on a problem when it is played at every state. At the end of the campaign, the gain of a single decision is the outcome of the best of the three divisions tried at a state minus the outcome of the best constant division. Part of this gain comes from random numbers and not from the division. The gain that random numbers alone produce is what choosing the best of three divisions would appear to gain if the divisions did not differ. We compute it from two continuations of the division that the campaign itself used, which differ only in their random numbers.

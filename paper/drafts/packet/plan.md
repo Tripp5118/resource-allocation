@@ -35,7 +35,7 @@ internal names never appear in the paper.
 | division of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. |
 | exploitation only | Every point is chosen by the optimizing acquisition function. |
 | exploration only | Every point is chosen by the exploratory acquisition function. |
-| random allocation at x% exploration | Each point is given to the exploratory acquisition function with probability x%, independently, from a seeded generator. |
+| random allocation at x% exploration | The points of each batch are assigned to the two acquisition functions at random, from a seeded generator and without reference to the campaign, so that x% of a campaign's points are exploratory on average. |
 | exploration-first schedule | Both points exploratory in the first quarter of the campaign, one of each in the middle half, both optimizing in the last quarter. The balance is 50%. |
 | exploitation-first schedule | The same schedule in reverse order. |
 | initial-exploration schedule | Two batches with both points exploratory, then exploitation only. The balance is 5%. |
@@ -189,8 +189,8 @@ Limit 700 words. Answers questions 1 and 2.
   accurate model than any other balance, NLPD near 21 against below 1, and the highest mean final hypervolume
   is at 12%, 0.582 against 0.516, a difference that is not distinguishable. Evidence: figure A, synthetic panel.
   Leaves open: what the three curves have in common.
-- P4. Knows: three curves. Learns: the answer to questions 1 and 2. Mixing the two acquisition functions
-  changes both outcomes on every problem, and in every panel the balance with the highest mean final
+- P4. Knows: three curves. Learns: the answer to questions 1 and 2. The balance changes model accuracy on
+  every problem and final hypervolume beyond a balance that depends on the problem, and in every panel the balance with the highest mean final
   hypervolume is not the one with the lowest mean NLPD. We call this the tradeoff between hypervolume and model
   accuracy, defined here in one sentence. Its size depends on the problem. A balance of 12% loses no
   distinguishable final hypervolume on any of the three, and at 25% the only distinguishable loss is on the
@@ -230,32 +230,34 @@ Limit 800 words. Answers the first half of question 4, with and without constrai
 - P1. Knows: the balance sets the outcomes and placement matters on one problem, and the three strategies from
   the methods. Learns: the rule-based strategy and GP-Hedge explore 4 to 12% of the time and their markers lie
   on the curve of figure A near 0% and 12%. On the synthetic problem, replaying the rule's decisions from
-  another seed gives indistinguishable outcomes, so the decisions carry nothing specific to the campaign they
-  were made in. Evidence: figure C, top row, and the appendix table (label `tab:adaptive-full`).
+  another seed gives indistinguishable outcomes, so the outcomes gain nothing from the decisions having been
+  made in response to their own campaign. Evidence: figure C, top row, and the appendix table (label `tab:adaptive-full`).
   Leaves open: the LLM agent.
 - P2. Knows: the non-LLM strategies sit on the curve. Learns: the LLM agent chooses close to 50% exploration on
-  every problem and in every quarter of the campaign, most often one point of each kind, and in the first two
+  every problem and, without a constraint, between 45 and 55% in every quarter of the campaign, most often one point of each kind, and in the first two
   batches as well, so it does not concentrate exploration at the start. It ends indistinguishable from random
   allocation at 50% in final hypervolume and NLPD on every problem. Fe-Co-Ni: 0.855 against 0.849 and 0.517
   against 0.448. Evidence: figure C, top row. Leaves open: any difference at all.
-- P3. Knows: the agent sits on the curve. Learns: the one distinguishable difference from random allocation at
-  50%. On the refractory alloy problem the agent's mean hypervolume over the campaign is higher by 0.012. Its
-  NLPD is not lower on any problem. Evidence: `tab:adaptive-full`. Leaves open: constraints.
+- P3. Knows: the agent sits on the curve. Learns: without a constraint, the one distinguishable difference from
+  random allocation at 50%. On the refractory alloy problem the agent's mean hypervolume over the campaign is
+  higher by 0.012. Its NLPD is not lower on any problem. Evidence: `tab:adaptive-full`. Leaves open: constraints.
 - P4. Knows: no advantage without constraints. Learns: a budget cut or a stock limit changes during the
   campaign and is visible to every strategy, so it is the case we test that should most favour adapting. Under
   the constraints the curve of fixed balances is lower at every balance up to 75% on the two alloy problems, and
   the three markers lie along it. Over all problems and constraints there are 39 comparisons of a strategy with
-  the fixed balance nearest its own. Final hypervolume differs distinguishably in 3, two higher and one lower.
-  NLPD is distinguishably worse in three cases under constraints and better in none where the nearest fixed
-  balance includes exploration. So on these problems choosing the balance from the campaign state does not end
-  better than a nearby fixed balance. Evidence: figure C, bottom row, and `tab:adaptive-full`. Leaves open: why.
+  the fixed balance nearest its own. Final hypervolume differs distinguishably in 3, two higher and one lower,
+  which is about the number that chance gives at a threshold of two standard errors. NLPD is distinguishably
+  higher, a less accurate model, in 4 of the 39, and lower only where the nearest fixed balance is exploitation
+  only, where a little exploration is expected to lower it. So on these problems choosing the balance from the
+  campaign state gives no gain in final hypervolume or in NLPD over a nearby fixed balance beyond what chance
+  gives. The table marks the distinguishable rows. Evidence: figure C, bottom row, and `tab:adaptive-full`. Leaves open: why.
 
 ### 5.5 Predictability of the effect of an allocation decision from the campaign state
 
 Limit 750 words. Answers the second half of question 4.
 
-- P1. Knows: adaptive strategies end on the curve. Learns: the test, in the few sentences needed to read
-  figure D. From the same campaign state each of the three divisions of the next batch is played and the
+- P1. Knows: adaptive strategies end on the curve. Learns: the test, in at most three sentences that remind
+  the reader of the methods without redefining anything, so that the first result arrives early. From the same campaign state each of the three divisions of the next batch is played and the
   campaign is continued, on the three problems and on generated problems. We search 41,945 candidate features of
   the campaign state for any whose correlation with the effect of a division is above the shuffled level in
   every group of problems. Evidence: methods and figure D. Leaves open: what passes.
@@ -306,7 +308,9 @@ names of section 2. Every fact comes from the facts sheet. Each term of section 
   details and no equations beyond the hypervolume definition and expected hypervolume improvement already in the
   submitted text.
 - M4. Resource allocation layer (label `sec:allocation-framework`), 250 words. The decision at each iteration is
-  the division of the batch. The balance between exploitation and exploration. The six balances.
+  the division of the batch. The balance between exploitation and exploration, which random allocation reaches
+  on average. The six balances. One sentence says the LLM agent may instead compose a batch of its own from the
+  candidate pool, which it did in 3.2% of its decisions.
 - M5. Resource allocation strategies (label `sec:strategies`), 650 words. Fixed balances with random
   allocation, the three schedules, and the three strategies that read the campaign state. The rule-based
   strategy in three sentences. GP-Hedge in two, cited. The LLM agent in about 120 words: the model, what it is
@@ -350,8 +354,9 @@ Limit 1,500 words of prose. Three sections.
 Discussion, limit 1,200 words, six paragraphs.
 
 - D1. What the results establish and the two conditions. The balance sets both outcomes, placement mattered on
-  one problem, and strategies that read the campaign state ended where a nearby fixed balance ends because the
-  state did not predict the end of the campaign. From this and the two studies below, two conditions under which
+  one problem, and strategies that read the campaign state ended where a nearby fixed balance ends, and the
+  test of what the state predicts is consistent with that: no feature searched predicted the end of the
+  campaign. The paper says "consistent with", not "because". From this and the two studies below, two conditions under which
   a decision-maker that adapts during a campaign can be expected to help. First, the right balance or order is
   not known before the campaign. Second, the campaign state carries a signal about the end of the campaign that
   the decision-maker can act on at each step. On our problems the first holds weakly, because 12% exploration is
@@ -367,15 +372,17 @@ Discussion, limit 1,200 words, six paragraphs.
   function. In our setting the same method ends where a nearby fixed balance ends. The paper lists the
   differences in setup and does not say which explains the difference.
 - D4. De Ath and co-authors, and model accuracy as an outcome of its own. Their conclusion, mostly greedy with
-  occasional exploration, agrees with our hypervolume results at 12%. What we add is the second outcome: the
+  occasional exploration, agrees with our hypervolume results at 12%. The paper does not claim agreement with
+  their finding that the amount of exploration matters little, because at 25% we see a loss on one problem. What we add is the second outcome: the
   same small amount of exploration improves model accuracy. When the model is a product of the campaign, the
   balance is a choice made before the campaign from a curve like figure A, by the person running it.
 - D5. What the LLM agent did. Its instructions name both outcomes as scored and give no rule for weighing them.
-  It chose one point of each kind in 86.5% of its 11,232 decisions. That is a reasonable answer to its
-  instructions and not a use of the campaign state, which is consistent with section 5.5. Its one
+  It chose one point of each kind in 86.5% of its 11,232 decisions. The paper states this as what the agent
+  did and draws no conclusion about why. A choice that is the same in 86.5% of decisions cannot depend much on
+  the campaign state, which is consistent with the test of what the state predicts. Its one
   distinguishable difference from random allocation at 50%, an earlier gain in hypervolume on the refractory
   alloy problem, goes with the fact that the agent gave both points to exploration in 6.0% of batches and random
-  allocation at 50% did so in about one batch of three. The paper does not claim this as the cause.
+  allocation at 50% did so in 32.9% of batches (sheet `steps`, section 4). The paper does not claim this as the cause.
 - D6. Limits, each one specific. Three problems. Batches of two. Two exploratory acquisition functions. Features
   from a defined set. Single decisions, not all sequences. One surrogate model type. The two alloy ground truth
   models are random forests, so their response is piecewise constant and a Gaussian process with a smooth kernel
@@ -390,4 +397,5 @@ Choosing the balance from the campaign state, by rules, by a portfolio method or
 better than a nearby fixed balance on these problems, and the campaign state did not predict the end of the
 campaign. Then what a practitioner can take from it, in two sentences that the results support: a small fixed
 amount of exploration improves the model at little cost in hypervolume, and the balance can be chosen before
-the campaign. Last, one sentence on where adaptive choice is expected to help, limited to the two conditions.
+the campaign. Last, one sentence on where adaptive choice is expected to help, limited to the two conditions and worded as
+  what our results and the two studies suggest, without "only".
