@@ -47,6 +47,52 @@ BRIDGE = {"during", "including", "according", "following", "using", "regarding",
 ALLOW_REPO_SECTIONS = ("statements", "availability")
 
 
+FUNC = set("a an the of in on at for to from by with without under over across between than as and or but is are was were be has have had does do did not no it its this that these those which each every both all any more less most least when where while if so we there here after before then also only".split())
+LEAD = set("on in for at under with without across over among".split())
+SIG = re.compile(r"\b(in)?distinguishab\w+|\b(in)?significan\w+|standard errors?\b", re.I)
+
+
+def skeleton(sentence):
+    """Function words kept, each run of other words collapsed to '_', so sentences on one template share a skeleton."""
+    out = []
+    for w in re.findall(r"[A-Za-z][\w\-]*|\d[\d.,%]*", sentence.lower()):
+        t = w if w in FUNC else "_"
+        if not (t == "_" and out and out[-1] == "_"):
+            out.append(t)
+    return out
+
+
+def repeated_structure(paragraphs, max_lead=2, max_sig=3, max_caption=50):
+    """Rule R: the same structure repeated. paragraphs is a list of (line, plain text, is_caption).
+    ponytail: opener shapes and counts only; a template that varies its openers needs a reader to catch it."""
+    found, firsts, lead, n_sig = [], [], {}, 0
+    for ln, body, cap in paragraphs:
+        if cap:
+            if len(body.split()) > max_caption:
+                found.append((f"R5 caption of {len(body.split())} words; say what is plotted in at most {max_caption}", ln, body))
+            continue
+        sents = [x for x in re.split(r"(?<=[.?!])\s+(?=[A-Z])", body) if len(x.split()) > 3]
+        sks = [skeleton(x) for x in sents]
+        if sks:
+            firsts.append((ln, body, sks[0]))
+        for x, k in zip(sents, sks):
+            if len(k) > 1 and k[0] in LEAD and k[1] != "_":
+                lead.setdefault(" ".join(k[:2]), []).append((ln, x))
+        walk = [x for x in sents if re.search(r"\d", " ".join(x.split()[:6]))]
+        if len(walk) >= 3:
+            found.append((f"R2 {len(walk)} sentences of one paragraph each open on a condition's value; state the trend and cite the table", ln, body))
+        n_sig += len(SIG.findall(body))
+    for a, b in zip(firsts, firsts[1:]):
+        if a[2][:3] == b[2][:3] and a[2][0] in LEAD:
+            found.append(("R1 consecutive paragraphs open with the same phrase shape", b[0], b[1]))
+    for k, v in lead.items():
+        if len(v) > max_lead + sum(len(b.split()) for _, b, c in paragraphs if not c) // 600:
+            found.append((f"R3 {len(v)} sentences open with '{k} ...'", v[0][0], " | ".join(x[:40] for _, x in v)))
+    if n_sig > max_sig:
+        found.append((f"R4 {n_sig} statements of whether a difference is distinguishable; mark them in the table", 0, ""))
+    return found
+
+
 def prose_lines(tex):
     """Yield (line number, original line, prose with LaTeX removed). Comments, math and commands are blanked."""
     env = 0
@@ -147,6 +193,15 @@ def grade(tex, name="", section=None):
         if re.search(r"[?:]", h) or re.search(r"\b(is|are|does|do|beats?|fails?|wins?)\b", h, re.I):
             add("FAIL", "B2 heading is a question or a claim", tex[:m.start()].count("\n") + 1, h)
     flat = " ".join(s for _, _, s in prose)
+    rp = []
+    for start, block in blocks:
+        cap = bool(re.search(r"\\caption", block))
+        body = " ".join(s for _, _, s in prose_lines(block if not cap else block[block.index("\\caption"):]))
+        if cap or (len(body.split()) > 20 and not block.lstrip().startswith("\\")):
+            rp.append((start, body, cap))
+    if not METHODS:
+        for rule, ln, text in repeated_structure(rp):
+            add("FAIL", rule, ln, text)
     for phrase, limit, rule in [("seed-to-seed variation", 1, "C10 'seed-to-seed variation' more than once in a subsection"),
                                 ("therefore", 1, "C11 'therefore' more than once in a subsection")]:
         n = len(re.findall(phrase, flat, re.I))
