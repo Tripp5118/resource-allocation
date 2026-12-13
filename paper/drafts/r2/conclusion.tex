@@ -1,0 +1,10 @@
+\section{Conclusion}
+
+% para: conclusion-P1
+The balance between exploitation and exploration sets the final hypervolume of a campaign and the accuracy of its surrogate model, and the tradeoff between hypervolume and model accuracy differs between problems (Fig.~\ref{fig:balance}).
+% num: balance
+Placement changes final hypervolume by more than about 0.01 only on the synthetic problem, whose optima are difficult to discover (Fig.~\ref{fig:placement}).
+% num: adaptive
+The rule-based strategy, GP-Hedge and the LLM agent differ distinguishably in final hypervolume from the nearest fixed balance in 3 of 39 comparisons, higher in two and lower in one (Table~\ref{tab:adaptive-full}).
+Features of the campaign state predict the effect of a division on hypervolume for the next batch, but at the end of the campaign no more of them pass than chance gives (Fig.~\ref{fig:predict}).
+We expect adaptive choice of the balance to help only where the right balance or placement is not known before the campaign and the campaign state carries a signal about its end that the decision-maker can act on at each step.

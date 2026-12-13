@@ -12,7 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 D = REPO / "paper/drafts"
 OUT = D / "full"
-PARTS = ["r1/introduction", "r2/methods", "r1/5.1", "r5/5.2", "r5/5.3", "r5/5.4", "r5/5.5", "r5/5.6", "r5/5.7", "r1/discussion", "r1/conclusion"]
+PARTS = ["r2/introduction", "r3/methods", "r1/5.1", "r5/5.2", "r5/5.3", "r5/5.4", "r5/5.5", "r5/5.6", "r5/5.7", "r2/discussion", "r2/conclusion"]
 FIG = {"fig:balance": "fig_balance.pdf", "fig:placement": "fig_placement.pdf", "fig:adaptive": "fig_adaptive.pdf",
        "fig:predict": "fig_predict.pdf", "fig:constraints": "fig_constraints.pdf"}
 PROMPT = REPO.parent / "resource-allocation-agent/prompts/agent_split.md"
@@ -46,7 +46,7 @@ def main():
 """
     old = (REPO / "paper/00_abstract.tex").read_text()
     title = re.search(r"\\title\{(.*?)\}\s*\n", old, re.S).group(1)
-    abstract = "\n".join(l for l in (D / "r1/abstract.tex").read_text().splitlines() if not l.startswith("%")).strip()
+    abstract = "\n".join(l for l in (D / "r2/abstract.tex").read_text().splitlines() if not l.startswith("%")).strip()
     front = (f"\\title{{{title}\\\\[4pt]\\large Revised draft assembled from section drafts, reading copy}}\n\\author{{}}\\date{{\\today}}\n"
              f"\\maketitle\n\\begin{{abstract}}\n{abstract}\n\\end{{abstract}}")
     body = [front, "\\linenumbers"]
