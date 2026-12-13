@@ -1,0 +1,106 @@
+\subsection{Performance of strategies that choose the balance from the campaign state}
+
+% para: 5.5-P1
+Every strategy compared so far fixes the balance and the placement of exploration before the campaign begins (Figs.~\ref{fig:balance} and~\ref{fig:placement}).
+Three further strategies choose the division of each batch during the campaign from the campaign state (Section~\ref{sec:strategies}).
+The rule-based strategy reads the recent outcomes of the campaign.
+It explores after two exploitation-only batches add no point to the Pareto front.
+It gives one point to the exploratory acquisition function when the hypervolume gained per added point falls three times in a row, and otherwise it exploits.
+GP-Hedge reads the predictions of the surrogate model.
+It credits each division of a batch with the hypervolume gain that the model predicts for that division, and it draws a division with a probability that grows with the credit.
+The LLM agent reads a text summary of the campaign state together with the candidate points of each division, and it chooses the division.
+Each of the three strategies arrives at a balance of its own during the campaign, so we compare each one with the fixed strategy whose balance is closest to the balance it arrives at.
+
+% para: 5.5-P2
+% num: balance
+Across the three problems the rule-based strategy and GP-Hedge give between 4 and 12\% of their experiments to the exploratory acquisition function, so their markers in Fig.~\ref{fig:adaptive} lie at the end of each curve where the balance is low.
+% num: balance
+On the Fe-Co-Ni problem the rule-based strategy ends 0.001 below random allocation at 12\% exploration in final hypervolume, and neither this difference nor the difference in NLPD can be distinguished from seed-to-seed variation (Table~\ref{tab:adaptive-full}).
+Its final hypervolume on the other two problems cannot be distinguished from that of random allocation at 12\% exploration either.
+% num: balance
+On the refractory alloy problem it uses a balance of 7\% exploration, and its NLPD lies between the NLPD of exploitation only and the NLPD of random allocation at 12\% exploration, as its balance does.
+The final hypervolume of GP-Hedge cannot be distinguished from that of exploitation only on the two alloy problems.
+On the synthetic problem GP-Hedge ends above exploitation only in final hypervolume and with a lower NLPD, as random allocation at 12\% exploration does.
+When the rule-based strategy is run on the synthetic problem with the sequence of divisions that it chose under a different seed, the divisions cannot depend on the campaign they are applied to.
+The final hypervolume and the NLPD of this replayed sequence cannot be distinguished from those of the rule-based strategy itself.
+
+% para: 5.5-P3
+The LLM agent chooses a balance close to 50\% exploration on every problem (Fig.~\ref{fig:adaptive}).
+% num: steps
+It holds this balance throughout the campaign, because on every problem the percentage of its points that it gives to the exploratory acquisition function stays between 45\% and 55\% in every quarter of the campaign.
+The LLM agent therefore does not use the one placement that changes the end of a campaign in Fig.~\ref{fig:placement}, which is exploration in the first two batches of the synthetic problem.
+The fixed strategy closest to what the LLM agent does is random allocation at 50\% exploration.
+% num: agent
+On the Fe-Co-Ni problem the LLM agent ends at a final hypervolume of 0.855 against 0.849 for random allocation at 50\% exploration, and at an NLPD of 0.517 against 0.448.
+Neither difference can be distinguished from seed-to-seed variation, and the same is true of both measures on the refractory alloy problem and on the synthetic problem (Table~\ref{tab:adaptive-full}).
+
+% para: 5.5-P4
+The LLM agent and random allocation at 50\% exploration end at the same point, and the remaining differences concern how early in the campaign the hypervolume is gained.
+We measure this with the mean hypervolume over the campaign, which is higher when hypervolume is gained earlier (Section~\ref{sec:measures}).
+% num: agent
+On the refractory alloy problem the LLM agent reaches a mean hypervolume over the campaign of 0.837 against 0.825 for random allocation at 50\% exploration (Table~\ref{tab:adaptive-full}).
+This difference is just large enough to be distinguished from seed-to-seed variation, and the corresponding differences on the other two problems are not.
+Against the exploration-first schedule, which has the same balance of 50\% exploration, the LLM agent gains hypervolume earlier on both alloy problems.
+% num: agent
+Its mean hypervolume over the campaign is higher by 0.027 on the Fe-Co-Ni problem and by 0.073 on the refractory alloy problem.
+Both of these differences can be distinguished from seed-to-seed variation, and they follow from the delay that exploring first causes in Fig.~\ref{fig:placement}.
+In model accuracy the LLM agent gains nothing, because its NLPD is not lower than the NLPD of random allocation at 50\% exploration on any of the three problems.
+
+% caption: fig:adaptive
+\caption{Final hypervolume against final NLPD for the strategies that choose the balance from the campaign state. The first three panels repeat the curves of Fig.~\ref{fig:balance}, one panel per problem, with NLPD on the horizontal axis reversed so that a more accurate model is to the right. Each point on a curve is one fixed balance from exploitation only to exploration only, labelled with its percentage of exploration. The markers show the rule-based strategy, GP-Hedge and the LLM agent at the final hypervolume and NLPD that each one reaches. Error bars are standard errors over 25 seeds. The last panel shows the percentage of exploration that the LLM agent chooses in each quarter of the campaign. A marker above and to the right of a curve would mean a better outcome than a fixed balance gives, and no marker lies there. In the last panel, compare the four quarters with one another, which stay close to 50\%.}
+\subsection{Predictability of the effect of an allocation decision from the campaign state}
+
+% para: 5.6-P1
+A strategy that reads the campaign state can end above random allocation at the same balance only if the campaign state indicates which division of the next batch leads to a better end of the campaign. We test this condition by playing every division from the same campaign state (Section~\ref{sec:predict-methods}).
+% num: state
+At four iterations of each of 198 campaigns, on the Fe-Co-Ni, refractory alloy and synthetic problems and on the generated problems, each of the three divisions of the next batch is played and the campaign is continued to its end.
+The effect of a division is the difference in an outcome between two divisions played from the same campaign state. The outcomes are hypervolume, NLPD and coverage of the 90\% interval, read from the next batch to the end of the campaign.
+A feature is a quantity that a decision-maker could compute during the campaign from the evaluated points, their measured values and the fitted model (Table~\ref{tab:features}). The left panel of Fig.~\ref{fig:predict} shows the largest correlation that a search over the features, their histories and their pairwise combinations finds with the effect of a division. The shuffled level in the same panel is the largest correlation that the search reaches after the data are shuffled. A feature predicts the effect of a division when its correlation is above the shuffled level in each of three separate groups of problems.
+
+% para: 5.6-P2
+For hypervolume, the largest correlation in the left panel of Fig.~\ref{fig:predict} starts above the shuffled level. The features that reach it measure how much hypervolume the optimizing acquisition function expects to add, through its expected hypervolume improvement and its probability of improvement. When these features are large, the next batch loses more hypervolume if one of its points is given to the exploratory acquisition function.
+% num: state
+The rank correlation between these features and that loss is about $-0.5$ on generated problems held out from the search and $-0.16$ to $-0.31$ on the Fe-Co-Ni, refractory alloy and synthetic problems.
+% num: state
+This prediction weakens at 2 and 4 batches after the decision, and at 9 batches and at the end of the campaign no feature predicts the effect of a division on hypervolume.
+% num: state
+The features that predict the effect in the next batch have correlations between $-0.05$ and $+0.06$ with the effect at the end of the campaign. The campaign state therefore tells a decision-maker what an exploratory point costs in hypervolume in the next batch, and it does not tell the decision-maker whether that cost remains at the end of the campaign.
+
+% para: 5.6-P3
+For NLPD and for coverage of the 90\% interval, the largest correlation in the left panel of Fig.~\ref{fig:predict} stays at the shuffled level at every number of batches after the decision, the next batch included. No feature predicts the effect of a division on either outcome. A search that finds nothing may be a search that is unable to find an effect of the size that exists, so we measure the smallest effect that this search finds. We add an effect of known size to the data, tie it to one feature, and run the same search (Table~\ref{tab:detection}).
+% num: state
+The search recovers a planted effect on NLPD of 0.018 nats in the next batch and of 0.046 to 0.092 nats at the end of the campaign. An effect of a division on NLPD that follows a feature in our set is smaller than these values if it exists.
+
+% para: 5.6-P4
+Since no feature predicts the effect of a division at the end of the campaign, we ask how much one better decision has to offer there. The right panel of Fig.~\ref{fig:predict} compares two gains in final hypervolume for each problem. The first is the gain of the best of the three divisions tried at a campaign state over the best constant division. The best constant division is the one division with the highest mean final hypervolume when the same division is played at every state. The second is the gain that choosing the best of three continuations would give if the continuations differed only in their random numbers.
+% num: steps
+On the Fe-Co-Ni problem the first gain is 0.006 and the second is 0.012, so the best of the three divisions gains less than random numbers alone produce.
+% num: steps
+The first gain is largest on the synthetic problem, where it is 0.022 and the second gain is 0.018. This comparison is of single decisions, each followed by the same continuation of the campaign, and it is not a bound over all sequences of decisions.
+
+% para: 5.6-P5
+Every campaign in Fig.~\ref{fig:predict} explores with integrated variance reduction, which is the exploratory acquisition function of all results so far.
+% num: state
+We repeat the test on 192 campaigns in which the exploratory acquisition function is an upper confidence bound, on the generated problems and on the refractory alloy and synthetic problems (Fig.~\ref{fig:ucb}). The same features predict the hypervolume lost in the next batch when a point is given to the exploratory acquisition function.
+% num: state
+No feature predicts the effect of a division on any outcome at 4 batches, at 9 batches or at the end of the campaign. The result of the test is the same for both exploratory acquisition functions.
+
+% caption: fig:predict
+\caption{Prediction of the effect of a division of a batch from the campaign state. The left panel plots the largest correlation between any feature of the campaign state and the effect of a division against the number of batches after the decision, from the next batch to the end of the campaign. Each solid line is one outcome, which is hypervolume, NLPD or coverage of the 90\% interval. The dashed line of the same colour is the shuffled level, which is the largest correlation that the same search reaches on shuffled data. The right panel shows two gains at the end of the campaign for each problem. The first bar is the gain of the best of the three divisions tried at a campaign state over the best constant division, and the second bar is the gain that random numbers alone produce. A decision-maker can act only on an outcome whose solid line stays above the shuffled level at the end of the campaign. For each problem, compare the heights of the two bars.}
+\subsection{Effects of budget and stock constraints on strategy performance}
+
+% para: 5.7-P1
+Without a constraint, the rule-based strategy, GP-Hedge and the LLM agent end where random allocation at the same balance ends, and the campaign state does not predict how a division of a batch changes the end of the campaign. A constraint is the case most favourable to a strategy that adapts, because it changes what the rest of the campaign can do while the campaign is running. Under the budget cut, the budget that remains is reduced partway through the campaign (Section~\ref{sec:methods}). The element stock limit gives each element a fixed mass for the whole campaign, and the stock that remains falls with every sample that is made. Both changes are visible to the decision-maker when it chooses the next division of a batch. A fixed balance cannot respond to them, and a strategy that reads the campaign state can. We repeat the comparison with fixed balances on the Fe-Co-Ni problem and the refractory alloy problem under the budget cut and under the element stock limit. The stock of each element is set to the mass that the campaign would use if every sample had the average composition of the design space.
+
+% para: 5.7-P2
+Figure~\ref{fig:constraints} shows the curve of fixed balances with and without each constraint, with the three strategies marked on the constrained curve. Both constraints lower the mean final hypervolume at every balance from exploitation only to 75\% exploration.
+% num: agent
+On the Fe-Co-Ni problem, exploitation only ends at a final hypervolume of 0.859 without a constraint, at 0.801 under the budget cut and at 0.826 under the element stock limit.
+The three strategies lose hypervolume with the curve and stay on it. The LLM agent again chooses a balance close to 50\% exploration, and in each panel its final hypervolume and its NLPD cannot be distinguished from those of random allocation at 50\% exploration (Table~\ref{tab:adaptive-full}). The rule-based strategy and GP-Hedge explore in few batches, and their markers lie on the curve between exploitation only and random allocation at 25\% exploration, within the error bars. Under the budget cut, one difference from random allocation at the nearest balance exceeds seed-to-seed variation.
+% num: balance
+On the refractory alloy problem, the rule-based strategy ends 0.008 higher in final hypervolume and 0.110 higher in NLPD than random allocation at 12\% exploration.
+The rule-based strategy explores less than 12\% of the time in that panel, and the curve takes the same direction from 12\% exploration toward exploitation only. The marker is displaced along the curve and does not lie above it. Under the budget and time cut and under a less restrictive element stock limit, no strategy gains final hypervolume over random allocation at the nearest balance beyond seed-to-seed variation (Table~\ref{tab:adaptive-full}). A constraint that the decision-maker can see during the campaign gives the rule-based strategy, GP-Hedge and the LLM agent no advantage over a fixed balance.
+
+% caption: fig:constraints
+\caption{Final hypervolume against final NLPD under the budget cut and under the element stock limit, for the Fe-Co-Ni problem and the refractory alloy problem. Each of the four panels is one problem under one constraint. The stock of each element equals the mass that the campaign would use if every sample had the average composition of the design space. The NLPD axis is reversed so that a more accurate model is to the right. The grey curve joins the fixed balances from exploitation only to exploration only without the constraint, and the black curve joins the same balances under the constraint. The markers are the rule-based strategy, GP-Hedge and the LLM agent under the constraint, each at the final hypervolume and NLPD it reaches. Error bars are standard errors over 25 seeds. Compare the black curve with the grey curve to see what the constraint costs, and then compare each marker with the black curve. A marker above and to the right of the black curve would mean a better outcome than a fixed balance gives under the same constraint. No marker lies there.}
+\label{fig:constraints}

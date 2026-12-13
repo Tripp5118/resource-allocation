@@ -56,6 +56,18 @@ A second kind of search (gradient-boosted trees on all 884 single features, scor
 training): at the end of the campaign, choosing the division it predicts to be best ends below the best
 constant division for every outcome.
 
+Number of feature candidates that pass, for the effect of giving one point of the batch to exploration
+(the thick lines of figure D):
+
+| Outcome | next batch | 2 batches | 4 batches | 9 batches | end of campaign |
+|---|---|---|---|---|---|
+| hypervolume | 22,668 | 58 | 0 | 0 | 0 |
+| NLPD | 0 | 0 | 1 | 0 | 0 |
+| coverage of the 90% interval | 4,114 | 0 | 0 | 0 | 0 |
+
+For the other two comparisons between divisions (thin lines), at most 131 pass at 2 batches, 74 at 4, 2 at 9
+and 1 at the end, all for hypervolume, and at most 1 for NLPD at any distance.
+
 ## The same test with an upper-confidence-bound explorer
 
 - 192 campaigns: 60 generated problems with 3 seeds, and the refractory alloy and synthetic problems with 6

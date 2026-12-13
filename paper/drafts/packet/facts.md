@@ -31,11 +31,13 @@ regenerated.
 
 - Fe-Co-Ni problem and refractory alloy problem: unchanged from the submitted manuscript.
 - Synthetic problem: five components, each from 0 to 100% in steps of 5%, 10,626 compositions. Two
-  objectives, both maximized. Each objective is a smooth base, linear plus quadratic in composition, with
-  three narrow peaks added. A peak has width 0.05 in composition and height 0.5, and sits on a low, wide rise
-  of width 0.15 and height 0.1. The peak width is just under the spacing of the composition grid. The peaks
-  are placed where they lie on the Pareto front, and each accounts for 2 to 25% of the hypervolume of the
-  full Pareto front. The response is smooth, unlike the piecewise-constant response of the random forest
+  objectives, both maximized. The first objective is linear in composition with two broad Gaussian bumps of width 0.1 and height 1.0.
+  The second is linear plus quadratic in composition. Three narrow Gaussian peaks of width 0.05 and height
+  0.5 are added to both objectives, each on a low, wide rise of width 0.15 and height 0.1. The peak width is
+  just under the distance between neighbouring compositions of the composition grid, 0.071. The peaks are
+  centred on compositions at least 0.3 away from every composition of the Pareto front of the function
+  without peaks, and are placed so that each lies on the Pareto front and accounts for 2 to 25% of the
+  hypervolume of the full Pareto front. The response is smooth, unlike the piecewise-constant response of the random forest
   ground truth models of the alloy problems.
 - Generated problems: 60 problems drawn from a random generator that varies the number of components, the
   strength of the tradeoff between objectives, and the presence of bumps, fine texture, narrow peaks and
@@ -118,5 +120,9 @@ Sheet `numbers_state.md` describes the test and its counts. For the methods:
 - Before any result was examined, the test code and the pass rule were fixed, and three checks were passed:
   the test reproduces the batches and outcomes of the main campaign code exactly, repeated branches give
   identical results, and no feature changes when the ground truth is replaced by random numbers.
+- The gain that random numbers alone produce: at each state the campaign's own division is continued twice
+  with different random numbers. From the spread between the two, the expected largest of three such
+  continuations is computed. It is what choosing the best of three divisions would appear to gain if the
+  divisions did not differ.
 - A decision rule built from the best next-batch feature was also run as a strategy on 30 new generated
   problems and the three named problems. Its results are supplementary.

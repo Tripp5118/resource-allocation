@@ -58,6 +58,17 @@ internal names never appear in the paper.
 | surrogate model accuracy | The general term for how well the final model predicts the test set. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. | (none) |
 | tradeoff between hypervolume and model accuracy | The loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration. Defined at first use in section 5.2. The words "exchange" and "price" are not used for it. | (none) |
 | coverage of the 90% interval | The fraction of true values that fall inside the model's 90% predictive interval. A calibrated model gives 0.90. | cov90 |
+| the six balances | 0% (exploitation only), 12%, 25%, 50%, 75% (random allocation) and 100% (exploration only). |  |
+| distinguishable difference | A difference between two strategies, paired by seed, larger than about two of its standard errors over the 25 seeds. The methods define it once. After that the text says two outcomes "differ" or "do not differ distinguishably". The phrase "seed-to-seed variation" appears in the methods definition and at most once per subsection. | t above 2 |
+| placement | Where in a campaign the exploratory experiments fall, at a given balance. | timing, order |
+| best constant division | The single division that gives the best mean outcome on a problem when it is played at every state. | best constant split |
+| composition grid | The set of all compositions of a design space, spaced by the composition step. | grid |
+| upper-confidence-bound explorer | A second exploratory acquisition function, used only in a supplementary check: the predicted mean plus two predicted standard deviations, under a random weighting of the objectives. | UCB |
+| effect of a division | The difference in an outcome between two divisions played from the same campaign state, with the rest of the campaign continued in the same way. | d10, d21, d20 |
+| continuation | The rest of a campaign played from a given state after a given division. | branch |
+| shuffled level | The largest correlation the search reaches after the effects are shuffled among the states of each problem, so that no feature can be related to them. | floor |
+| a feature passes | Its correlation with the effect is above the shuffled level in each of three groups of problems: the two halves of the generated problems and the three named problems. | passing |
+| history of a feature | Its values one and two iterations earlier, its change over one and over four iterations, its running mean, its distance from that mean, and an exponentially weighted mean. | history transforms |
 | mean hypervolume over the campaign | The hypervolume ratio averaged over all iterations. It is higher when hypervolume is gained earlier. Secondary measure. | speed |
 
 ## 3. Experiments, the question each serves, and why it is in the paper
@@ -72,7 +83,7 @@ internal names never appear in the paper.
 | LLM agent against random allocation at 50% and the two schedules at 50% | 4 | The agent chooses a balance near 50% and ends where random allocation at 50% ends. | Main figure C | agent_compare_opus |
 | Share of exploration chosen by the LLM agent in each quarter of the campaign | 4 | The agent holds the same balance throughout, so it does not use the one placement that question 3 found to matter. | Main figure C, one panel | storyline_checks 3 |
 | Every division of a batch played from the same campaign state, continued to the end, on 198 campaigns | 4 | The effect of a division is predictable for the next batch and not at the end, for any outcome. | Main figure D | testbed_log T7 to T9 |
-| Best of the three divisions tried at a state against the best constant division, per problem | 4 | What one better decision could gain is no larger than the spread from random numbers alone on the alloy problems. | Main figure D, one panel | storyline_checks 2 |
+| Best of the three divisions tried at a state against the best constant division, per problem | 4 | What one better decision could gain is of the size that random numbers alone produce. | Main figure D, one panel | storyline_checks 2 |
 | Planted effects of known size passed through the same search | 4 | The search would have found an effect of a stated size, so the null result has a detection limit. | Supplementary | testbed_log T5, T6 |
 | The same search with an upper-confidence-bound explorer on 192 campaigns | 4 | The null result does not depend on the exploratory acquisition function. | One sentence in the text, rest supplementary | testbed_log, UCB sections |
 | A decision rule built from the best next-batch feature, run as a strategy | 4 | Acting on the only predictive feature does not beat a fixed balance. | Supplementary | testbed_log T10 |
@@ -166,8 +177,8 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   hypervolume change cannot be distinguished from seed-to-seed variation. Each step beyond 50% costs more
   hypervolume and buys less accuracy, and the last step buys none. Evidence: figure A, Fe-Co-Ni panel, with the paired steps in a
   supplementary table. Leaves open: whether the same holds on the other problems.
-- P3. Knows: the shape on Fe-Co-Ni. Learns: the balance is a choice between two outcomes, and no balance is
-  best for both. This paragraph defines the tradeoff. It gives no per-problem positions, which belong to
+- P3. Knows: the shape on Fe-Co-Ni. Learns: the balance is a choice between two outcomes. In every panel the
+  balance with the highest mean final hypervolume is not the one with the lowest mean NLPD. This paragraph defines the tradeoff. It gives no per-problem positions, which belong to
   5.3. Evidence: figure A, all panels. Leaves open: whether the exchange is the same everywhere.
 
 ### 5.3 Variation of the tradeoff between hypervolume and model accuracy across problems
@@ -177,7 +188,7 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   every step, so accuracy is gained as hypervolume is lost. The first step alone, to 12%, is not distinguishable
   from seed-to-seed variation in hypervolume, and the change to 25% is. Evidence: figure A, refractory panel.
   Leaves open: the synthetic problem.
-- P2. Knows: both alloy curves fall from the start. Learns: on the synthetic problem exploitation only gives
+- P2. Knows: the two alloy curves, one flat at first and one falling from the start. Learns: on the synthetic problem exploitation only gives
   a model that fails, with NLPD near 21, and a balance of 12% exploration gives the highest hypervolume, 0.582
   against 0.516. Evidence: figure A, synthetic panel. The paper states that the hypervolume difference is
   within about two standard errors. Leaves open: why exploration helps hypervolume here, which the next
@@ -196,13 +207,18 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   hypervolume. Evidence: figure B, top row. Leaves open: whether any placement changes the end.
 - P2. Knows: placement did not change the end at 50%. Learns: on the synthetic problem two exploration-only
   batches followed by exploitation only end at 0.681, against 0.516 for exploitation only and 0.582 for a
-  balance of 12% exploration placed at random. On the alloy problems the same schedule ends where exploitation only ends.
+  balance of 12% exploration placed at random. On the alloy problems the same schedule ends where exploitation only ends. The paragraph closes by saying
+  that placement changes final hypervolume by more than 0.01 only on the synthetic problem.
   Evidence: figure B, bottom row. Leaves open: why the synthetic problem differs.
-- P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover, and the
-  optimizing acquisition function cannot propose points near a peak the model has not located. Early
-  exploration locates them. The paper states that this schedule was not tuned and other lengths of initial
-  exploration were not tested. Evidence: figure B and the design-space figure. Our data show the effect and
-  the problem's structure, so this explanation is allowed in the results. Leaves open: whether a
+- P3. Knows: the synthetic problem is the exception. Learns: its optima are difficult to discover. A campaign evaluates
+  a composition on or next to a peak in a minority of runs. The two exploratory batches never do so
+  themselves. Campaigns that begin with them go on to evaluate 0.72 peaks per run against 0.32 for
+  exploitation only, a distinguishable difference, and exploration only evaluates the fewest, 0.20. So the
+  peaks are found by the optimizing acquisition function, more often when the model was first built from
+  exploratory points. This is the sense in which the two acquisition functions cooperate. The paper gives no
+  further mechanism. It states that this schedule was not tuned and other lengths of initial exploration were
+  not tested, in a sentence joined to the result it limits. Evidence: figure B and a supplementary table of
+  peaks evaluated (sheet `peaks`). Leaves open: whether a
   decision-maker can find such moments from the campaign state.
 
 ### 5.5 Performance of strategies that choose the balance from the campaign state
@@ -211,8 +227,10 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   strategy reads and how it decides, in one or two sentences each, with the methods holding the detail.
   Evidence: methods. Leaves open: where each one ends.
 - P2. Knows: the three strategies. Learns: the rule-based strategy and GP-Hedge explore 4 to 12% of the time
-  and end on the curve of figure A at that balance, in hypervolume and NLPD. Replaying the rule's decisions
-  from another seed gives the same outcome. Evidence: figure C and a supplementary table. Leaves open: the
+  and end on the curve of figure A near that balance. Across the three problems, the constraints and the
+  three strategies there are 39 comparisons of a strategy with the fixed balance nearest its own, and final
+  hypervolume differs distinguishably in 3, two higher and one lower (sheet `adaptive`). On the synthetic
+  problem, replaying the rule's decisions from another seed gives the same outcome. Evidence: figure C and a supplementary table. Leaves open: the
   LLM agent.
 - P3. Knows: the non-LLM strategies sit on the curve. Learns: the LLM agent chooses close to 50% exploration
   on every problem and in every quarter of the campaign, and ends where random allocation at 50% ends.
@@ -232,8 +250,8 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   and the model, with their histories and pairwise combinations. Evidence: methods and the supplementary list
   of features. Leaves open: what the features predict.
 - P2. Knows: the test. Learns: features that measure how much hypervolume the optimizing acquisition function
-  expects predict the hypervolume cost of an exploratory point in the next batch. The prediction weakens at
-  two and four batches and is gone at nine batches and at the end. Evidence: figure D, left. Leaves open: the
+  expects predict the hypervolume cost of an exploratory point in the next batch. Of the candidates, 22,668
+  pass for the next batch, 58 two batches later, and none at four batches, nine batches or the end. Evidence: figure D, left. Leaves open: the
   model accuracy outcomes.
 - P3. Knows: hypervolume is predictable only briefly. Learns: for NLPD no feature predicts the effect of a
   division at any distance. For coverage, features pass for the next batch only, weakly, and not consistently on
@@ -241,9 +259,11 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
   detect.
   Evidence: figure D, left, and the supplementary detection-limit table. Leaves open: how much there was to
   gain.
-- P4. Knows: nothing predicts the end. Learns: on the Fe-Co-Ni problem the best of the three divisions tried
-  gains 0.006 in final hypervolume over the best constant division, and two repeats that differ only in
-  random numbers differ by more. The synthetic problem shows the largest value, 0.022. The paper states that
+- P4. Knows: nothing predicts the end. Learns: the best of the three divisions tried gains 0.006 in final
+  hypervolume over the best constant division on the Fe-Co-Ni problem, 0.002 on the refractory alloy problem
+  and 0.022 on the synthetic problem. Choosing the best of three continuations that differ only in their
+  random numbers would give 0.012, 0.001 and 0.018, so the gains are of the size that random numbers alone
+  produce. The paper states that
   this compares single decisions and is not a bound over all sequences of decisions. Evidence: figure D,
   right. Leaves open: whether the choice of exploratory acquisition function matters.
 - P5. Knows: the result for integrated variance reduction. Learns: the same search with an
@@ -255,8 +275,11 @@ Kept from the submitted manuscript. One paragraph is added for the synthetic pro
 - P1. Knows: no advantage without constraints. Learns: why constraints are tested. A cut or a stock limit
   changes during the campaign and is visible to the decision-maker, so it is the case most favourable to
   adapting. Evidence: methods. Leaves open: the result.
-- P2. Knows: the reason for the test. Learns: under a budget cut and under stock limits hypervolume is lower
-  for every strategy, and the adaptive strategies and the LLM agent remain on the curve of fixed balances.
+- P2. Knows: the reason for the test. Learns: under a budget cut and under stock limits the curve of fixed
+  balances is lower in final hypervolume at every balance up to 75%, and the adaptive strategies and the LLM
+  agent lie along it. No strategy gains final hypervolume over the fixed balance nearest its own under any
+  constraint except in the cases counted in 5.5-P2. The paragraph names the two cases where a strategy's NLPD
+  is distinguishably worse, both under the budget and time cut on the Fe-Co-Ni problem.
   Evidence: figure E and supplementary tables. Leaves open: nothing. The discussion follows.
 
 ## 6. Changes to the title, abstract, introduction, methods and appendix

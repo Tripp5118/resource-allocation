@@ -141,6 +141,12 @@ def grade(tex, name="", section=None):
         h = m.group(2)
         if re.search(r"[?:]", h) or re.search(r"\b(is|are|does|do|beats?|fails?|wins?)\b", h, re.I):
             add("FAIL", "B2 heading is a question or a claim", tex[:m.start()].count("\n") + 1, h)
+    flat = " ".join(s for _, _, s in prose)
+    for phrase, limit, rule in [("seed-to-seed variation", 1, "C10 'seed-to-seed variation' more than once in a subsection"),
+                                ("therefore", 1, "C11 'therefore' more than once in a subsection")]:
+        n = len(re.findall(phrase, flat, re.I))
+        if n > limit and section:
+            add("FAIL", rule, 0, f"{n} occurrences")
     bib = " ".join(p.read_text(errors="ignore") for p in (REPO / "paper").glob("*.bib"))
     for m in re.finditer(r"\\cite\w*\s*(?:\[[^\]]*\])?\{([^}]*)\}", tex):
         for key in m.group(1).split(","):

@@ -35,7 +35,8 @@ NAMES = [  # longest first
     (r"\ballocator\b", "decision-maker"),
 ]
 SHEETS = {"balance": "figures/v4/claims_numbers.md", "agent": "figures/v4/agent_compare_opus.txt",
-          "initial": "figures/v4/burst_compare.txt", "steps": "figures/v4/storyline_checks.txt"}
+          "initial": "figures/v4/burst_compare.txt", "steps": "figures/v4/storyline_checks.txt",
+          "peaks": "figures/v4/peaks_found.txt", "adaptive": "figures/v4/adaptive_table.txt"}
 LEFT = re.compile(r"qEHVI|\bIVR\b|Seq-22|Fixed-Mixed|Magnets|MP-D|SYN-PEAKS|\bGEN\b|\.py\b|\.csv\b|\.md\b|\.txt\b|figures/|results/")
 
 

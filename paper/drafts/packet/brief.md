@@ -43,8 +43,21 @@ not read any code, any results file, or the old manuscript unless your task name
 - Follow `standard.md` completely. Read all of Part 1 before writing.
 - Report what the figure shows, then what it means for the question of the subsection. Give the few numbers a
   reader needs to judge the size of a difference. Never walk through the strategies one by one.
-- Say whether a difference between two named things can be distinguished from seed-to-seed variation. A paired
-  difference whose t is below about 2 cannot. Do not print t or p.
+- The methods define a distinguishable difference (plan, section 2). In the results, say that two outcomes
+  "differ" or "do not differ distinguishably", or simply that one "is lower than" the other when the
+  difference is distinguishable. A paired difference whose t is below about 2 is not distinguishable. Use the
+  phrase "seed-to-seed variation" at most once in a subsection. Do not print t or p.
+- State a result once. Do not end a paragraph with a sentence that restates what its sentences already said,
+  and do not begin a paragraph by repeating the conclusion of the one before. A paragraph ends on its newest
+  information. Use "therefore" at most once in a subsection.
+- Give a difference in the same form each time, as a difference in final hypervolume or in NLPD. Do not mix in
+  relative percentages.
+- When a control or a check is reported, the same sentence or the next says what it shows.
+- Give the size of a correlation and say its direction in words. Do not print a sign for it.
+- Do not write that two strategies end "at the same point" or that an outcome is "unchanged" when the evidence
+  is that they do not differ distinguishably. Say that.
+- A closing statement is limited to what was tested: these problems, these constraints, these features.
+- A limit on a result is stated in the sentence that gives the result or the one after it, joined to it.
 - Cite a figure once where a paragraph first uses it, and again only when the paragraph turns to a different
   figure or table. Do not attach the same reference to every sentence.
 - Name a balance by its percentage every time. Do not replace it with a phrase such as "the first step toward
@@ -65,6 +78,7 @@ not read any code, any results file, or the old manuscript unless your task name
 | `fig:constraints` | Figure E |
 | `tab:steps` | Supplementary table of the paired change between neighbouring balances |
 | `tab:adaptive-full` | Supplementary table of each adaptive strategy against random allocation, all problems and constraints |
+| `tab:peaks` | Supplementary table of the peaks of the synthetic problem evaluated by each strategy |
 | `tab:detection` | Supplementary table of planted effects recovered by the search |
 | `tab:features` | Supplementary list of features of the campaign state |
 | `fig:ucb` | Supplementary figure, the test of predictability with an upper-confidence-bound explorer |

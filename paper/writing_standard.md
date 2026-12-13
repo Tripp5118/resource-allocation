@@ -60,7 +60,13 @@ kind of information in a sentence and a paragraph.
 9. A sentence that only announces the next sentence is removed. "One property is common to all three curves"
    is such a sentence. The following sentence states the property and stands alone.
 10. "Cannot be distinguished from seed-to-seed variation" is said of a difference between two named things,
-    never of a single value.
+    never of a single value. The methods define a distinguishable difference once, and the results then say
+    that two outcomes differ or do not differ distinguishably. The full phrase appears at most once in a
+    subsection.
+11. A result is stated once. The last sentence of a paragraph does not restate the paragraph, and the first
+    sentence of a paragraph does not repeat the conclusion of the paragraph before. "Therefore" appears at most
+    once in a subsection.
+12. A difference is given in one form throughout, as a difference in the measure's own units.
 
 ### D. Numbers and statistics
 
