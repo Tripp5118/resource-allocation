@@ -38,6 +38,9 @@ Do not open any other file unless your task names it.
   that they are indistinguishable, or that one is lower than the other. A paired difference whose t on a numbers
   sheet is below about 2 is not distinguishable. Use the phrase "seed-to-seed variation" at most once in a
   subsection, and "therefore" at most once.
+- In the results, say whether a difference is distinguishable only where the trend of the paragraph depends on
+  it. Table `tab:outcomes` and the appendix tables mark it with an asterisk. The check allows three such
+  statements in a subsection.
 - Outcomes are always final hypervolume together with NLPD. Never judge a strategy on hypervolume alone.
 - Say "the balance between exploitation and exploration" and "a balance of 25% exploration". Never "share",
   "fraction" or "ratio" of exploration. Optima are "difficult to discover", never "hidden".
@@ -53,6 +56,7 @@ Do not open any other file unless your task names it.
 | `fig:design-objectives`, `fig:design-synthetic` | Design and objective spaces of the alloy problems and of the synthetic problem |
 | `fig:balance`, `fig:placement`, `fig:adaptive`, `fig:predict` | Figures A, B, C and D of the plan |
 | `tab:experiments` | Methods table of which problem is run under which constraint |
+| `tab:outcomes` | Main-text table in the results: final hypervolume and NLPD of every strategy without a constraint (file `paper/drafts/supp/tab_main.tex`, which a results writer may read) |
 | `tab:outcomes-full`, `tab:steps`, `tab:adaptive-full`, `tab:agent-choices`, `tab:peaks`, `tab:features`, `tab:search`, `tab:detection`, `tab:truth-checks` | Appendix tables |
 | `fig:measured-imputed` | Appendix figure |
 | `sec:problems`, `sec:truth-models`, `sec:bo-framework`, `sec:allocation-framework`, `sec:strategies`, `sec:experimental-design`, `sec:predict-methods` | Methods subsections M1 to M6 and the last part of M6 |

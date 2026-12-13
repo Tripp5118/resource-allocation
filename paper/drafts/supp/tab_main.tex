@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of exploitation only on the same problem. Standard errors are in Table~\ref{tab:outcomes-full}.}\label{tab:outcomes}
+\begin{tabular}{llcccccc}
+\hline
+ & & \multicolumn{2}{c}{Fe-Co-Ni} & \multicolumn{2}{c}{Refractory alloy} & \multicolumn{2}{c}{Synthetic} \\
+Strategy & Balance (\%) & HV & NLPD & HV & NLPD & HV & NLPD \\
+\hline
+\multicolumn{8}{l}{\textit{Fixed balance, random placement}} \\
+exploitation only & 0 & $0.859$ & $0.84$ & $0.972$ & $0.41$ & $0.516$ & $20.92$ \\
+random allocation at 12\% & 12 & $0.857$ & $0.67$$^{*}$ & $0.969$ & $0.22$$^{*}$ & $0.582$ & $0.50$$^{*}$ \\
+random allocation at 25\% & 25 & $0.858$ & $0.62$$^{*}$ & $0.962$$^{*}$ & $0.13$$^{*}$ & $0.545$ & $0.89$$^{*}$ \\
+random allocation at 50\% & 50 & $0.849$ & $0.45$$^{*}$ & $0.948$$^{*}$ & $-0.02$$^{*}$ & $0.516$ & $0.43$$^{*}$ \\
+random allocation at 75\% & 75 & $0.827$$^{*}$ & $0.34$$^{*}$ & $0.916$$^{*}$ & $-0.09$$^{*}$ & $0.533$ & $0.24$$^{*}$ \\
+exploration only & 100 & $0.775$$^{*}$ & $0.38$$^{*}$ & $0.750$$^{*}$ & $-0.13$$^{*}$ & $0.489$ & $0.22$$^{*}$ \\
+\multicolumn{8}{l}{\textit{Fixed schedule}} \\
+initial-exploration schedule & 5 & $0.856$ & $0.73$$^{*}$ & $0.966$ & $0.32$$^{*}$ & $0.681$$^{*}$ & $1.41$$^{*}$ \\
+exploration-first schedule & 50 & $0.849$ & $0.53$$^{*}$ & $0.957$$^{*}$ & $-0.02$$^{*}$ & $0.553$ & $0.53$$^{*}$ \\
+exploitation-first schedule & 50 & $0.837$$^{*}$ & $0.48$$^{*}$ & $0.946$$^{*}$ & $-0.02$$^{*}$ & $0.523$ & $0.54$$^{*}$ \\
+\multicolumn{8}{l}{\textit{Adaptive strategy}} \\
+rule-based strategy & 7--12 & $0.857$ & $0.77$ & $0.970$ & $0.26$$^{*}$ & $0.626$$^{*}$ & $0.50$$^{*}$ \\
+GP-Hedge & 4--7 & $0.851$ & $0.79$ & $0.972$ & $0.33$$^{*}$ & $0.604$$^{*}$ & $9.12$$^{*}$ \\
+LLM agent & 48--49 & $0.855$ & $0.52$$^{*}$ & $0.950$$^{*}$ & $-0.01$$^{*}$ & $0.557$ & $0.54$$^{*}$ \\
+\hline
+\end{tabular}
+\end{table}

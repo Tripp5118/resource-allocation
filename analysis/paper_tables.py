@@ -116,3 +116,37 @@ table("tab_outcomes.tex", "tab:outcomes-full",
       "included for comparison.",
       ["Problem", "Strategy", "Final hypervolume", "NLPD (nats)", "NLPD at the Pareto front", "Coverage of the 90\\% interval"], rows, "p{1.6cm}p{4.2cm}llll")
 m.round(6).to_csv(REPO / "figures/v4/outcomes_table.csv")
+
+# main-text table: mean outcomes of every strategy without a constraint, an asterisk where the paired difference from
+# exploitation only is distinguishable. Standard errors are in tab_outcomes.tex.
+import numpy as np
+bal = pd.read_csv(REPO / "figures/v4/adaptive_table.csv", dtype={"level": str})
+bal = bal[bal.level == "none"].drop_duplicates(["problem", "strategy"]).set_index(["problem", "strategy"])
+GROUPS = [("Fixed balance, random placement", ["qEHVI", "Random-12pct-IVR", "Random-25pct-IVR", "Random-50pct-IVR", "Random-75pct-IVR", "IVR-only"]),
+          ("Fixed schedule", ["Seq-22", "Fixed-Mixed", "Exploit-First"]), ("Adaptive strategy", ["Rule-Based", "GP-Hedge", "Agentic-RA"])]
+PR = ["Magnets-MAIN", "MP-D_MAIN", "SYN-PEAKS_MAIN"]
+w = fm.set_index(["problem", "strategy", "seed"])
+
+
+def cell(p, s, c, nd):
+    d = (w.loc[(p, s), c] - w.loc[(p, "qEHVI"), c]).dropna()
+    star = "$^{*}$" if s != "qEHVI" and abs(d.mean() / d.sem()) >= 2 else ""
+    return f"${m.loc[(p, s), c]:.{nd}f}${star}"
+
+
+FIXED = {"qEHVI": "0", "Random-12pct-IVR": "12", "Random-25pct-IVR": "25", "Random-50pct-IVR": "50", "Random-75pct-IVR": "75", "IVR-only": "100",
+         "Seq-22": "5", "Fixed-Mixed": "50", "Exploit-First": "50"}
+lines = []
+for title, ss in GROUPS:
+    lines.append(f"\\multicolumn{{8}}{{l}}{{\\textit{{{title}}}}}")
+    for s in ss:
+        b = FIXED.get(s) or "--".join(str(int(round(100 * x))) for x in (lambda v: (v.min(), v.max()))(
+            np.array([bal.loc[(p, s), "share"] for p in PR])))
+        lines.append(" & ".join([S[s], b] + [cell(p, s, c, 3 if c == "HV" else 2) for p in PR for c in ("HV", "NLPD")]))
+(OUT / "tab_main.tex").write_text(
+    "\\begin{table}[htbp]\n\\centering\\small\n\\caption{Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. "
+    "The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of exploitation only on the same "
+    "problem. Standard errors are in Table~\\ref{tab:outcomes-full}.}\\label{tab:outcomes}\n"
+    "\\begin{tabular}{llcccccc}\n\\hline\n & & \\multicolumn{2}{c}{Fe-Co-Ni} & \\multicolumn{2}{c}{Refractory alloy} & \\multicolumn{2}{c}{Synthetic} \\\\\n"
+    "Strategy & Balance (\\%) & HV & NLPD & HV & NLPD & HV & NLPD \\\\\n\\hline\n" + " \\\\\n".join(lines) + " \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n")
+print((OUT / "tab_main.tex").read_text())

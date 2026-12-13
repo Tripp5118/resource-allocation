@@ -62,14 +62,14 @@ def skeleton(sentence):
     return out
 
 
-def repeated_structure(paragraphs, max_lead=2, max_sig=3, max_caption=50):
+def repeated_structure(paragraphs, max_lead=2, max_sig=3, max_caption=80):
     """Rule R: the same structure repeated. paragraphs is a list of (line, plain text, is_caption).
     ponytail: opener shapes and counts only; a template that varies its openers needs a reader to catch it."""
     found, firsts, lead, n_sig = [], [], {}, 0
     for ln, body, cap in paragraphs:
         if cap:
             if len(body.split()) > max_caption:
-                found.append((f"R5 caption of {len(body.split())} words; say what is plotted in at most {max_caption}", ln, body))
+                found.append((f"R5 caption of {len(body.split())} words; say what it is and the takeaway in at most {max_caption}", ln, body))
             continue
         sents = [x for x in re.split(r"(?<=[.?!])\s+(?=[A-Z])", body) if len(x.split()) > 3]
         sks = [skeleton(x) for x in sents]
