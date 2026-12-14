@@ -2,31 +2,29 @@
 
 % para: 5.3-P1
 % num: steps
-Placing the exploratory experiments at the start or the end of a campaign instead of at random, at an unchanged balance, changes when hypervolume is gained on the two alloy problems and changes their final hypervolume by about 0.01 or less.
+Placing the exploratory experiments at the start or the end of a campaign instead of at random, at an unchanged balance, shifts when hypervolume is gained on the two alloy problems and alters their final hypervolume by about 0.01 at most.
 % num: balance
 At a balance of 50\% exploration on the refractory alloy problem, the exploration-first schedule ends at a final hypervolume of 0.957 and the exploitation-first schedule at 0.946, against 0.948 for random allocation (Table~\ref{tab:outcomes}).
 The three lie about as close together on the Fe-Co-Ni problem.
 % num: initial
-The exploration-first schedule gains its hypervolume later (Fig.~\ref{fig:placement}a, b and c), and its mean hypervolume over the campaign on the refractory alloy problem is 0.764 against 0.825 for random allocation at 50\% exploration.
-The initial-exploration schedule likewise ends indistinguishable from exploitation only in final hypervolume on both alloy problems.
+The timing is affected more than the final value. The exploration-first schedule gains its hypervolume later (Fig.~\ref{fig:placement}a, b and c), and its mean hypervolume over the campaign on the refractory alloy problem is 0.764 against 0.825 for random allocation at 50\% exploration.
+A much shorter period of early exploration has a similarly small effect on these two problems, since the initial-exploration schedule ends indistinguishable from exploitation only in final hypervolume on both.
 
 % para: 5.3-P2
-The synthetic problem is the exception.
 % num: initial
-There, two exploratory batches at the start of the campaign raise final hypervolume to 0.681, against 0.516 for exploitation only and 0.582 for random allocation at 12\% exploration (Fig.~\ref{fig:placement}f).
-The balance of the initial-exploration schedule lies between the balances of those two strategies, and the schedule ends distinguishably above both, so its gain is not explained by the balance and comes from where the exploration is placed.
+Placement has a larger effect on the synthetic problem, where the two exploratory batches of the initial-exploration schedule raise final hypervolume to 0.681, against 0.516 for exploitation only and 0.582 for random allocation at 12\% exploration (Fig.~\ref{fig:placement}f).
+The balance of the initial-exploration schedule lies between the balances of those two strategies, and the schedule ends distinguishably above both, so the balance alone does not account for its gain, which we attribute to the placement of the exploration.
 % num: peaks
-Campaigns under this schedule go on to evaluate more of the narrow peaks, 0.72 per campaign against 0.32 for exploitation only (Table~\ref{tab:peaks}).
-No peak is evaluated during the two exploratory batches, so the peaks are found afterwards by EHVI working from a model first built on exploratory points.
+Campaigns under this schedule also go on to evaluate more of the narrow peaks, 0.72 per campaign against 0.32 for exploitation only (Table~\ref{tab:peaks}).
+No peak is evaluated during the two exploratory batches themselves, so the peaks are found afterwards by EHVI working from a model first built on exploratory points.
 % num: peaks
-Random allocation at 12\% exploration evaluates about as many peaks, 0.64 per campaign, and still ends lower, so the number of peaks evaluated does not account for the whole gain.
-The schedule is not tuned, no other length of initial exploration is tested, and it is run only in campaigns without a constraint.
+The number of peaks does not account for the whole gain, however, because random allocation at 12\% exploration evaluates about as many, 0.64 per campaign, and still ends lower.
 
 % para: 5.3-P3
 % num: initial
-The same early exploration also leaves a more accurate surrogate model, since the initial-exploration schedule ends with a lower NLPD than exploitation only on all three problems, 0.73 against 0.84 on the Fe-Co-Ni problem (Table~\ref{tab:outcomes}).
-On the synthetic problem, then, exploration is worth more at one point in the campaign than at others, and the next subsection asks whether the adaptive strategies, which choose each division of a batch from the campaign state, find such points.
+The same early exploration also leaves a more accurate surrogate model. The initial-exploration schedule ends with a lower NLPD than exploitation only on all three problems, for example 0.73 against 0.84 on the Fe-Co-Ni problem (Table~\ref{tab:outcomes}).
+The synthetic problem therefore gives one case in which exploration at a particular point of the campaign is more valuable than at others, and a strategy that chooses its balance during the campaign could in principle find such points.
 
 % caption: fig:placement
-\caption{Hypervolume against iteration, one column per problem. The top row, at a balance of 50\% exploration, shows the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Lines are means over 25 seeds with standard-error bands, which are not the paired test. On the alloy problems the lines separate mid-campaign and meet at the end, and the initial-exploration line ends highest on the synthetic problem.}
+\caption{Hypervolume against iteration, one column per problem. The top row, at a balance of 50\% exploration, shows the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Lines are means over 25 seeds with standard-error bands. On the alloy problems the lines separate mid-campaign and meet at the end, and the initial-exploration line ends highest on the synthetic problem.}
 \label{fig:placement}

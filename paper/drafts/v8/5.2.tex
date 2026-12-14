@@ -1,29 +1,27 @@
 \subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
 
 % para: 5.2-P1
-Campaigns on these three problems, run at the six balances, show first that any exploration gives a more accurate surrogate model than exploitation only.
-NLPD is lower than that of exploitation only at every balance from 12\% to 100\% exploration (Table~\ref{tab:outcomes}).
+Any amount of exploration gives a more accurate surrogate model than exploitation only on all three problems, with a lower NLPD at every balance from 12\% to 100\% exploration (Table~\ref{tab:outcomes}).
 % num: balance
-It falls from 0.84 at 0\% to 0.45 at 50\% on the Fe-Co-Ni problem, and on both alloy problems most of the fall seen over the whole range of balances has taken place by 50\%.
+On the Fe-Co-Ni problem NLPD falls from 0.84 at 0\% to 0.45 at 50\%, and on both alloy problems most of the fall seen over the whole range of balances has taken place by 50\%.
 % num: balance
 The change is largest on the synthetic problem, where exploitation only ends with an NLPD near 21 and every other balance ends below 1 (Fig.~\ref{fig:balance}c).
 
 \input{supp/tab_main}
 
 % para: 5.2-P2
-What this accuracy costs in final hypervolume differs between the problems, so the balance at which a campaign begins to lose hypervolume is not the same for all three (Fig.~\ref{fig:balance}).
+The effect of exploration on final hypervolume differs between the problems (Fig.~\ref{fig:balance}).
 % num: balance
 Final hypervolume on the Fe-Co-Ni problem is indistinguishable from that of exploitation only up to a balance of 50\% exploration and falls beyond it, to 0.775 for exploration only against 0.859 for exploitation only.
 % num: balance
 The refractory alloy problem loses hypervolume sooner. Its mean final hypervolume is lower at each balance than at the one before, and the loss is already distinguishable at 25\%, where it ends at 0.962 against 0.972.
 % num: balance
-The synthetic problem shows neither pattern. None of its balances differs distinguishably from exploitation only in final hypervolume, and the highest mean is at 12\%.
+The synthetic problem, in contrast, has no balance that differs distinguishably from exploitation only in final hypervolume, and its highest mean is at 12\%.
 
 % para: 5.2-P3
-On both alloy problems, then, the balance with the highest final hypervolume is exploitation only, which ends with the least accurate model.
-As the balance moves toward exploration, model accuracy is gained and final hypervolume is lost, and we call this the tradeoff between hypervolume and model accuracy.
-In every campaign of this subsection that mixes the two acquisition functions, the exploratory experiments fall at random through the campaign, and the next subsection asks whether where they fall matters.
+On the two alloy problems, therefore, model accuracy is gained and final hypervolume is eventually lost as the balance moves toward exploration. We refer to this as the tradeoff between hypervolume and model accuracy.
+The campaigns compared so far place their exploratory experiments at random through the campaign, which leaves open whether the placement of those experiments also affects the outcome.
 
 % caption: fig:balance
-\caption{Final hypervolume against NLPD for the six balances, one panel per problem. Points are means over 25 seeds, labelled with the percentage of exploration, with standard errors as bars. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems the first quarter of exploration improves accuracy for little hypervolume and the last quarter costs the most. On the synthetic problem, exploitation only leaves by far the least accurate model.}
+\caption{Final hypervolume against NLPD for the six balances, one panel per problem. Points are means over 25 seeds with standard-error bars, labelled with the percentage of exploration. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems, accuracy improves for little hypervolume up to a balance of 25\%, and the largest loss of hypervolume is between 75\% and 100\%. On the synthetic problem, exploitation only leaves by far the least accurate model.}
 \label{fig:balance}

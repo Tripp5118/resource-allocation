@@ -256,10 +256,9 @@ The synthetic problem is a test function of five components, each varied from 0 
 \subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
 
 % para: 5.2-P1
-Campaigns on these three problems, run at the six balances, show first that any exploration gives a more accurate surrogate model than exploitation only.
-NLPD is lower than that of exploitation only at every balance from 12\% to 100\% exploration (Table~\ref{tab:outcomes}).
+Any amount of exploration gives a more accurate surrogate model than exploitation only on all three problems, with a lower NLPD at every balance from 12\% to 100\% exploration (Table~\ref{tab:outcomes}).
 % num: balance
-It falls from 0.84 at 0\% to 0.45 at 50\% on the Fe-Co-Ni problem, and on both alloy problems most of the fall seen over the whole range of balances has taken place by 50\%.
+On the Fe-Co-Ni problem NLPD falls from 0.84 at 0\% to 0.45 at 50\%, and on both alloy problems most of the fall seen over the whole range of balances has taken place by 50\%.
 % num: balance
 The change is largest on the synthetic problem, where exploitation only ends with an NLPD near 21 and every other balance ends below 1 (Fig.~\ref{fig:balance}c).
 
@@ -292,23 +291,22 @@ LLM agent & 48--49 & $0.855$ & $0.52$$^{*}$ & $0.950$$^{*}$ & $-0.01$$^{*}$ & $0
 
 
 % para: 5.2-P2
-What this accuracy costs in final hypervolume differs between the problems, so the balance at which a campaign begins to lose hypervolume is not the same for all three (Fig.~\ref{fig:balance}).
+The effect of exploration on final hypervolume differs between the problems (Fig.~\ref{fig:balance}).
 % num: balance
 Final hypervolume on the Fe-Co-Ni problem is indistinguishable from that of exploitation only up to a balance of 50\% exploration and falls beyond it, to 0.775 for exploration only against 0.859 for exploitation only.
 % num: balance
 The refractory alloy problem loses hypervolume sooner. Its mean final hypervolume is lower at each balance than at the one before, and the loss is already distinguishable at 25\%, where it ends at 0.962 against 0.972.
 % num: balance
-The synthetic problem shows neither pattern. None of its balances differs distinguishably from exploitation only in final hypervolume, and the highest mean is at 12\%.
+The synthetic problem, in contrast, has no balance that differs distinguishably from exploitation only in final hypervolume, and its highest mean is at 12\%.
 
 % para: 5.2-P3
-On both alloy problems, then, the balance with the highest final hypervolume is exploitation only, which ends with the least accurate model.
-As the balance moves toward exploration, model accuracy is gained and final hypervolume is lost, and we call this the tradeoff between hypervolume and model accuracy.
-In every campaign of this subsection that mixes the two acquisition functions, the exploratory experiments fall at random through the campaign, and the next subsection asks whether where they fall matters.
+On the two alloy problems, therefore, model accuracy is gained and final hypervolume is eventually lost as the balance moves toward exploration. We refer to this as the tradeoff between hypervolume and model accuracy.
+The campaigns compared so far place their exploratory experiments at random through the campaign, which leaves open whether the placement of those experiments also affects the outcome.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/fig_balance.pdf}
-    \caption{Final hypervolume against NLPD for the six balances, one panel per problem. Points are means over 25 seeds, labelled with the percentage of exploration, with standard errors as bars. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems the first quarter of exploration improves accuracy for little hypervolume and the last quarter costs the most. On the synthetic problem, exploitation only leaves by far the least accurate model.}
+    \caption{Final hypervolume against NLPD for the six balances, one panel per problem. Points are means over 25 seeds with standard-error bars, labelled with the percentage of exploration. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems, accuracy improves for little hypervolume up to a balance of 25\%, and the largest loss of hypervolume is between 75\% and 100\%. On the synthetic problem, exploitation only leaves by far the least accurate model.}
     \label{fig:balance}
 \end{figure}
 
@@ -319,35 +317,33 @@ In every campaign of this subsection that mixes the two acquisition functions, t
 
 % para: 5.3-P1
 % num: steps
-Placing the exploratory experiments at the start or the end of a campaign instead of at random, at an unchanged balance, changes when hypervolume is gained on the two alloy problems and changes their final hypervolume by about 0.01 or less.
+Placing the exploratory experiments at the start or the end of a campaign instead of at random, at an unchanged balance, shifts when hypervolume is gained on the two alloy problems and alters their final hypervolume by about 0.01 at most.
 % num: balance
 At a balance of 50\% exploration on the refractory alloy problem, the exploration-first schedule ends at a final hypervolume of 0.957 and the exploitation-first schedule at 0.946, against 0.948 for random allocation (Table~\ref{tab:outcomes}).
 The three lie about as close together on the Fe-Co-Ni problem.
 % num: initial
-The exploration-first schedule gains its hypervolume later (Fig.~\ref{fig:placement}a, b and c), and its mean hypervolume over the campaign on the refractory alloy problem is 0.764 against 0.825 for random allocation at 50\% exploration.
-The initial-exploration schedule likewise ends indistinguishable from exploitation only in final hypervolume on both alloy problems.
+The timing is affected more than the final value. The exploration-first schedule gains its hypervolume later (Fig.~\ref{fig:placement}a, b and c), and its mean hypervolume over the campaign on the refractory alloy problem is 0.764 against 0.825 for random allocation at 50\% exploration.
+A much shorter period of early exploration has a similarly small effect on these two problems, since the initial-exploration schedule ends indistinguishable from exploitation only in final hypervolume on both.
 
 % para: 5.3-P2
-The synthetic problem is the exception.
 % num: initial
-There, two exploratory batches at the start of the campaign raise final hypervolume to 0.681, against 0.516 for exploitation only and 0.582 for random allocation at 12\% exploration (Fig.~\ref{fig:placement}f).
-The balance of the initial-exploration schedule lies between the balances of those two strategies, and the schedule ends distinguishably above both, so its gain is not explained by the balance and comes from where the exploration is placed.
+Placement has a larger effect on the synthetic problem, where the two exploratory batches of the initial-exploration schedule raise final hypervolume to 0.681, against 0.516 for exploitation only and 0.582 for random allocation at 12\% exploration (Fig.~\ref{fig:placement}f).
+The balance of the initial-exploration schedule lies between the balances of those two strategies, and the schedule ends distinguishably above both, so the balance alone does not account for its gain, which we attribute to the placement of the exploration.
 % num: peaks
-Campaigns under this schedule go on to evaluate more of the narrow peaks, 0.72 per campaign against 0.32 for exploitation only (Table~\ref{tab:peaks}).
-No peak is evaluated during the two exploratory batches, so the peaks are found afterwards by EHVI working from a model first built on exploratory points.
+Campaigns under this schedule also go on to evaluate more of the narrow peaks, 0.72 per campaign against 0.32 for exploitation only (Table~\ref{tab:peaks}).
+No peak is evaluated during the two exploratory batches themselves, so the peaks are found afterwards by EHVI working from a model first built on exploratory points.
 % num: peaks
-Random allocation at 12\% exploration evaluates about as many peaks, 0.64 per campaign, and still ends lower, so the number of peaks evaluated does not account for the whole gain.
-The schedule is not tuned, no other length of initial exploration is tested, and it is run only in campaigns without a constraint.
+The number of peaks does not account for the whole gain, however, because random allocation at 12\% exploration evaluates about as many, 0.64 per campaign, and still ends lower.
 
 % para: 5.3-P3
 % num: initial
-The same early exploration also leaves a more accurate surrogate model, since the initial-exploration schedule ends with a lower NLPD than exploitation only on all three problems, 0.73 against 0.84 on the Fe-Co-Ni problem (Table~\ref{tab:outcomes}).
-On the synthetic problem, then, exploration is worth more at one point in the campaign than at others, and the next subsection asks whether the adaptive strategies, which choose each division of a batch from the campaign state, find such points.
+The same early exploration also leaves a more accurate surrogate model. The initial-exploration schedule ends with a lower NLPD than exploitation only on all three problems, for example 0.73 against 0.84 on the Fe-Co-Ni problem (Table~\ref{tab:outcomes}).
+The synthetic problem therefore gives one case in which exploration at a particular point of the campaign is more valuable than at others, and a strategy that chooses its balance during the campaign could in principle find such points.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/fig_placement.pdf}
-    \caption{Hypervolume against iteration, one column per problem. The top row, at a balance of 50\% exploration, shows the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Lines are means over 25 seeds with standard-error bands, which are not the paired test. On the alloy problems the lines separate mid-campaign and meet at the end, and the initial-exploration line ends highest on the synthetic problem.}
+    \caption{Hypervolume against iteration, one column per problem. The top row, at a balance of 50\% exploration, shows the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Lines are means over 25 seeds with standard-error bands. On the alloy problems the lines separate mid-campaign and meet at the end, and the initial-exploration line ends highest on the synthetic problem.}
     \label{fig:placement}
 \end{figure}
 
@@ -357,34 +353,36 @@ On the synthetic problem, then, exploration is worth more at one point in the ca
 \subsection{Performance of the adaptive strategies}
 
 % para: 5.4-P1
-Each adaptive strategy reads the campaign state at every batch, yet it ends where a fixed balance near its own ends.
+The adaptive strategies choose the division of each batch from the campaign state, and their outcomes are close to those of fixed balances near their own.
 % num: adaptive
-The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration and the LLM agent gives close to 50\%, and each marker in Fig.~\ref{fig:adaptive}a to c lies along the curve of fixed balances at the balance its strategy chose.
+The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration and the LLM agent gives close to 50\%, and each marker in Fig.~\ref{fig:adaptive}a to c lies along the curve of fixed balances near the balance its strategy chose.
 % num: adaptive
-To count how often a strategy leaves that curve, we compare each adaptive strategy with the fixed balance nearest its own on every problem and under every constraint, which gives 39 comparisons (Table~\ref{tab:adaptive-full}).
+To quantify this, we compare each adaptive strategy with the fixed balance nearest its own on every problem and under every constraint, which gives 39 comparisons (Table~\ref{tab:adaptive-full}).
 % num: adaptive
 Final hypervolume is distinguishable in 3 of them, with the adaptive strategy higher in two and lower in one, which is about the number that chance alone gives at the threshold defined in the methods.
 % num: adaptive
-The NLPD of the adaptive strategy is distinguishably higher, which is a less accurate model, in 4 of them. It is lower only where the nearest fixed balance is exploitation only.
+By the same criterion NLPD is higher for the adaptive strategy, meaning a less accurate model, in 4 of them, and it is lower only where the nearest fixed balance is exploitation only.
+The rule-based strategy and GP-Hedge have higher mean final hypervolume than the fixed balances on the synthetic problem (Table~\ref{tab:outcomes}), but these differences from the nearest fixed balance are among those that are not distinguishable.
 
 % para: 5.4-P2
-The LLM agent, the one adaptive strategy near 50\%, behaves as a fixed balance of 50\% exploration held through the whole campaign.
+The LLM agent is the only adaptive strategy with a balance near 50\%, and it behaves much like a fixed balance of 50\% exploration held through the whole campaign.
 % num: steps
 It gives one point to each acquisition function in 86.5\% of its decisions (Table~\ref{tab:agent-choices}).
 % num: steps
 In every quarter of a campaign without a constraint, the percentage of exploration it chooses stays between 45\% and 55\% (Fig.~\ref{fig:adaptive}d), the first two batches included, so the agent does not concentrate exploration at the start as the initial-exploration schedule does.
 % num: adaptive
-Its outcomes without a constraint follow those of random allocation at 50\% exploration. On the Fe-Co-Ni problem the agent ends at a final hypervolume of 0.855 against 0.849. Neither its final hypervolume nor its NLPD is distinguishable from that of random allocation at 50\% exploration on any of the three problems (Table~\ref{tab:adaptive-full}).
+Its outcomes without a constraint accordingly follow those of random allocation at 50\% exploration. Neither its final hypervolume nor its NLPD is distinguishable from that of random allocation at 50\% exploration on any of the three problems, with a final hypervolume of 0.855 against 0.849 on the Fe-Co-Ni problem, for example (Table~\ref{tab:adaptive-full}).
 % num: adaptive
 The one measure that separates the two is the mean hypervolume over the campaign on the refractory alloy problem, where the agent is higher by 0.012.
 
 % para: 5.4-P3
-A budget cut or an element stock limit changes neither of these statements. Both constraints take effect during a campaign. A cut lowers the number of evaluations left, and a stock limit removes compositions from the candidate pool as elements run out. Of the cases we test, these are the ones that should most favour an adaptive strategy over a fixed balance. Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}e to h).
+The budget cuts and the element stock limits are the cases we test that should most favour an adaptive strategy over a fixed balance, because both take effect during a campaign. A cut lowers the number of evaluations left, and a stock limit removes compositions from the candidate pool as elements run out.
+The adaptive strategies nevertheless remain close to the fixed balances under these constraints.
+Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}e to h).
 % num: adaptive
 Exploitation only on the Fe-Co-Ni problem, for example, ends at a final hypervolume of 0.859 without a constraint, 0.801 under the budget cut and 0.826 under the element stock limit.
 % num: adaptive
-The 39 comparisons above include the campaigns under a constraint. On these problems, choosing the balance from the campaign state gives no gain in final hypervolume over a nearby fixed balance beyond what chance gives, and no gain in NLPD except over exploitation only.
-Whether the campaign state holds anything such a choice could use is the question of the next subsection.
+Across all 39 comparisons, with and without a constraint, choosing the balance from the campaign state therefore gives no gain in final hypervolume over a nearby fixed balance beyond what chance gives, and no gain in NLPD except over exploitation only.
 
 \begin{figure}[htbp]
     \centering
@@ -399,45 +397,43 @@ Whether the campaign state holds anything such a choice could use is the questio
 \subsection{Predictability of the effect of a division of a batch from the campaign state}
 
 % para: 5.5-P1
-The adaptive strategies gain nothing over a nearby fixed balance, so we ask whether the campaign state contains anything a decision could have used.
+Because the adaptive strategies performed so much like fixed balances, we tested whether the campaign state contains information that a decision could have used.
 From saved states of campaigns on the three problems, we replay each of the three divisions of the next batch and continue each campaign to its end.
 % num: state
-To widen the test we add 60 generated problems, drawn from a random generator.
+To widen the test we add 60 randomly generated problems.
 The effect of a division is the difference in an outcome between two divisions played from the same campaign state.
 % num: state
-We search 41,945 candidate features of the campaign state.
+We search 41,945 candidate features of the campaign state for any that correlate with this effect.
 To set a threshold, we shuffle the effects among the states and record the largest correlation the search then reaches.
 A feature passes when its correlation with the effect is above that threshold in each of three groups of problems, which are the two halves of the generated problems and the three other problems (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P2
-For the next batch, the campaign state predicts the effect of a division.
+For the next batch, the campaign state predicts the effect of a division on hypervolume and on coverage of the 90\% interval, but not on NLPD.
 % num: state
-When one point of the batch is given to IVR in place of none, 22,668 candidates pass for the effect on hypervolume (Fig.~\ref{fig:predict}a).
-These candidates measure how much hypervolume EHVI expects to gain, and the hypervolume lost to the exploratory point is larger where that expected gain is larger (Table~\ref{tab:search}).
-% num: state
-For coverage of the 90\% interval 4,114 candidates pass.
+When one point of the batch is given to IVR in place of none, 22,668 candidates pass for the effect on hypervolume and 4,114 for the effect on coverage (Fig.~\ref{fig:predict}a).
+The candidates that pass for hypervolume measure how much hypervolume EHVI expects to gain, and the hypervolume lost to the exploratory point is larger where that expected gain is larger (Table~\ref{tab:search}).
 
 % para: 5.5-P3
 This predictability does not last to the end of the campaign.
 % num: state
-Two batches after the decision 58 candidates still pass for hypervolume, and none passes from four batches later to the end (Fig.~\ref{fig:predict}a).
+The number of passing candidates for hypervolume falls to 58 two batches after the decision and to none from four batches later to the end (Fig.~\ref{fig:predict}a).
 % num: state
-Coverage has no passing candidate after the next batch, and NLPD has at most one at any number of batches.
-These zeros are not a failure to detect an effect.
+Coverage has none after the next batch, and NLPD has at most one at any number of batches.
+% num: state
+The absence of passing candidates for final hypervolume and NLPD is unlikely to be a failure of detection.
 % num: state
 The same search recovers effects of known size that we add to the data, down to 0.0055 in final hypervolume and 0.092 nats in NLPD at the end of the campaign (Table~\ref{tab:detection}).
 With an upper-confidence-bound explorer in place of IVR, tested on the refractory alloy, synthetic and generated problems, again no candidate passes from four batches later to the end (Appendix~\ref{app:ucb}).
 
 % para: 5.5-P4
 A single better decision would also have little to gain.
-After the campaigns have ended, we pick at each state the best of the three divisions played.
-We compare it with the best constant division, the single division with the best mean outcome on a problem when played at every state.
+After the campaigns have ended, we pick at each state the best of the three divisions played. We compare this pick with the best constant division, which is the single division with the best mean outcome on a problem when played at every state.
 % num: steps
 This pick ends higher in final hypervolume by 0.006, 0.002 and 0.022 on the Fe-Co-Ni, refractory alloy and synthetic problems.
 % num: steps
-Repeats of one division from the same state differ only in their random numbers, and that spread alone would make the best of three repeats end higher by 0.012, 0.001 and 0.018 (Fig.~\ref{fig:predict}b). Fig.~\ref{fig:predict}c shows the same for NLPD.
+Repeats of one division from the same state differ only in their random numbers, and that spread alone would make the best of three repeats end higher by 0.012, 0.001 and 0.018 (Fig.~\ref{fig:predict}b), with a similar result for NLPD (Fig.~\ref{fig:predict}c).
 These are gains from single decisions and do not limit what a sequence of better decisions could gain.
-On these problems and for these features, the campaign state does not indicate which division of the next batch improves the end of the campaign, and the discussion considers how this answer fits with the tradeoff and the effect of placement found above.
+On these problems and for these features, the campaign state therefore does not indicate which division of the next batch improves the end of the campaign.
 
 \begin{figure}[htbp]
     \centering
@@ -470,7 +466,7 @@ Exploration only on the Fe-Co-Ni problem ends with an NLPD of 0.38, slightly abo
 % num: balance
 On the synthetic problem, NLPD rises from 0.50 at a balance of 12\% to 0.89 at 25\% (Table~\ref{tab:outcomes}).
 For the first, we suspect that the cause is the way IVR selects points.
-IVR does not use the measured values, so it does not place more points where the response changes quickly, whereas the points selected by EHVI fall in high-performing regions and may improve the model there.
+IVR is agnostic to the objectives and selects points purely to reduce the variance of the model, so it does not place more points where the response changes quickly, whereas the points selected by EHVI fall in high-performing regions and may improve the model there.
 A campaign of exploration only has none of those points.
 For the second, NLPD on the synthetic problem varies widely between seeds, and a few compositions near the narrow peaks may account for much of that variation. As a result, the order of two neighbouring balances is less certain there than on the alloy problems.
 
