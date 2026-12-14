@@ -87,7 +87,7 @@ table("tab_search.tex", "tab:search",
       "Search for features of the campaign state that predict the effect of giving one point of a batch to exploration. For each outcome and each number "
       "of batches after the decision, the largest rank correlation of any candidate with the effect and the shuffled level, in each of the three groups "
       "of problems, and the number of candidates that are predictive in all three.",
-      ["Outcome", "After", "Generated, first half", "Generated, second half", "Named problems", "Candidates passing"], rows)
+      ["Outcome", "After", "Generated, first half", "Generated, second half", "Named problems", "Predictive candidates"], rows)
 
 # planted effects
 pl = pd.read_csv(REPO / "figures/testbed/secondary/search_plants.csv")
