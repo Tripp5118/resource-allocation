@@ -11,20 +11,15 @@
 \begin{figure}[htbp]
     \centering
     \includegraphics[height=0.82\textheight,width=\linewidth,keepaspectratio]{figures/fig3_design_space.png}
-    \caption{Ground-truth design and objective spaces of the three problems.
-             Panel a shows the training data and Pareto-optimal compositions of the refractory alloy problem in the septenary composition simplex.
-             Panel b shows the objective space of the refractory alloy problem as density against melting temperature for all compositions, with Pareto-optimal points marked.
-             Panel c shows the training data of the Fe-Co-Ni problem projected onto the Fe-Co-Ni ternary, with Pareto-optimal compositions marked.
-             Panels d to f show the objective space of the Fe-Co-Ni problem as pairwise projections of the three objectives, in which the Pareto front forms several separate clusters.
-             Panel g shows the design space of the synthetic problem as a projection of its five components, and panel h its two objectives, with the Pareto-optimal compositions marked.}
+    \caption{Design and objective spaces of the three problems, with Pareto-optimal compositions as stars. Plots a and b show the refractory alloy problem, c to f the Fe-Co-Ni problem with its three pairwise projections of the objectives, and g and h the synthetic problem. Design spaces are projections of the composition simplex, and points are coloured by their objective values. The Fe-Co-Ni front forms several separate clusters.}
     \label{fig:design-objectives}
 \end{figure}
 
 The ground truth models were evaluated on the design spaces of the refractory alloy problem and the Fe-Co-Ni problem. This gives the actual Pareto fronts that the strategies try to discover. Fig.~\ref{fig:design-objectives} shows the composition and objective spaces of the three problems.
 
-The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in panel a. This spatial concentration carries over directly into the objective space in panel b, where the Pareto front of density and melting temperature is smooth and nearly linear, with all optimal compositions grouped in a compact cluster.
+The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in plot a. This spatial concentration carries over directly into the objective space in plot b, where the Pareto front of density and melting temperature is smooth and nearly linear, with all optimal compositions grouped in a compact cluster.
 
-The training data of the Fe-Co-Ni problem, shown in panel c, is extensive along the binary edges of the ternary representation but becomes sparse in the interior. The Pareto-optimal points cluster along specific binary edges and within isolated regions of the ternary interior, with clear discontinuities between groups. Each of the three objective-space projections in panels d to f shows several separate clusters of Pareto-optimal points rather than a continuous front.
+The training data of the Fe-Co-Ni problem, shown in plot c, is extensive along the binary edges of the ternary representation but becomes sparse in the interior. The Pareto-optimal points cluster along specific binary edges and within isolated regions of the ternary interior, with clear discontinuities between groups. Each of the three objective-space projections in plots d to f shows several separate clusters of Pareto-optimal points rather than a continuous front.
 
 % para: 5.1-P1
 The synthetic problem is a test function of five components, each varied from 0 to 100\% in steps of 5\%, with two objectives that are both maximized (Fig.~\ref{fig:design-objectives}g and h). Its response is smooth, whereas the random forest ground truth models of the two alloy problems give a piecewise-constant response. Three narrow Gaussian peaks are added to both objectives, and each peak lies on the Pareto front. The standard deviation of a peak is 0.05 in units of composition fraction, which is just under the distance of 0.071 between neighbouring compositions of the composition grid. A model built from few points therefore misses the peaks. We include the synthetic problem for this reason, as a problem whose optima are difficult to discover.

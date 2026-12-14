@@ -40,7 +40,7 @@ The test $R^2$ of the two models ranges from 0.77 to 0.97 over their five object
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\linewidth]{figures/fig2_parity_plots.png}
-    \caption{Parity plots for the ground truth random forest regression models. Panels a to c show the Fe-Co-Ni problem with predicted versus measured values for $M_s$ in T with $R^2 = 0.97$, $\log H_c$ in $\log(\text{A/m})$ with $R^2 = 0.91$, and $\log H_V$ in $\log(\text{HV})$ with $R^2 = 0.77$. Panels d and e show the refractory alloy problem with predicted versus measured values for $T_m$ in K with $R^2 = 0.89$ and $\rho$ in g/cm$^3$ with $R^2 = 0.93$. The dashed line indicates perfect agreement.}
+    \caption{Parity plots for the ground truth random forest regression models. Plots a to c show the Fe-Co-Ni problem with predicted versus measured values for $M_s$ in T with $R^2 = 0.97$, $\log H_c$ in $\log(\text{A/m})$ with $R^2 = 0.91$, and $\log H_V$ in $\log(\text{HV})$ with $R^2 = 0.77$. Plots d and e show the refractory alloy problem with predicted versus measured values for $T_m$ in K with $R^2 = 0.89$ and $\rho$ in g/cm$^3$ with $R^2 = 0.93$. The dashed line indicates perfect agreement.}
     \label{fig:parity-plots}
 \end{figure}
 % -----------------------------------------------------------------------
@@ -123,22 +123,8 @@ Every campaign has a budget, which is spent on each evaluated composition, and a
 
 The other constraint is an element stock limit, which is a fixed mass of each element available for the whole campaign. That mass is the mean mass of the element in one 10 g sample, averaged over all compositions of the design space, times the 85 samples of a campaign. The less restrictive stock limit gives 25\% more. A composition is removed from the candidate pool when a batch of two samples of it would use more of an element than remains. A campaign ends when no more than two compositions remain in the candidate pool, so campaigns under a stock limit end early. They evaluate between 53 and 83 compositions under the element stock limit and between 67 and 85 under the less restrictive stock limit.
 
-Table~\ref{tab:experiments} lists the constraints under which each problem is run. The stock limits are applied without a cut. The initial-exploration schedule is run only without a constraint, and random allocation at 12\% exploration and the exploitation-first schedule are not run under the stock limits. The campaigns without a constraint and under each of the two cuts use different lists of 25 seeds, and those under the stock limits reuse the seeds of the campaigns without a constraint.
+Every problem is run without a constraint and under both element stock limits. The two alloy problems are also run under the budget cut and under the budget and time cut, which are not applied to the synthetic problem. The stock limits are applied without a cut. The initial-exploration schedule is run only without a constraint, and random allocation at 12\% exploration and the exploitation-first schedule are not run under the stock limits. The campaigns without a constraint and under each of the two cuts use different lists of 25 seeds, and those under the stock limits reuse the seeds of the campaigns without a constraint.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lccccc}
-\toprule
-Problem & No constraint & Budget cut & Budget and time cut & Element stock limit & Less restrictive stock limit \\
-\midrule
-Fe-Co-Ni problem         & yes & yes & yes & yes & yes \\
-Refractory alloy problem & yes & yes & yes & yes & yes \\
-Synthetic problem        & yes & no  & no  & yes & yes \\
-\bottomrule
-\end{tabular}
-\caption{Constraints under which each problem is run.}
-\label{tab:experiments}
-\end{table}
 
 \subsubsection{Outcome measures}
 

@@ -54,8 +54,7 @@ Do not open any other file unless your task names it.
 |---|---|
 | `fig:workflow`, `fig:parity-plots` | Methods figures kept from the submitted paper |
 | `fig:design-objectives`, `fig:design-synthetic` | Design and objective spaces of the alloy problems and of the synthetic problem |
-| `fig:balance`, `fig:placement`, `fig:adaptive`, `fig:predict` | Figures A, B, C and D of the plan |
-| `tab:experiments` | Methods table of which problem is run under which constraint |
+| `fig:balance`, `fig:placement`, `fig:adaptive`, `fig:adaptive-constraints`, `fig:predict` | Figures A, B, C and D of the plan |
 | `tab:outcomes` | Main-text table in the results: final hypervolume and NLPD of every strategy without a constraint (file `paper/drafts/supp/tab_main.tex`, which a results writer may read) |
 | `tab:outcomes-full`, `tab:steps`, `tab:adaptive-full`, `tab:agent-choices`, `tab:peaks`, `tab:features`, `tab:search`, `tab:detection`, `tab:truth-checks` | Appendix tables |
 | `fig:measured-imputed` | Appendix figure |

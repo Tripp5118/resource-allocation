@@ -1,22 +1,22 @@
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering\small
 \begin{tabular}{llccccccc}
 \hline
  & & \multicolumn{2}{c}{Fe-Co-Ni} & \multicolumn{2}{c}{Refractory alloy} & \multicolumn{3}{c}{Synthetic} \\
 Strategy & Balance (\%) & HV & NLPD & HV & NLPD & HV & NLPD & \shortstack{Avg. peaks\\discovered} \\
 \hline
-\multicolumn{9}{l}{\textit{Fixed balance, random placement}} \\
+\multicolumn{9}{l}{\textit{Fixed balances, random placement}} \\
 pure exploitation & 0 & $0.859$ & $0.84$ & $0.972$ & $0.41$ & $0.516$ & $20.92$ & 0.32 \\
 random allocation at 12\% & 12 & $0.857$ & $0.67$$^{*}$ & $0.969$ & $0.22$$^{*}$ & $0.582$ & $0.50$$^{*}$ & 0.64 \\
 random allocation at 25\% & 25 & $0.858$ & $0.62$$^{*}$ & $0.962$$^{*}$ & $0.13$$^{*}$ & $0.545$ & $0.89$$^{*}$ & 0.36 \\
 random allocation at 50\% & 50 & $0.849$ & $0.45$$^{*}$ & $0.948$$^{*}$ & $-0.02$$^{*}$ & $0.516$ & $0.43$$^{*}$ & 0.28 \\
 random allocation at 75\% & 75 & $0.827$$^{*}$ & $0.34$$^{*}$ & $0.916$$^{*}$ & $-0.09$$^{*}$ & $0.533$ & $0.24$$^{*}$ & 0.32 \\
 exploration only & 100 & $0.775$$^{*}$ & $0.38$$^{*}$ & $0.750$$^{*}$ & $-0.13$$^{*}$ & $0.489$ & $0.22$$^{*}$ & 0.20 \\
-\multicolumn{9}{l}{\textit{Fixed schedule}} \\
+\multicolumn{9}{l}{\textit{Fixed schedules}} \\
 initial-exploration schedule & 5 & $0.856$ & $0.73$$^{*}$ & $0.966$ & $0.32$$^{*}$ & $0.681$$^{*}$ & $1.41$$^{*}$ & 0.72 \\
 exploration-first schedule & 50 & $0.849$ & $0.53$$^{*}$ & $0.957$$^{*}$ & $-0.02$$^{*}$ & $0.553$ & $0.53$$^{*}$ & 0.44 \\
 exploitation-first schedule & 50 & $0.837$$^{*}$ & $0.48$$^{*}$ & $0.946$$^{*}$ & $-0.02$$^{*}$ & $0.523$ & $0.54$$^{*}$ & 0.40 \\
-\multicolumn{9}{l}{\textit{Adaptive strategy}} \\
+\multicolumn{9}{l}{\textit{Adaptive strategies}} \\
 rule-based strategy & 7--12 & $0.857$ & $0.77$ & $0.970$ & $0.26$$^{*}$ & $0.626$$^{*}$ & $0.50$$^{*}$ & 0.52 \\
 GP-Hedge & 4--7 & $0.851$ & $0.79$ & $0.972$ & $0.33$$^{*}$ & $0.604$$^{*}$ & $9.12$$^{*}$ & 0.36 \\
 LLM agent & 48--49 & $0.855$ & $0.52$$^{*}$ & $0.950$$^{*}$ & $-0.01$$^{*}$ & $0.557$ & $0.54$$^{*}$ & 0.32 \\

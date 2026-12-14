@@ -3,7 +3,7 @@
 % para: 5.4-P1
 The adaptive strategies choose the allocation of each batch from the campaign state, and their outcomes are close to those of fixed balances near their own.
 % num: adaptive
-The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration and the LLM agent gives close to 50\%, and each marker in Fig.~\ref{fig:adaptive}a to c lies along the curve of fixed balances near the balance its strategy chose.
+The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration and the LLM agent gives close to 50\%, and each marker in Fig.~\ref{fig:adaptive} lies along the curve of fixed balances near the balance its strategy chose.
 The rule-based strategy and GP-Hedge have higher mean final hypervolume than the fixed balances on the synthetic problem (Table~\ref{tab:outcomes}), but neither differs distinguishably from random allocation at 12\% exploration, the fixed balance nearest their own.
 
 % para: 5.4-P2
@@ -18,9 +18,13 @@ Its outcomes without a constraint accordingly follow those of random allocation 
 % para: 5.4-P3
 The budget cuts and the element stock limits are the cases we test that should most favour an adaptive strategy over a fixed balance, because both take effect during a campaign. A cut lowers the number of evaluations left, and a stock limit removes compositions from the candidate pool as elements run out.
 The adaptive strategies nevertheless remain close to the fixed balances under these constraints.
-Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}d to g).
+Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive-constraints}).
 With and without a constraint, choosing the allocation from the campaign state therefore gave no consistent gain in final hypervolume or NLPD over a nearby fixed balance.
 
 % caption: fig:adaptive
-\caption{Final hypervolume against NLPD for the adaptive strategies, with axes as in Fig.~\ref{fig:balance}. Coloured points joined by a line are the fixed balances. Panels a to c show the three problems without a constraint. Panels d to g show the two alloy problems under a budget cut and under the element stock limit, with the fixed balances without the constraint in grey. In every panel the adaptive strategies lie along a curve of fixed balances.}
+\caption{Final hypervolume against NLPD for the adaptive strategies without a constraint, with axes and fixed balances as in Fig.~\ref{fig:balance}. Each adaptive strategy lies along the curve of fixed balances, near the balance it chose.}
 \label{fig:adaptive}
+
+% caption: fig:adaptive-constraints
+\caption{Final hypervolume against NLPD for the adaptive strategies on the two alloy problems under a budget cut and under the element stock limit, with axes as in Fig.~\ref{fig:balance}. Coloured points are the fixed balances under the constraint, and grey points the fixed balances without it. Under a constraint the curve of fixed balances is lower, and the adaptive strategies still lie along it.}
+\label{fig:adaptive-constraints}

@@ -123,8 +123,8 @@ m.round(6).to_csv(REPO / "figures/v4/outcomes_table.csv")
 import numpy as np
 bal = pd.read_csv(REPO / "figures/v4/adaptive_table.csv", dtype={"level": str})
 bal = bal[bal.level == "none"].drop_duplicates(["problem", "strategy"]).set_index(["problem", "strategy"])
-GROUPS = [("Fixed balance, random placement", ["qEHVI", "Random-12pct-IVR", "Random-25pct-IVR", "Random-50pct-IVR", "Random-75pct-IVR", "IVR-only"]),
-          ("Fixed schedule", ["Seq-22", "Fixed-Mixed", "Exploit-First"]), ("Adaptive strategy", ["Rule-Based", "GP-Hedge", "Agentic-RA"])]
+GROUPS = [("Fixed balances, random placement", ["qEHVI", "Random-12pct-IVR", "Random-25pct-IVR", "Random-50pct-IVR", "Random-75pct-IVR", "IVR-only"]),
+          ("Fixed schedules", ["Seq-22", "Fixed-Mixed", "Exploit-First"]), ("Adaptive strategies", ["Rule-Based", "GP-Hedge", "Agentic-RA"])]
 PR = ["Magnets-MAIN", "MP-D_MAIN", "SYN-PEAKS_MAIN"]
 w = fm.set_index(["problem", "strategy", "seed"])
 
@@ -146,7 +146,7 @@ for title, ss in GROUPS:
             np.array([bal.loc[(p, s), "share"] for p in PR])))
         lines.append(" & ".join([S[s].replace("exploitation only", "pure exploitation"), b] + [cell(p, s, c, 3 if c == "HV" else 2) for p in PR for c in ("HV", "NLPD")] + [PEAKS[s]]))
 (OUT / "tab_main.tex").write_text(
-    "\\begin{table}[!htbp]\n\\centering\\small\n"
+    "\\begin{table}[H]\n\\centering\\small\n"
     "\\begin{tabular}{llccccccc}\n\\hline\n & & \\multicolumn{2}{c}{Fe-Co-Ni} & \\multicolumn{2}{c}{Refractory alloy} & \\multicolumn{3}{c}{Synthetic} \\\\\n"
     "Strategy & Balance (\\%) & HV & NLPD & HV & NLPD & HV & NLPD & \\shortstack{Avg. peaks\\\\discovered} \\\\\n\\hline\n" + " \\\\\n".join(lines) + " \\\\\n\\hline\n\\end{tabular}\n\\caption{Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. "
     "The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of pure exploitation on the same "
@@ -159,7 +159,7 @@ g = lambda out, key: re.search(rf"{out}\s+{re.escape(key)}\s+states\s+\d+: best 
 rows = [(lab, *(f"{float(v):.3f}" for out in ("HV", "NLPD") for v in g(out, key)))
         for key, lab in [("Magnets", "Fe-Co-Ni"), ("MP-D", "Refractory alloy"), ("SYN-PEAKS", "Synthetic")]]
 (OUT / "tab_gain.tex").write_text(
-    "\\begin{table}[!htbp]\n\\centering\\small\n\\begin{tabular}{lcccc}\n\\hline\n"
+    "\\begin{table}[H]\n\\centering\\small\n\\begin{tabular}{lcccc}\n\\hline\n"
     " & \\multicolumn{2}{c}{Final hypervolume} & \\multicolumn{2}{c}{NLPD (nats)} \\\\\n"
     "Problem & Best of three & By chance & Best of three & By chance \\\\\n\\hline\n"
     + " \\\\\n".join(" & ".join(r) for r in rows) + " \\\\\n\\hline\n\\end{tabular}\n"

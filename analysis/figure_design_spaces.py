@@ -28,11 +28,12 @@ v1.SYN_PF = pareto_mask(torch.as_tensor(v1.SYN_Y)).numpy()
 EXTRA = '''
     syn_v = _ngon_vertices(SYN_X.shape[1])
     syn_xlim, syn_ylim = _ngon_limits(SYN_X, syn_v)
-    syn_colors = _rhea_colors(SYN_Y[:, 0], -SYN_Y[:, 1], (SYN_Y[:, 0].min(), SYN_Y[:, 0].max()), (-SYN_Y[:, 1].max(), -SYN_Y[:, 1].min()))
+    syn_q = (np.argsort(np.argsort(SYN_Y[:, 0])) / (len(SYN_Y) - 1)).reshape(-1, 1)      # rank of objective 1, 0 to 1
+    syn_colors = np.clip(RHEA_LOW_COLOR + syn_q * (RHEA_HIGH_COLOR - RHEA_LOW_COLOR), 0.0, 1.0)
     syn_2d = SYN_X @ syn_v
     order = _luminance_order(syn_colors)
     _draw_ngon_frame(ax_g, syn_v, ["A", "B", "C", "D", "E"], syn_xlim, syn_ylim)
-    ax_g.scatter(syn_2d[order, 0], syn_2d[order, 1], c=syn_colors[order], s=2, alpha=0.35, linewidths=0, zorder=1)
+    ax_g.scatter(syn_2d[order, 0], syn_2d[order, 1], c=syn_colors[order], s=4, alpha=0.6, linewidths=0, zorder=1)
     ax_g.set_xlim(*syn_xlim); ax_g.set_ylim(*syn_ylim)
     ax_g.scatter(syn_2d[SYN_PF, 0], syn_2d[SYN_PF, 1], c=syn_colors[SYN_PF], s=40, marker="*", edgecolors="k", linewidths=0.3, zorder=4)
     ax_g.set_title(_panel_title("g", "Synthetic — design space\\n" f"($n_{{ds}}={len(SYN_X):,}$)"))

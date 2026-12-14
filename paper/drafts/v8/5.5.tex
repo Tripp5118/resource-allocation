@@ -23,6 +23,8 @@ The number of predictive features falls steeply two batches after the decision (
 No more than one feature is predictive of the effect on NLPD at any point.
 Two further checks support this result, one showing that the search recovers effects of known size added to the data and one repeating the test with an upper-confidence-bound explorer in place of IVR (Appendix~\ref{app:predict-how}).
 
+\input{supp/tab_gain}
+
 % para: 5.5-P4
 A single better decision would also have little to gain.
 After the campaigns have ended, we pick at each state the best of the three allocations played. We compare this pick with the best constant allocation, which is the single allocation with the best mean outcome on a problem when played at every state.
@@ -32,8 +34,6 @@ This pick ends higher in final hypervolume by 0.006, 0.002 and 0.022 on the Fe-C
 Repeats of one allocation from the same state differ only in their random numbers, and that spread alone would make the best of three repeats end higher by 0.012, 0.001 and 0.018, with a similar result for NLPD.
 On these problems and for these features, the campaign state therefore does not indicate which allocation of the next batch improves the end of the campaign.
 
-\input{supp/tab_gain}
-
 % caption: fig:predict
-\caption{Number of the 41,945 candidate features of the campaign state that are predictive of the effect of an allocation, against the number of batches after the decision. The axis is logarithmic with a position for zero. Thick lines compare one experiment given to IVR with none, and thin lines the other two comparisons between allocations. Thousands of features are predictive of the effect on hypervolume at the next batch, and almost none by the end of the campaign.}
+\caption{Number of the 41,945 candidate features of the campaign state that are predictive of the effect of an allocation, against the number of batches after the decision. The axis is logarithmic with a position for zero. Solid lines compare one experiment given to IVR with none, and dashed lines the other two comparisons between allocations. Thousands of features are predictive of the effect on hypervolume at the next batch, and almost none by the end of the campaign.}
 \label{fig:predict}

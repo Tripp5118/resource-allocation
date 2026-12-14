@@ -14,7 +14,8 @@ D = REPO / "paper/drafts"
 OUT = D / "full"
 PARTS = ["v8/introduction", "v8/methods", "v8/5.1", "v8/5.2", "v8/5.3", "v8/5.4", "v8/5.5", "v8/discussion", "v8/conclusion"]
 FIG = {"fig:balance": "fig_balance.pdf", "fig:placement": "fig_placement.pdf", "fig:adaptive": "fig_adaptive.pdf",
-       "fig:predict": "fig_predict.pdf"}
+       "fig:predict": "fig_predict.pdf", "fig:adaptive-constraints": "fig_adaptive_constraints.pdf"}
+WIDTH = {"fig:predict": "0.6"}
 PROMPT = REPO.parent / "resource-allocation-agent/prompts/agent_split.md"
 
 
@@ -23,16 +24,18 @@ def figures(tex):
     envs = {}
     def take(m):
         cap = re.sub(r"\\label\{[^}]*\}", "", m.group(2)).strip()
-        envs[m.group(1)] = (f"\\begin{{figure}}[!htbp]\n    \\centering\n    \\includegraphics[width={'0.65' if m.group(1) == 'fig:predict' else ''}\\linewidth]{{figures/{FIG[m.group(1)]}}}\n"
+        envs[m.group(1)] = (f"\\begin{{figure}}[H]\n    \\centering\n    \\includegraphics[width={WIDTH.get(m.group(1), '0.8')}\\linewidth]{{figures/{FIG[m.group(1)]}}}\n"
                             f"    {cap}\n    \\label{{{m.group(1)}}}\n\\end{{figure}}")
         return ""
     tex = re.sub(r"% caption: (\S+)\n((?:% num:.*\n)?\\caption\{.*?\}[ \t]*(?:\n\\label\{[^}]*\})?)[ \t]*(?=\n|$)", take, tex, flags=re.S)
     paras = tex.split("\n\n")
     for label, env in envs.items():
         k = next((i for i, p_ in enumerate(paras) if f"\\ref{{{label}}}" in p_), len(paras) - 1)
-        paras.insert(k + 1, env)
+        while k > 0 and paras[k - 1].lstrip().startswith(("\\begin{figure}", "\\begin{table}", "\\input")):
+            k -= 1
+        paras.insert(k, env)
     tex = "\n\n".join(paras)
-    tex = tex.replace("\\begin{figure}[htbp]", "\\begin{figure}[!htbp]").replace("\\begin{table}[h]", "\\begin{table}[!htbp]")
+    tex = tex.replace("\\begin{figure}[htbp]", "\\begin{figure}[!tbp]")
     return tex.replace("Fig.~\\ref{fig:ucb}", "Section~\\ref{app:ucb}").replace("Figure~\\ref{fig:ucb}", "Section~\\ref{app:ucb}")
 
 
@@ -50,7 +53,7 @@ def main():
 \usepackage{graphicx,amsmath,amssymb,booktabs,longtable,tabularx,multirow,makecell,xcolor,float,caption,subcaption,enumitem,listings,lineno}
 \usepackage[most]{tcolorbox}
 \usepackage{adjustbox}
-\captionsetup{font=small,labelfont=bf}
+\captionsetup{font=footnotesize,labelfont=bf}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 \newcommand{\etal}{\textit{et al}.}

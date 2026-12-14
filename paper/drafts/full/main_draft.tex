@@ -3,7 +3,7 @@
 \usepackage{graphicx,amsmath,amssymb,booktabs,longtable,tabularx,multirow,makecell,xcolor,float,caption,subcaption,enumitem,listings,lineno}
 \usepackage[most]{tcolorbox}
 \usepackage{adjustbox}
-\captionsetup{font=small,labelfont=bf}
+\captionsetup{font=footnotesize,labelfont=bf}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 \newcommand{\etal}{\textit{et al}.}
@@ -92,10 +92,10 @@ The framework manages train/test splitting at 80/20 and standardizes inputs to z
 The selected hyperparameters of each model, the complete ARMOTE-MO algorithm and the full hyperparameter search spaces are given in Appendix~\ref{app:armote}.
 
 The test $R^2$ of the two models ranges from 0.77 to 0.97 over their five objectives (Fig.~\ref{fig:parity-plots}). Test $R^2$ values for the Fe-Co-Ni problem were 0.97 for $M_s$, 0.91 for $\log H_c$, and 0.77 for $\log H_V$. For the refractory alloy problem, they were 0.89 for $T_m$ and 0.93 for $\rho$. The lower $\log H_V$ accuracy reflects the greater scatter in hardness measurements across the dopant composition space, though the model captures the broad trends sufficient for comparative strategy evaluation. The slightly lower $T_m$ accuracy reflects the difficulty of predicting melting temperature across a wide compositional range. Further checks of the Fe-Co-Ni ground truth model on held-out compositions are reported in \ref{app:truth_datasets}. Prior to their use as inputs to the surrogate model (Section~\ref{sec:gp}), all model outputs are standardized to improve numerical conditioning. Standardization statistics, which are the per-objective mean and standard deviation, are estimated from 100 compositions sampled via quasi-random Sobol sequences from the enumerated design space and held fixed across all strategies and random seeds, ensuring that hypervolume values and the length scales of the surrogate model remain numerically consistent throughout the comparative study.
-\begin{figure}[!htbp]
+\begin{figure}[!tbp]
     \centering
     \includegraphics[width=0.8\linewidth]{figures/fig2_parity_plots.png}
-    \caption{Parity plots for the ground truth random forest regression models. Panels a to c show the Fe-Co-Ni problem with predicted versus measured values for $M_s$ in T with $R^2 = 0.97$, $\log H_c$ in $\log(\text{A/m})$ with $R^2 = 0.91$, and $\log H_V$ in $\log(\text{HV})$ with $R^2 = 0.77$. Panels d and e show the refractory alloy problem with predicted versus measured values for $T_m$ in K with $R^2 = 0.89$ and $\rho$ in g/cm$^3$ with $R^2 = 0.93$. The dashed line indicates perfect agreement.}
+    \caption{Parity plots for the ground truth random forest regression models. Plots a to c show the Fe-Co-Ni problem with predicted versus measured values for $M_s$ in T with $R^2 = 0.97$, $\log H_c$ in $\log(\text{A/m})$ with $R^2 = 0.91$, and $\log H_V$ in $\log(\text{HV})$ with $R^2 = 0.77$. Plots d and e show the refractory alloy problem with predicted versus measured values for $T_m$ in K with $R^2 = 0.89$ and $\rho$ in g/cm$^3$ with $R^2 = 0.93$. The dashed line indicates perfect agreement.}
     \label{fig:parity-plots}
 \end{figure}
 % -----------------------------------------------------------------------
@@ -178,24 +178,8 @@ Every campaign has a budget, which is spent on each evaluated composition, and a
 
 The other constraint is an element stock limit, which is a fixed mass of each element available for the whole campaign. That mass is the mean mass of the element in one 10 g sample, averaged over all compositions of the design space, times the 85 samples of a campaign. The less restrictive stock limit gives 25\% more. A composition is removed from the candidate pool when a batch of two samples of it would use more of an element than remains. A campaign ends when no more than two compositions remain in the candidate pool, so campaigns under a stock limit end early. They evaluate between 53 and 83 compositions under the element stock limit and between 67 and 85 under the less restrictive stock limit.
 
-Table~\ref{tab:experiments} lists the constraints under which each problem is run. The stock limits are applied without a cut. The initial-exploration schedule is run only without a constraint, and random allocation at 12\% exploration and the exploitation-first schedule are not run under the stock limits. The campaigns without a constraint and under each of the two cuts use different lists of 25 seeds, and those under the stock limits reuse the seeds of the campaigns without a constraint.
+Every problem is run without a constraint and under both element stock limits. The two alloy problems are also run under the budget cut and under the budget and time cut, which are not applied to the synthetic problem. The stock limits are applied without a cut. The initial-exploration schedule is run only without a constraint, and random allocation at 12\% exploration and the exploitation-first schedule are not run under the stock limits. The campaigns without a constraint and under each of the two cuts use different lists of 25 seeds, and those under the stock limits reuse the seeds of the campaigns without a constraint.
 
-\begin{table}[!htbp]
-\centering
-\begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{lccccc}
-\toprule
-Problem & No constraint & Budget cut & Budget and time cut & Element stock limit & Less restrictive stock limit \\
-\midrule
-Fe-Co-Ni problem         & yes & yes & yes & yes & yes \\
-Refractory alloy problem & yes & yes & yes & yes & yes \\
-Synthetic problem        & yes & no  & no  & yes & yes \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\caption{Constraints under which each problem is run.}
-\label{tab:experiments}
-\end{table}
 
 \subsubsection{Outcome measures}
 
@@ -225,23 +209,18 @@ A difference between two strategies is the mean over the 25 seeds of the differe
 \label{sec:ground-truth-objectives}
 % ---------------------------------------------------------------------------
 
-\begin{figure}[!htbp]
+\begin{figure}[!tbp]
     \centering
     \includegraphics[height=0.82\textheight,width=\linewidth,keepaspectratio]{figures/fig3_design_space.png}
-    \caption{Ground-truth design and objective spaces of the three problems.
-             Panel a shows the training data and Pareto-optimal compositions of the refractory alloy problem in the septenary composition simplex.
-             Panel b shows the objective space of the refractory alloy problem as density against melting temperature for all compositions, with Pareto-optimal points marked.
-             Panel c shows the training data of the Fe-Co-Ni problem projected onto the Fe-Co-Ni ternary, with Pareto-optimal compositions marked.
-             Panels d to f show the objective space of the Fe-Co-Ni problem as pairwise projections of the three objectives, in which the Pareto front forms several separate clusters.
-             Panel g shows the design space of the synthetic problem as a projection of its five components, and panel h its two objectives, with the Pareto-optimal compositions marked.}
+    \caption{Design and objective spaces of the three problems, with Pareto-optimal compositions as stars. Plots a and b show the refractory alloy problem, c to f the Fe-Co-Ni problem with its three pairwise projections of the objectives, and g and h the synthetic problem. Design spaces are projections of the composition simplex, and points are coloured by their objective values. The Fe-Co-Ni front forms several separate clusters.}
     \label{fig:design-objectives}
 \end{figure}
 
 The ground truth models were evaluated on the design spaces of the refractory alloy problem and the Fe-Co-Ni problem. This gives the actual Pareto fronts that the strategies try to discover. Fig.~\ref{fig:design-objectives} shows the composition and objective spaces of the three problems.
 
-The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in panel a. This spatial concentration carries over directly into the objective space in panel b, where the Pareto front of density and melting temperature is smooth and nearly linear, with all optimal compositions grouped in a compact cluster.
+The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in plot a. This spatial concentration carries over directly into the objective space in plot b, where the Pareto front of density and melting temperature is smooth and nearly linear, with all optimal compositions grouped in a compact cluster.
 
-The training data of the Fe-Co-Ni problem, shown in panel c, is extensive along the binary edges of the ternary representation but becomes sparse in the interior. The Pareto-optimal points cluster along specific binary edges and within isolated regions of the ternary interior, with clear discontinuities between groups. Each of the three objective-space projections in panels d to f shows several separate clusters of Pareto-optimal points rather than a continuous front.
+The training data of the Fe-Co-Ni problem, shown in plot c, is extensive along the binary edges of the ternary representation but becomes sparse in the interior. The Pareto-optimal points cluster along specific binary edges and within isolated regions of the ternary interior, with clear discontinuities between groups. Each of the three objective-space projections in plots d to f shows several separate clusters of Pareto-optimal points rather than a continuous front.
 
 % para: 5.1-P1
 The synthetic problem is a test function of five components, each varied from 0 to 100\% in steps of 5\%, with two objectives that are both maximized (Fig.~\ref{fig:design-objectives}g and h). Its response is smooth, whereas the random forest ground truth models of the two alloy problems give a piecewise-constant response. Three narrow Gaussian peaks are added to both objectives, and each peak lies on the Pareto front. The standard deviation of a peak is 0.05 in units of composition fraction, which is just under the distance of 0.071 between neighbouring compositions of the composition grid. A model built from few points therefore misses the peaks. We include the synthetic problem for this reason, as a problem whose optima are difficult to discover.
@@ -251,21 +230,14 @@ The synthetic problem is a test function of five components, each varied from 0 
 % ===== v8/5.2
 \subsection{Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}
 
-% para: 5.2-P1
-Any amount of exploration gives a more accurate surrogate model than exploitation only on all three problems, with a lower NLPD at every balance from 12\% to 100\% exploration (Table~\ref{tab:outcomes}).
-% num: balance
-On the Fe-Co-Ni problem NLPD falls from 0.84 at 0\% to 0.45 at 50\%, and on both alloy problems most of the fall seen over the whole range of balances has taken place by 50\%.
-% num: balance
-The change is largest on the synthetic problem, where exploitation only ends with an NLPD near 21 and every other balance ends below 1 (Fig.~\ref{fig:balance}c).
-
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/fig_balance.pdf}
-    \caption{Final hypervolume against NLPD for the six balances, one panel per problem. Points are means over 25 seeds with standard-error bars, labelled with the percentage of exploration. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems, accuracy improves for little hypervolume up to a balance of 25\%, and the largest loss of hypervolume is between 75\% and 100\%. On the synthetic problem, exploitation only leaves the least accurate model.}
+    \includegraphics[width=0.8\linewidth]{figures/fig_balance.pdf}
+    \caption{Final hypervolume against NLPD for the six balances. Points are means over 25 seeds with standard-error bars, coloured and labelled by the percentage of exploration. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems, accuracy improves for little hypervolume up to a balance of 25\%, and the largest loss of hypervolume is between 75\% and 100\%. On the synthetic problem, exploitation only leaves the least accurate model.}
     \label{fig:balance}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llccccccc}
@@ -273,18 +245,18 @@ The change is largest on the synthetic problem, where exploitation only ends wit
  & & \multicolumn{2}{c}{Fe-Co-Ni} & \multicolumn{2}{c}{Refractory alloy} & \multicolumn{3}{c}{Synthetic} \\
 Strategy & Balance (\%) & HV & NLPD & HV & NLPD & HV & NLPD & \shortstack{Avg. peaks\\discovered} \\
 \hline
-\multicolumn{9}{l}{\textit{Fixed balance, random placement}} \\
+\multicolumn{9}{l}{\textit{Fixed balances, random placement}} \\
 pure exploitation & 0 & $0.859$ & $0.84$ & $0.972$ & $0.41$ & $0.516$ & $20.92$ & 0.32 \\
 random allocation at 12\% & 12 & $0.857$ & $0.67$$^{*}$ & $0.969$ & $0.22$$^{*}$ & $0.582$ & $0.50$$^{*}$ & 0.64 \\
 random allocation at 25\% & 25 & $0.858$ & $0.62$$^{*}$ & $0.962$$^{*}$ & $0.13$$^{*}$ & $0.545$ & $0.89$$^{*}$ & 0.36 \\
 random allocation at 50\% & 50 & $0.849$ & $0.45$$^{*}$ & $0.948$$^{*}$ & $-0.02$$^{*}$ & $0.516$ & $0.43$$^{*}$ & 0.28 \\
 random allocation at 75\% & 75 & $0.827$$^{*}$ & $0.34$$^{*}$ & $0.916$$^{*}$ & $-0.09$$^{*}$ & $0.533$ & $0.24$$^{*}$ & 0.32 \\
 exploration only & 100 & $0.775$$^{*}$ & $0.38$$^{*}$ & $0.750$$^{*}$ & $-0.13$$^{*}$ & $0.489$ & $0.22$$^{*}$ & 0.20 \\
-\multicolumn{9}{l}{\textit{Fixed schedule}} \\
+\multicolumn{9}{l}{\textit{Fixed schedules}} \\
 initial-exploration schedule & 5 & $0.856$ & $0.73$$^{*}$ & $0.966$ & $0.32$$^{*}$ & $0.681$$^{*}$ & $1.41$$^{*}$ & 0.72 \\
 exploration-first schedule & 50 & $0.849$ & $0.53$$^{*}$ & $0.957$$^{*}$ & $-0.02$$^{*}$ & $0.553$ & $0.53$$^{*}$ & 0.44 \\
 exploitation-first schedule & 50 & $0.837$$^{*}$ & $0.48$$^{*}$ & $0.946$$^{*}$ & $-0.02$$^{*}$ & $0.523$ & $0.54$$^{*}$ & 0.40 \\
-\multicolumn{9}{l}{\textit{Adaptive strategy}} \\
+\multicolumn{9}{l}{\textit{Adaptive strategies}} \\
 rule-based strategy & 7--12 & $0.857$ & $0.77$ & $0.970$ & $0.26$$^{*}$ & $0.626$$^{*}$ & $0.50$$^{*}$ & 0.52 \\
 GP-Hedge & 4--7 & $0.851$ & $0.79$ & $0.972$ & $0.33$$^{*}$ & $0.604$$^{*}$ & $9.12$$^{*}$ & 0.36 \\
 LLM agent & 48--49 & $0.855$ & $0.52$$^{*}$ & $0.950$$^{*}$ & $-0.01$$^{*}$ & $0.557$ & $0.54$$^{*}$ & 0.32 \\
@@ -294,6 +266,13 @@ LLM agent & 48--49 & $0.855$ & $0.52$$^{*}$ & $0.950$$^{*}$ & $-0.01$$^{*}$ & $0
 \caption{Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of pure exploitation on the same problem. The last column is the mean number of the three narrow peaks of the synthetic problem evaluated in a campaign. Standard errors are in Table~\ref{tab:outcomes-full}.}\label{tab:outcomes}
 \end{table}
 
+
+% para: 5.2-P1
+Any amount of exploration gives a more accurate surrogate model than exploitation only on all three problems, with a lower NLPD at every balance from 12\% to 100\% exploration (Table~\ref{tab:outcomes}).
+% num: balance
+On the Fe-Co-Ni problem NLPD falls from 0.84 at 0\% to 0.45 at 50\%, and on both alloy problems most of the fall seen over the whole range of balances has taken place by 50\%.
+% num: balance
+The change is largest on the synthetic problem, where exploitation only ends with an NLPD near 21 and every other balance ends below 1 (Fig.~\ref{fig:balance}c).
 
 % para: 5.2-P2
 The effect of exploration on final hypervolume differs between the problems (Fig.~\ref{fig:balance}).
@@ -314,6 +293,13 @@ The campaigns compared so far place their exploratory experiments at random thro
 % ===== v8/5.3
 \subsection{Effect of the placement of exploration and exploitation within a campaign}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/fig_placement.pdf}
+    \caption{Hypervolume against iteration, one column per problem. The top row, at a balance of 50\% exploration, shows the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Lines are means over 25 seeds with standard-error bands. On the alloy problems the lines separate mid-campaign and meet at the end, and the initial-exploration line ends highest on the synthetic problem.}
+    \label{fig:placement}
+\end{figure}
+
 % para: 5.3-P1
 % num: steps
 Placing the exploratory experiments at the start or the end of a campaign instead of at random, at an unchanged balance, shifts when hypervolume is gained on the two alloy problems and alters their final hypervolume by about 0.01 at most.
@@ -323,13 +309,6 @@ The three lie about as close together on the Fe-Co-Ni problem.
 % num: initial
 The timing is affected more than the final value. The exploration-first schedule gains its hypervolume later (Fig.~\ref{fig:placement}a, b and c), and its mean hypervolume over the campaign on the refractory alloy problem is 0.764 against 0.825 for random allocation at 50\% exploration.
 A much shorter period of early exploration has a similarly small effect on these two problems, since the initial-exploration schedule ends indistinguishable from exploitation only in final hypervolume on both.
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig_placement.pdf}
-    \caption{Hypervolume against iteration, one column per problem. The top row, at a balance of 50\% exploration, shows the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Lines are means over 25 seeds with standard-error bands. On the alloy problems the lines separate mid-campaign and meet at the end, and the initial-exploration line ends highest on the synthetic problem.}
-    \label{fig:placement}
-\end{figure}
 
 % para: 5.3-P2
 % num: initial
@@ -351,18 +330,18 @@ The same early exploration also leaves a more accurate surrogate model. The init
 % ===== v8/5.4
 \subsection{Performance of the adaptive strategies}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/fig_adaptive.pdf}
+    \caption{Final hypervolume against NLPD for the adaptive strategies without a constraint, with axes and fixed balances as in Fig.~\ref{fig:balance}. Each adaptive strategy lies along the curve of fixed balances, near the balance it chose.}
+    \label{fig:adaptive}
+\end{figure}
+
 % para: 5.4-P1
 The adaptive strategies choose the allocation of each batch from the campaign state, and their outcomes are close to those of fixed balances near their own.
 % num: adaptive
-The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration and the LLM agent gives close to 50\%, and each marker in Fig.~\ref{fig:adaptive}a to c lies along the curve of fixed balances near the balance its strategy chose.
+The rule-based strategy and GP-Hedge give between 4\% and 12\% of their points to exploration and the LLM agent gives close to 50\%, and each marker in Fig.~\ref{fig:adaptive} lies along the curve of fixed balances near the balance its strategy chose.
 The rule-based strategy and GP-Hedge have higher mean final hypervolume than the fixed balances on the synthetic problem (Table~\ref{tab:outcomes}), but neither differs distinguishably from random allocation at 12\% exploration, the fixed balance nearest their own.
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig_adaptive.pdf}
-    \caption{Final hypervolume against NLPD for the adaptive strategies, with axes as in Fig.~\ref{fig:balance}. Coloured points joined by a line are the fixed balances. Panels a to c show the three problems without a constraint. Panels d to g show the two alloy problems under a budget cut and under the element stock limit, with the fixed balances without the constraint in grey. In every panel the adaptive strategies lie along a curve of fixed balances.}
-    \label{fig:adaptive}
-\end{figure}
 
 % para: 5.4-P2
 The LLM agent is the only adaptive strategy with a balance near 50\%, and it behaves much like a fixed balance of 50\% exploration held through the whole campaign.
@@ -373,11 +352,20 @@ In every quarter of a campaign without a constraint, the percentage of explorati
 % num: adaptive
 Its outcomes without a constraint accordingly follow those of random allocation at 50\% exploration. On the Fe-Co-Ni problem, for example, the agent ends at a final hypervolume of 0.855 against 0.849 (Table~\ref{tab:outcomes}). Neither final hypervolume nor NLPD is distinguishable between the two on any of the three problems.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/fig_adaptive_constraints.pdf}
+    \caption{Final hypervolume against NLPD for the adaptive strategies on the two alloy problems under a budget cut and under the element stock limit, with axes as in Fig.~\ref{fig:balance}. Coloured points are the fixed balances under the constraint, and grey points the fixed balances without it. Under a constraint the curve of fixed balances is lower, and the adaptive strategies still lie along it.}
+    \label{fig:adaptive-constraints}
+\end{figure}
+
 % para: 5.4-P3
 The budget cuts and the element stock limits are the cases we test that should most favour an adaptive strategy over a fixed balance, because both take effect during a campaign. A cut lowers the number of evaluations left, and a stock limit removes compositions from the candidate pool as elements run out.
 The adaptive strategies nevertheless remain close to the fixed balances under these constraints.
-Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}d to g).
+Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive-constraints}).
 With and without a constraint, choosing the allocation from the campaign state therefore gave no consistent gain in final hypervolume or NLPD over a nearby fixed balance.
+
+
 
 
 
@@ -396,17 +384,17 @@ To describe a campaign state we compute 114 quantities from the evaluated points
 Together with their histories and their pairwise combinations these give 41,945 candidate features.
 We call a feature predictive when its correlation with the effect of an allocation is stronger than any that the same search finds after the effects are shuffled among the states, in each half of the generated problems and in our three problems (Appendix~\ref{app:predict-how}).
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figures/fig_predict.pdf}
+    \caption{Number of the 41,945 candidate features of the campaign state that are predictive of the effect of an allocation, against the number of batches after the decision. The axis is logarithmic with a position for zero. Solid lines compare one experiment given to IVR with none, and dashed lines the other two comparisons between allocations. Thousands of features are predictive of the effect on hypervolume at the next batch, and almost none by the end of the campaign.}
+    \label{fig:predict}
+\end{figure}
+
 % para: 5.5-P2
 For the next batch, the campaign state is weakly predictive of the effect on hypervolume (Fig.~\ref{fig:predict}).
 % num: state
 Where EHVI expects a larger gain, giving one experiment to IVR loses more hypervolume, with a rank correlation of about $-0.5$ on generated problems held out from the search and between $-0.16$ and $-0.31$ on our three problems.
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.65\linewidth]{figures/fig_predict.pdf}
-    \caption{Number of the 41,945 candidate features of the campaign state that are predictive of the effect of an allocation, against the number of batches after the decision. The axis is logarithmic with a position for zero. Thick lines compare one experiment given to IVR with none, and thin lines the other two comparisons between allocations. Thousands of features are predictive of the effect on hypervolume at the next batch, and almost none by the end of the campaign.}
-    \label{fig:predict}
-\end{figure}
 
 % para: 5.5-P3
 This predictability does not last.
@@ -415,16 +403,7 @@ The number of predictive features falls steeply two batches after the decision (
 No more than one feature is predictive of the effect on NLPD at any point.
 Two further checks support this result, one showing that the search recovers effects of known size added to the data and one repeating the test with an upper-confidence-bound explorer in place of IVR (Appendix~\ref{app:predict-how}).
 
-% para: 5.5-P4
-A single better decision would also have little to gain.
-After the campaigns have ended, we pick at each state the best of the three allocations played. We compare this pick with the best constant allocation, which is the single allocation with the best mean outcome on a problem when played at every state.
-% num: steps
-This pick ends higher in final hypervolume by 0.006, 0.002 and 0.022 on the Fe-Co-Ni, refractory alloy and synthetic problems (Table~\ref{tab:gain}).
-% num: steps
-Repeats of one allocation from the same state differ only in their random numbers, and that spread alone would make the best of three repeats end higher by 0.012, 0.001 and 0.018, with a similar result for NLPD.
-On these problems and for these features, the campaign state therefore does not indicate which allocation of the next batch improves the end of the campaign.
-
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lcccc}
@@ -441,6 +420,15 @@ Synthetic & 0.022 & 0.018 & 0.102 & 0.147 \\
 \caption{Gain of choosing, after the campaigns have ended, the best of the three allocations played at each campaign state over the best constant allocation. By chance is the gain that the best of three repeats of one allocation would show from the spread between repeats alone.}\label{tab:gain}
 \end{table}
 
+
+% para: 5.5-P4
+A single better decision would also have little to gain.
+After the campaigns have ended, we pick at each state the best of the three allocations played. We compare this pick with the best constant allocation, which is the single allocation with the best mean outcome on a problem when played at every state.
+% num: steps
+This pick ends higher in final hypervolume by 0.006, 0.002 and 0.022 on the Fe-Co-Ni, refractory alloy and synthetic problems (Table~\ref{tab:gain}).
+% num: steps
+Repeats of one allocation from the same state differ only in their random numbers, and that spread alone would make the best of three repeats end higher by 0.012, 0.001 and 0.018, with a similar result for NLPD.
+On these problems and for these features, the campaign state therefore does not indicate which allocation of the next batch improves the end of the campaign.
 
 
 
@@ -495,7 +483,7 @@ The alloy problems have no such narrow optima, and we observed no point in their
 In our view, the competition on the alloy problems and the single case of cooperation on the synthetic problem may explain why the adaptive strategies gained so little over a fixed balance.
 If exploration exchanges one outcome for the other throughout a campaign, and no point of the campaign differs from the rest, then an adaptive strategy has no better decision available to it than a fixed balance.
 The only point that we found to differ was the start of a campaign on the synthetic problem, and a fixed schedule covers it without reading the campaign state.
-Consistent with this, the adaptive strategies performed like fixed balances near their own in final hypervolume and NLPD in all but a few of the comparisons (Fig.~\ref{fig:adaptive}a to c).
+Consistent with this, the adaptive strategies performed like fixed balances near their own in final hypervolume and NLPD in all but a few of the comparisons (Fig.~\ref{fig:adaptive}).
 The LLM agent is the clearest example. It was asked to weigh both outcomes and was given no rule for doing so.
 % num: steps
 It gave one experiment to each acquisition function in 86.5\% of its decisions and kept its balance near 50\% in every quarter of a campaign, which is in practice a fixed balance.
