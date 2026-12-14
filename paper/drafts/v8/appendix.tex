@@ -122,7 +122,7 @@ The ground truth model of the Fe-Co-Ni problem is evaluated in Algorithm~\ref{al
 The data contain the same composition under several processing conditions, so a random split can place rows of one composition on both sides of the split.
 In addition, some of the property values are imputed and not measured (Fig.~\ref{fig:measured-imputed}).
 For each property we therefore train a separate random forest, with the settings of the ground truth model, on the rows where that property is measured.
-We evaluate each of these forests with the random split and with a cross-validation of five folds in which all rows of a composition are kept in the same fold (Table~\ref{tab:truth-checks}).
+We evaluate each of these forests with the random split and with a cross-validation of five folds in which all rows of a composition are kept in the same fold (Table~\ref{tab:truth-checks} and Fig.~\ref{fig:truth-overlap}).
 % num: truth
 With compositions kept together, the coefficient of determination ($R^2$) of saturation magnetization is 0.95 against 0.96 in the random split, and $R^2$ of coercivity falls from 0.87 to 0.47.
 For hardness $R^2$ is negative, so for compositions it has not seen the forest predicts hardness no better than a constant does.
@@ -148,6 +148,14 @@ hardness, logarithm      & 175 & 91  & 74\% & 0.77 & $-0.26$ \\
 \caption{Held-out checks of the Fe-Co-Ni ground truth model. For each property a random forest is trained on the rows where the property is measured. Shared test rows is the percentage of test rows in the random split whose composition is also in the training set. The last two columns give $R^2$ on the test rows of the random split and $R^2$ from a cross-validation with five folds in which all rows of a composition are kept in the same fold. A ground truth built from these three models has 289 compositions on its Pareto front, and the ground truth model used in this article has 1{,}120.}
 \label{tab:truth-checks}
 \end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_truth_overlap.pdf}
+\caption{Composition overlap in the data behind the Fe-Co-Ni ground truth model. Plot a shows, for each property, the percentage of test rows of the random split whose composition is also in the training set. Plot b shows $R^2$ with the random split and with all rows of a composition kept together.}
+\label{fig:truth-overlap}
+\end{figure}
+
 
 % ===========================================================================
 \section{Instructions given to the LLM agent}

@@ -63,3 +63,5 @@ A possible explanation is that later batches compensate for an earlier choice, b
 The gain available from a single better decision is correspondingly small, about the size that repeats of the same allocation produce by chance (Table~\ref{tab:gain}).
 Taken with the outcomes above, this suggests that a small fixed amount of exploration is a sound choice for a campaign on problems like ours. A balance of 12\% here gave a more accurate model with no distinguishable loss of final hypervolume on any of the three problems.
 Where optima may be difficult to discover, a short period of exploration at the start is worth trying as well. We found no case in which an adaptive strategy would be the better choice.
+The ground truth models of the two alloy problems are random forests, so their response is piecewise constant, which a Gaussian process with a smooth kernel represents imperfectly.
+The synthetic problem has a smooth response and gave the same result for the adaptive strategies, which suggests that this property of the alloy problems does not drive our conclusions.
