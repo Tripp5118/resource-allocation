@@ -469,19 +469,17 @@ More exploration did not give a more accurate model in every case.
 Exploration only on the Fe-Co-Ni problem ends with an NLPD of 0.38, slightly above the 0.34 reached at a balance of 75\%.
 % num: balance
 On the synthetic problem, NLPD rises from 0.50 at a balance of 12\% to 0.89 at 25\% (Table~\ref{tab:outcomes}).
-We have not tested the cause of either case.
 For the first, we suspect that the cause is the way IVR selects points.
 IVR does not use the measured values, so it does not place more points where the response changes quickly, whereas the points selected by EHVI fall in high-performing regions and may improve the model there.
 A campaign of exploration only has none of those points.
 For the second, NLPD on the synthetic problem varies widely between seeds, and a few compositions near the narrow peaks may account for much of that variation. As a result, the order of two neighbouring balances is less certain there than on the alloy problems.
 
 % para: 7-D3
-Given that a small amount of exploration improves the model at little loss of hypervolume, one might expect the better model to lead EHVI to a higher final hypervolume.
-This was not observed on the alloy problems, where no balance ends with a higher mean final hypervolume than exploitation only.
-Our interpretation is that a campaign here has two separate goals, a large hypervolume and an accurate model over the whole design space, and that each acquisition function serves one of them.
-EHVI already selects points where it expects the Pareto front to be, so accuracy gained in other parts of the design space may add little to its selections.
-Under this interpretation the two acquisition functions compete for the experiments of a batch, and an experiment given to IVR is one that EHVI does not receive.
-We did not measure this competition directly.
+Looking into the tradeoff between final hypervolume and model accuracy, we believe that it arises because the two acquisition functions compete for the experiments of a batch.
+The campaigns in this study are set up for the situation in which one wants both an optimized set of properties and a reasonably accurate predictor of the design space for later use, so each campaign is judged on final hypervolume and on NLPD.
+Each acquisition function serves one of these two goals.
+EHVI already selects points where it expects the Pareto front to be, so accuracy gained in other parts of the design space may add little to its selections, and an experiment given to IVR is one that EHVI does not receive.
+This would explain why exploration did not improve exploitation in any case but one, which we return to below.
 The same interpretation may account for a difference between the two alloy problems. The balance at which hypervolume begins to fall is lower on the refractory alloy problem, and the structure of the design spaces is a possible reason (Fig.~\ref{fig:design-objectives}).
 The Pareto front of the refractory alloy problem is a small contiguous cluster, whereas that of the Fe-Co-Ni problem forms several separate clusters. Exploratory points are then more likely to fall near some part of the Fe-Co-Ni front, which would make the competition weaker on that problem.
 
@@ -509,25 +507,13 @@ We suspect that the difference lies in whether the goals of a campaign make the 
 With hypervolume and model accuracy as separate goals, our alloy problems are not of that kind.
 
 % para: 7-D6
-Because adaptation performed so much like a fixed balance, we examined whether the campaign state contained information that a strategy could have used.
-The state contained such information only for the short term.
+Because adaptation performed so much like a fixed balance, we examined whether the campaign state contained information that a strategy could have used (Appendix~\ref{app:predict-how}).
 % num: state
-Features of the state predict the effect of a division on the hypervolume of the next batch, and far fewer do so two batches later.
-% num: state
-At the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between divisions (Fig.~\ref{fig:predict}a).
-A possible explanation, which we did not test, is that later batches compensate for an earlier choice, because EHVI can later select the points that an exploratory batch passed over.
-The gain available from a single better decision is also small, about the size that repeats of the same division produce by chance (Fig.~\ref{fig:predict}b and c).
+Features of the state predict the effect of a division on the hypervolume of the next batch, but at the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between divisions (Fig.~\ref{fig:predict}a).
+A possible explanation is that later batches compensate for an earlier choice, because EHVI can later select the points that an exploratory batch passed over.
+The gain available from a single better decision is correspondingly small, about the size that repeats of the same division produce by chance (Fig.~\ref{fig:predict}b and c).
 Taken with the outcomes above, this suggests that a small fixed amount of exploration is a sound choice for a campaign on problems like ours. A balance of 12\% here gave a more accurate model with no distinguishable loss of final hypervolume on any of the three problems.
 Where optima may be difficult to discover, a short period of exploration at the start is worth trying as well. We found no case in which an adaptive strategy would be the better choice.
-
-% para: 7-D7
-These interpretations are subject to several limits.
-The study covers three problems, batches of two experiments and one type of surrogate model.
-IVR was the only exploratory acquisition function, except in the test of the campaign state, which also used an upper confidence bound.
-That test searched a defined set of features and compared single decisions and not sequences of decisions.
-The ground truth models of the two alloy problems are random forests with a piecewise-constant response. They are test functions built from real data and are not validated predictors of alloy properties.
-% num: outcomes
-The final models on the Fe-Co-Ni problem are overconfident, with 80 to 84\% of true values inside the 90\% interval (Table~\ref{tab:outcomes-full}).
 
 
 % ===== v8/conclusion

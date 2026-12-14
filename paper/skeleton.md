@@ -379,7 +379,7 @@ bottom row. `fig:adaptive`: a to c the three problems without a constraint, d th
 quarter, e to h the bottom row. `fig:predict`: a the count of passing features, b the gain in final
 hypervolume, c the gain in NLPD. Write "Fig.~\ref{fig:placement}a--c".
 
-### Discussion, limit 1,400 words, seven paragraphs
+### Discussion, limit 1,400 words, six paragraphs
 
 Voice: the authors talking the reader through it, "The first effect we observe across the problems is ...".
 Each paragraph opens by linking to what the reader now holds. No values restated beyond the few named below.
@@ -432,12 +432,7 @@ Claims are soft where marked "theory".
   running a campaign: a small fixed amount of exploration, 12% here, gives a more accurate model at no
   distinguishable cost in final hypervolume on any of the three problems. Exploring first is worth trying where
   optima may be difficult to discover. The cost of an adaptive layer was not repaid on these problems.
-- D7. Limits, short, kept from the earlier text and trimmed to at most 160 words: three problems, batches of
-  two, one exploratory acquisition function outside the test of the campaign state, features from a defined
-  set, single decisions and not sequences, one type of surrogate model, random-forest ground truth models with
-  a piecewise-constant response, overconfident final models on the Fe-Co-Ni problem (80 to 84% inside the 90%
-  interval, `tab:outcomes-full`), and the alloy ground truth models are test functions and not validated
-  predictors.
+(The limits paragraph was removed on the author's instruction of 2026-12-13. The discussion has six paragraphs. Do not write that something was not tested or not measured. "We suspect" and "may" are enough.)
 
 ### Conclusion, limit 380 words, three paragraphs, no citations, no figure references
 
