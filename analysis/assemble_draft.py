@@ -51,6 +51,7 @@ def main():
 \usepackage{graphicx,amsmath,amssymb,booktabs,longtable,tabularx,multirow,makecell,xcolor,float,caption,subcaption,enumitem,listings,lineno}
 \usepackage[most]{tcolorbox}
 \usepackage{adjustbox}
+\usepackage{flafter}   % a float never appears before the place it is cited from
 \captionsetup{font=footnotesize,labelfont=bf}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
