@@ -58,7 +58,7 @@ With hypervolume and model accuracy as separate goals, our alloy problems are no
 % para: 7-D6
 Because adaptation performed so much like a fixed balance, we examined whether the campaign state contained information that a strategy could have used (Appendix~\ref{app:predict-how}).
 % num: state
-Features of the state predict the effect of an allocation on the hypervolume of the next batch, but at the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between allocations (Fig.~\ref{fig:predict}a).
+Features of the state predict the effect of an allocation on the hypervolume of the next batch, but beyond the next batch none of the 41,945 candidate features correlates with the effect clearly more strongly than chance produces (Fig.~\ref{fig:predict}a).
 A possible explanation is that later batches compensate for an earlier choice, because EHVI can later select the points that an exploratory batch passed over.
 The gain available from a single better decision is correspondingly small, about the size that repeats of the same allocation produce by chance (Table~\ref{tab:gain}).
 Taken with the outcomes above, this suggests that a small fixed amount of exploration is a sound choice for a campaign on problems like ours. A balance of 12\% here gave a more accurate model with no distinguishable loss of final hypervolume on any of the three problems.

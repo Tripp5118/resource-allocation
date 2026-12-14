@@ -376,19 +376,18 @@ With and without a constraint, choosing the allocation from the campaign state t
 
 % para: 5.5-P1
 Because the adaptive strategies performed so much like fixed balances, we tested whether the campaign state contains information that a decision could have used.
-% num: state
-From saved states of campaigns, we replay each of the three possible allocations of the next batch and continue each campaign to its end. The campaigns are on our three problems and on 60 randomly generated problems, which supply most of the states.
+From saved states of campaigns on the three problems, we replay each of the three possible allocations of the next batch and continue each campaign to its end.
 The effect of an allocation is the difference in an outcome between two allocations played from the same campaign state.
 % num: state
 To describe a campaign state we compute 114 quantities from the evaluated points, their measured values and the fitted surrogate model. They cover the hyperparameters and errors of the model, the current Pareto front, the gain that each acquisition function expects from each allocation, the properties of the candidate points, and the history of past allocations.
 % num: state
 Together with their histories and their pairwise combinations these give 41,945 candidate features.
-We call a feature predictive when its correlation with the effect of an allocation is stronger than any that the same search finds after the effects are shuffled among the states, in each half of the generated problems and in our three problems (Appendix~\ref{app:predict-how}).
+For each feature we compute its rank correlation with the effect of an allocation, and we compare the strongest correlation that any feature reaches with the strongest that the same search finds by chance, after the effects are shuffled among the states (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P2
 For the next batch, the campaign state is weakly predictive of the effect on hypervolume (Fig.~\ref{fig:predict}a).
 % num: state
-Where EHVI expects a larger gain, giving one experiment to IVR loses more hypervolume, with a rank correlation of about $-0.5$ on generated problems held out from the search and between $-0.16$ and $-0.31$ on our three problems.
+Where EHVI expects a larger gain, giving one experiment to IVR loses more hypervolume, with a rank correlation between $-0.16$ and $-0.31$ on the three problems.
 
 \begin{figure}[H]
     \centering
@@ -399,10 +398,9 @@ Where EHVI expects a larger gain, giving one experiment to IVR loses more hyperv
 
 % para: 5.5-P3
 This predictability does not last.
-% num: state
-The strongest correlation that any feature reaches with the effect on hypervolume is clearly above the level reached by chance only at the next batch on our three problems, and stays close to that level afterwards (Fig.~\ref{fig:predict}a), and at the end of the campaign at most one of the 41,945 candidates remains predictive for any comparison between allocations.
-For the effect on NLPD the strongest correlation stays close to the level reached by chance at every point (Fig.~\ref{fig:predict}b), and no more than one feature is predictive at any point.
-Two further checks support this result, one showing that the search recovers effects of known size added to the data and one repeating the test with an upper-confidence-bound explorer in place of IVR (Appendix~\ref{app:predict-how}).
+After the next batch, the strongest correlation that any feature reaches with the effect on hypervolume stays close to the level reached by chance, up to the end of the campaign (Fig.~\ref{fig:predict}a).
+For the effect on NLPD the strongest correlation is close to the level reached by chance at every point, the next batch included (Fig.~\ref{fig:predict}b).
+The same test on a larger set of randomly generated problems gives the same result, as do two further checks (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P4
 A single better decision would also have little to gain.
@@ -495,7 +493,7 @@ With hypervolume and model accuracy as separate goals, our alloy problems are no
 % para: 7-D6
 Because adaptation performed so much like a fixed balance, we examined whether the campaign state contained information that a strategy could have used (Appendix~\ref{app:predict-how}).
 % num: state
-Features of the state predict the effect of an allocation on the hypervolume of the next batch, but at the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between allocations (Fig.~\ref{fig:predict}a).
+Features of the state predict the effect of an allocation on the hypervolume of the next batch, but beyond the next batch none of the 41,945 candidate features correlates with the effect clearly more strongly than chance produces (Fig.~\ref{fig:predict}a).
 A possible explanation is that later batches compensate for an earlier choice, because EHVI can later select the points that an exploratory batch passed over.
 The gain available from a single better decision is correspondingly small, about the size that repeats of the same allocation produce by chance (Table~\ref{tab:gain}).
 Taken with the outcomes above, this suggests that a small fixed amount of exploration is a sound choice for a campaign on problems like ours. A balance of 12\% here gave a more accurate model with no distinguishable loss of final hypervolume on any of the three problems.
