@@ -86,7 +86,7 @@ for o, on in O:
 table("tab_search.tex", "tab:search",
       "Search for features of the campaign state that predict the effect of giving one point of a batch to exploration. For each outcome and each number "
       "of batches after the decision, the largest rank correlation of any candidate with the effect and the shuffled level, in each of the three groups "
-      "of problems, and the number of candidates that pass in all three.",
+      "of problems, and the number of candidates that are predictive in all three.",
       ["Outcome", "After", "Generated, first half", "Generated, second half", "Named problems", "Candidates passing"], rows)
 
 # planted effects
@@ -136,17 +136,18 @@ def cell(p, s, c, nd):
 
 FIXED = {"qEHVI": "0", "Random-12pct-IVR": "12", "Random-25pct-IVR": "25", "Random-50pct-IVR": "50", "Random-75pct-IVR": "75", "IVR-only": "100",
          "Seq-22": "5", "Fixed-Mixed": "50", "Exploit-First": "50"}
+PEAKS = {m.group(1): m.group(3) for m in re.finditer(r"^(\S+)\s+(\d+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+[\d.]+$", pk, re.M)}
 lines = []
 for title, ss in GROUPS:
-    lines.append(f"\\multicolumn{{8}}{{l}}{{\\textit{{{title}}}}}")
+    lines.append(f"\\multicolumn{{9}}{{l}}{{\\textit{{{title}}}}}")
     for s in ss:
         b = FIXED.get(s) or "--".join(str(int(round(100 * x))) for x in (lambda v: (v.min(), v.max()))(
             np.array([bal.loc[(p, s), "share"] for p in PR])))
-        lines.append(" & ".join([S[s], b] + [cell(p, s, c, 3 if c == "HV" else 2) for p in PR for c in ("HV", "NLPD")]))
+        lines.append(" & ".join([S[s], b] + [cell(p, s, c, 3 if c == "HV" else 2) for p in PR for c in ("HV", "NLPD")] + [PEAKS[s]]))
 (OUT / "tab_main.tex").write_text(
     "\\begin{table}[htbp]\n\\centering\\small\n\\caption{Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. "
     "The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of exploitation only on the same "
-    "problem. Standard errors are in Table~\\ref{tab:outcomes-full}.}\\label{tab:outcomes}\n"
-    "\\begin{tabular}{llcccccc}\n\\hline\n & & \\multicolumn{2}{c}{Fe-Co-Ni} & \\multicolumn{2}{c}{Refractory alloy} & \\multicolumn{2}{c}{Synthetic} \\\\\n"
-    "Strategy & Balance (\\%) & HV & NLPD & HV & NLPD & HV & NLPD \\\\\n\\hline\n" + " \\\\\n".join(lines) + " \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n")
+    "problem. Peaks is the mean number of the three narrow peaks of the synthetic problem evaluated in a campaign. Standard errors are in Table~\\ref{tab:outcomes-full}.}\\label{tab:outcomes}\n"
+    "\\begin{tabular}{llccccccc}\n\\hline\n & & \\multicolumn{2}{c}{Fe-Co-Ni} & \\multicolumn{2}{c}{Refractory alloy} & \\multicolumn{3}{c}{Synthetic} \\\\\n"
+    "Strategy & Balance (\\%) & HV & NLPD & HV & NLPD & HV & NLPD & Peaks \\\\\n\\hline\n" + " \\\\\n".join(lines) + " \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n")
 print((OUT / "tab_main.tex").read_text())

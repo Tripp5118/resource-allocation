@@ -15,15 +15,14 @@ A much shorter period of early exploration has a similarly small effect on these
 Placement has a larger effect on the synthetic problem, where the two exploratory batches of the initial-exploration schedule raise final hypervolume to 0.681, against 0.516 for exploitation only and 0.582 for random allocation at 12\% exploration (Fig.~\ref{fig:placement}f).
 The balance of the initial-exploration schedule lies between the balances of those two strategies, and the schedule ends distinguishably above both, so the balance alone does not account for its gain, which we attribute to the placement of the exploration.
 % num: peaks
-Campaigns under this schedule also go on to evaluate more of the narrow peaks, 0.72 per campaign against 0.32 for exploitation only (Table~\ref{tab:peaks}).
-No peak is evaluated during the two exploratory batches themselves, so the peaks are found afterwards by EHVI working from a model first built on exploratory points.
+Campaigns under this schedule also go on to evaluate more of the narrow peaks, 0.72 per campaign against 0.32 for exploitation only (Table~\ref{tab:outcomes}).
+No peak is evaluated during the two exploratory batches themselves.
 % num: peaks
-The number of peaks does not account for the whole gain, however, because random allocation at 12\% exploration evaluates about as many, 0.64 per campaign, and still ends lower.
+Random allocation at 12\% exploration evaluates about as many peaks, 0.64 per campaign, and ends with a lower final hypervolume.
 
 % para: 5.3-P3
 % num: initial
 The same early exploration also leaves a more accurate surrogate model. The initial-exploration schedule ends with a lower NLPD than exploitation only on all three problems, for example 0.73 against 0.84 on the Fe-Co-Ni problem (Table~\ref{tab:outcomes}).
-The synthetic problem therefore gives one case in which exploration at a particular point of the campaign is more valuable than at others, and a strategy that chooses its balance during the campaign could in principle find such points.
 
 % caption: fig:placement
 \caption{Hypervolume against iteration, one column per problem. The top row, at a balance of 50\% exploration, shows the exploration-first schedule, the exploitation-first schedule and random allocation. The bottom row shows the initial-exploration schedule, exploitation only and random allocation at 12\% exploration. Lines are means over 25 seeds with standard-error bands. On the alloy problems the lines separate mid-campaign and meet at the end, and the initial-exploration line ends highest on the synthetic problem.}

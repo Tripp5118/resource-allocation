@@ -34,7 +34,7 @@ WORDS = {
     "D4 'significant' without a test": ("WARN", r"\bsignificant(ly)?\b"),
     "A2 second name for a defined thing": ("FAIL", r"\bexploration (fraction|share|ratio|rate)\b|\bshare of exploration\b|"
                                                    r"\bhidden optim\w+|\bspeed\b|\bperfect (choice|decision)\b|"
-                                                   r"\bearly burst\b|\bbranching experiment\b|\bstock (limit )?(at )?level\b|\bannounc\w+|\b(is|are) told\b|\blevel 1\.\d+\b|\bexploit(ation)?[- ]explor\w+ split\b|"
+                                                   r"\bearly burst\b|\bbranching experiment\b|\bstock (limit )?(at )?level\b|\bdivisions?\b|\bcandidates? pass\w*|\bannounc\w+|\b(is|are) told\b|\blevel 1\.\d+\b|\bexploit(ation)?[- ]explor\w+ split\b|"
                                                    r"\bthe (price|exchange) (of|between)\b|\ballocator\b"),
     "A3 internal name or technical execution": ("FAIL",
         r"qEHVI|qLogEHVI|Fixed-Mixed|Exploit-First|Seq-22|Rule-Based\b|Agentic-RA|Random-\d+|"

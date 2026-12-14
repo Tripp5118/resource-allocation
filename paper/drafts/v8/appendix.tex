@@ -196,11 +196,11 @@ Table~\ref{tab:adaptive-full} compares the adaptive strategies with the fixed ba
 Its rows are the 39 comparisons of the main text, and an asterisk marks each distinguishable difference.
 Final hypervolume differs distinguishably in 3 of the 39 rows, two higher and one lower.
 NLPD is distinguishably higher in 4 of the 39 rows, and it is distinguishably lower only where the nearest fixed balance is exploitation only.
-Replayed on the synthetic problem with the sequence of divisions it produced on another seed, the rule-based strategy ends with a final hypervolume and an NLPD indistinguishable from its own (Table~\ref{tab:outcomes-full}), so its outcomes gain nothing from its decisions having been made in response to their own campaign.
+Replayed on the synthetic problem with the sequence of allocations it produced on another seed, the rule-based strategy ends with a final hypervolume and an NLPD indistinguishable from its own (Table~\ref{tab:outcomes-full}), so its outcomes gain nothing from its decisions having been made in response to their own campaign.
 
 \input{supp/tab_adaptive}
 
-Table~\ref{tab:agent-choices} gives how often the LLM agent chose each division of a batch. It chose one point of each kind in most decisions on every problem.
+Table~\ref{tab:agent-choices} gives how often the LLM agent chose each allocation of a batch. It chose one point of each kind in most decisions on every problem.
 
 \input{supp/tab_agent}
 
@@ -227,32 +227,32 @@ The search also uses the history of each base feature, which is its values one a
 \subsection{How the test of the campaign state was run}
 \label{app:predict-how}
 
-The test asks whether anything computed from the campaign state indicates which division of the next batch leads to a better outcome.
+The test asks whether anything computed from the campaign state indicates which allocation of the next batch leads to a better outcome.
 % num: state
 It uses 198 campaigns, with 6 seeds on each of the Fe-Co-Ni, refractory alloy and synthetic problems and 3 seeds on each of 60 generated problems.
-At 4 saved states of each campaign, each of the three divisions of the next batch is played and the campaign is continued to its end.
+At 4 saved states of each campaign, each of the three allocations of the next batch is played and the campaign is continued to its end.
 % num: state
 The search starts from the 114 base features of Table~\ref{tab:features} and the 770 features of their history, which are 884 single features. It also combines each of the 6{,}441 pairs of base features in six ways, which are their product, their ratio in each order, the sum and the difference of their standardized values, and the product of their ranks. For the 2{,}415 pairs whose values are all positive it adds the difference of their logarithms. Together these give 41{,}945 candidates.
 The shuffled level is the largest correlation the search reaches after the effects are shuffled among the states of each problem.
-A candidate passes when its correlation with the effect is above the shuffled level in each of three groups of problems, the two halves of the generated problems and the other three problems.
+A candidate is called predictive when its correlation with the effect is above the shuffled level in each of three groups of problems, the two halves of the generated problems and the other three problems.
 A planted effect is an effect of known size added to the data and tied to one feature before the search is run unchanged.
-For the gain that random numbers alone produce, the campaign's own division at a saved state is continued twice, with different random numbers in the Monte Carlo estimate of EHVI.
-From their spread we compute the expected largest of three such continuations, which is what choosing the best of three divisions would appear to gain if the divisions did not differ.
+For the gain that random numbers alone produce, the campaign's own allocation at a saved state is continued twice, with different random numbers in the Monte Carlo estimate of EHVI.
+From their spread we compute the expected largest of three such continuations, which is what choosing the best of three allocations would appear to gain if the allocations did not differ.
 
 \subsection{Results of the search and planted effects}
 \label{app:search}
 
 Table~\ref{tab:search} reports the search for candidates that predict the effect of giving one point of a batch to exploration, with the shuffled level in each of the three groups of problems.
 % num: state
-Candidates pass for hypervolume at the next batch and two batches later and for coverage at the next batch, and one candidate passes for NLPD at four batches.
-No candidate passes for any outcome at nine batches or at the end of the campaign (Fig.~\ref{fig:predict}).
+Candidates are predictive of hypervolume at the next batch and two batches later and of coverage at the next batch, and one candidate is predictive of NLPD at four batches.
+No candidate is predictive of any outcome at nine batches or at the end of the campaign (Fig.~\ref{fig:predict}).
 
 \input{supp/tab_search}
 
 Table~\ref{tab:detection} gives the smallest planted effect that the search recovers.
 % num: state
 At the end of the campaign the search recovers a planted effect of 0.1 to 0.2 standard deviations for hypervolume and of 0.2 to 0.4 standard deviations for NLPD.
-The absence of passing candidates there is not a failure to detect effects of these sizes.
+The absence of predictive candidates there is not a failure to detect effects of these sizes.
 
 \input{supp/tab_detection}
 
@@ -265,7 +265,7 @@ We repeat the test of Section~\ref{app:predict-how} with it in place of IVR, on 
 The features that predict the next-batch effect on hypervolume in the main test predict it here as well.
 % num: state
 Their rank correlation with it is $-0.33$ to $-0.39$ on generated problems held out from the search and $-0.39$ to $-0.48$ on the refractory alloy and synthetic problems.
-No feature passes for any outcome at four batches, at nine batches or at the end of the campaign.
+No feature is predictive of any outcome at four batches, at nine batches or at the end of the campaign.
 As in the main test, the campaign state predicts the next-batch effect on hypervolume and not the effect at the end of the campaign.
 
 A decision rule built from the features that predict the next-batch loss of hypervolume gives points to exploration when these features predict that the loss is small.

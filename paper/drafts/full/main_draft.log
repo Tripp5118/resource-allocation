@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.23)  13 DEC 2026 22:14
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.23)  13 DEC 2026 22:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -851,6 +851,9 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 LaTeX Warning: Label `tab:outcomes-full' multiply defined.
 
 
+LaTeX Warning: Label `tab:steps' multiply defined.
+
+
 LaTeX Warning: Label `tab:adaptive-full' multiply defined.
 
 
@@ -858,6 +861,9 @@ LaTeX Warning: Label `tab:adaptive-full' multiply defined.
 
 
 LaTeX Warning: Label `tab:features' multiply defined.
+
+
+LaTeX Warning: Label `tab:search' multiply defined.
 
 )
 \openout1 = `main_draft.aux'.
@@ -1029,7 +1035,12 @@ File: ../../figures/fig_design_synthetic.png Graphic file (type png)
 Package pdftex.def Info: ../../figures/fig_design_synthetic.png  used on input 
 line 246.
 (pdftex.def)             Requested size: 377.85419pt x 157.44621pt.
- [11 <../../figures/fig_design_synthetic.png>]
+
+Overfull \hbox (1.8239pt too wide) in paragraph at lines 268--290
+ [][] 
+ []
+
+[11 <../../figures/fig_design_synthetic.png>]
 <../../figures/fig_balance.pdf, id=386, 628.74902pt x 187.902pt>
 File: ../../figures/fig_balance.pdf Graphic file (type pdf)
 <use ../../figures/fig_balance.pdf>
@@ -1041,203 +1052,518 @@ Package pdftex.def Info: ../../figures/fig_balance.pdf  used on input line 308.
 File: ../../figures/fig_placement.pdf Graphic file (type pdf)
 <use ../../figures/fig_placement.pdf>
 Package pdftex.def Info: ../../figures/fig_placement.pdf  used on input line 34
-5.
+4.
 (pdftex.def)             Requested size: 472.31595pt x 269.89497pt.
  [13 <../../figures/fig_placement.pdf>]
-<../../figures/fig_adaptive.pdf, id=510, 838.33202pt x 390.25798pt>
+<../../figures/fig_adaptive.pdf, id=507, 838.33202pt x 390.25798pt>
 File: ../../figures/fig_adaptive.pdf Graphic file (type pdf)
 <use ../../figures/fig_adaptive.pdf>
-Package pdftex.def Info: ../../figures/fig_adaptive.pdf  used on input line 389
+Package pdftex.def Info: ../../figures/fig_adaptive.pdf  used on input line 377
 .
 (pdftex.def)             Requested size: 472.31595pt x 219.8709pt.
- [14]
-<../../figures/fig_predict.pdf, id=528, 607.068pt x 195.129pt>
+ [14 <../../figures/fig_adaptive.pdf>]
+<../../figures/fig_predict.pdf, id=592, 607.068pt x 195.129pt>
 File: ../../figures/fig_predict.pdf Graphic file (type pdf)
 <use ../../figures/fig_predict.pdf>
-Package pdftex.def Info: ../../figures/fig_predict.pdf  used on input line 440.
+Package pdftex.def Info: ../../figures/fig_predict.pdf  used on input line 421.
 
 (pdftex.def)             Requested size: 472.31595pt x 151.8159pt.
- [15 <../../figures/fig_adaptive.pdf>] [16 <../../figures/fig_predict.pdf>] [17
-] [18] (./main_draft.bbl [19] [20] [21] [22]) [23]
-<../../figures/fig_measured_imputed.png, id=751, 719.8092pt x 247.1634pt>
+ [15 <../../figures/fig_predict.pdf>] [16] [17] [18] (./main_draft.bbl
+[19] [20] [21]) [22]
+<../../figures/fig_measured_imputed.png, id=735, 719.8092pt x 247.1634pt>
 File: ../../figures/fig_measured_imputed.png Graphic file (type png)
 <use ../../figures/fig_measured_imputed.png>
 Package pdftex.def Info: ../../figures/fig_measured_imputed.png  used on input 
-line 680.
+line 661.
 (pdftex.def)             Requested size: 377.85419pt x 129.74763pt.
-
-Overfull \hbox (152.1644pt too wide) in paragraph at lines 701--713
+ [23]
+Overfull \hbox (152.1644pt too wide) in paragraph at lines 682--694
  [][] 
  []
 
-[24 <../../figures/fig_measured_imputed.png>] [25]
-Overfull \hbox (189.32721pt too wide) in alignment at lines 770--775
+[24 <../../figures/fig_measured_imputed.png>]
+Overfull \hbox (189.32721pt too wide) in alignment at lines 751--756
  [] [] [] [] [] [] 
  []
 
 
-Underfull \hbox (badness 5175) in paragraph at lines 779--779
+Underfull \hbox (badness 5175) in paragraph at lines 760--760
 []|\OT1/cmr/m/n/10.95 exploitation-first sched-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 785--785
+Underfull \hbox (badness 10000) in paragraph at lines 766--766
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 786--786
+Underfull \hbox (badness 10000) in paragraph at lines 767--767
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 787--787
+Underfull \hbox (badness 10000) in paragraph at lines 768--768
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 788--788
+Underfull \hbox (badness 10000) in paragraph at lines 769--769
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 789--789
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 770--770
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 790--790
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 771--771
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 791--791
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 772--772
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 792--792
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 773--773
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Underfull \hbox (badness 5175) in paragraph at lines 792--792
+Underfull \hbox (badness 5175) in paragraph at lines 773--773
 []|\OT1/cmr/m/n/10.95 exploitation-first sched-
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 793--793
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 774--774
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 794--794
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 775--775
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 795--795
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 776--776
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 796--796
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 777--777
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 797--797
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 778--778
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 798--798
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 779--779
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 798--798
+Underfull \hbox (badness 10000) in paragraph at lines 779--779
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 799--799
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 780--780
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 799--799
+Underfull \hbox (badness 10000) in paragraph at lines 780--780
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 800--800
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 781--781
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 800--800
+Underfull \hbox (badness 10000) in paragraph at lines 781--781
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Overfull \hbox (1.40842pt too wide) in paragraph at lines 801--801
+Overfull \hbox (1.40842pt too wide) in paragraph at lines 782--782
 []|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 801--801
+Underfull \hbox (badness 10000) in paragraph at lines 782--782
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Underfull \hbox (badness 5175) in paragraph at lines 805--805
+Underfull \hbox (badness 5175) in paragraph at lines 786--786
 []|\OT1/cmr/m/n/10.95 exploitation-first sched-
  []
 
 
-Underfull \hbox (badness 3471) in paragraph at lines 808--808
+Underfull \hbox (badness 3471) in paragraph at lines 789--789
 []|\OT1/cmr/m/n/10.95 rule-based strat-egy re-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 812--812
+Underfull \hbox (badness 10000) in paragraph at lines 793--793
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 813--813
+Underfull \hbox (badness 10000) in paragraph at lines 794--794
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 814--814
+Underfull \hbox (badness 10000) in paragraph at lines 795--795
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 815--815
+Underfull \hbox (badness 10000) in paragraph at lines 796--796
 []|\OT1/cmr/m/n/10.95 random al-lo-ca-tion at
  []
 
 
-Overfull \hbox (189.32721pt too wide) in alignment at lines 775--817
+Overfull \hbox (189.32721pt too wide) in alignment at lines 756--798
  [] [] [] [] [] [] 
  []
 
-[26] [27]
-Overfull \hbox (134.12566pt too wide) in alignment at lines 862--867
+[25] [26] [27]
+Overfull \hbox (134.12566pt too wide) in alignment at lines 843--848
  [] [] [] [] [] [] [] [] 
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 849--849
+[]|\OT1/cmr/m/n/10.95 refractory
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 849--849
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 850--850
+[]|\OT1/cmr/m/n/10.95 refractory
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 850--850
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 850--850
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 851--851
+[]|\OT1/cmr/m/n/10.95 refractory
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 851--851
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 851--851
+[]|\OT1/cmr/m/n/10.95 rule-based
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 851--851
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 852--852
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 852--852
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 853--853
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 853--853
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 853--853
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 854--854
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 854--854
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 854--854
+[]|\OT1/cmr/m/n/10.95 rule-based
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 854--854
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 855--855
+[]|\OT1/cmr/m/n/10.95 synthetic| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 855--855
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 856--856
+[]|\OT1/cmr/m/n/10.95 synthetic| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 856--856
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 856--856
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 857--857
+[]|\OT1/cmr/m/n/10.95 synthetic| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 857--857
+[]|\OT1/cmr/m/n/10.95 element
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 857--857
+[]|\OT1/cmr/m/n/10.95 rule-based
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 857--857
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 858--858
+[]|\OT1/cmr/m/n/10.95 refractory
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 858--858
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 858--858
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 859--859
+[]|\OT1/cmr/m/n/10.95 refractory
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 859--859
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 859--859
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 859--859
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 860--860
+[]|\OT1/cmr/m/n/10.95 refractory
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 860--860
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 860--860
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 860--860
+[]|\OT1/cmr/m/n/10.95 rule-based
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 860--860
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 861--861
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 861--861
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 861--861
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 862--862
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 862--862
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 862--862
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 862--862
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 863--863
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 863--863
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 863--863
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 863--863
+[]|\OT1/cmr/m/n/10.95 rule-based
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 863--863
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 864--864
+[]|\OT1/cmr/m/n/10.95 synthetic| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 865--865
+[]|\OT1/cmr/m/n/10.95 synthetic| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 865--865
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 865--865
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 865--865
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 866--866
+[]|\OT1/cmr/m/n/10.95 synthetic| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 866--866
+[]|\OT1/cmr/m/n/10.95 less re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 866--866
+\OT1/cmr/m/n/10.95 stric-tive
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 866--866
+[]|\OT1/cmr/m/n/10.95 rule-based
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 866--866
+[]|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 867--867
+[]|\OT1/cmr/m/n/10.95 refractory
  []
 
 
 Overfull \hbox (7.09932pt too wide) in paragraph at lines 868--868
 []|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 868--868
-[]|\OT1/cmr/m/n/10.95 element
  []
 
 
@@ -1247,7 +1573,7 @@ Overfull \hbox (7.09932pt too wide) in paragraph at lines 869--869
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 869--869
-[]|\OT1/cmr/m/n/10.95 element
+[]|\OT1/cmr/m/n/10.95 rule-based
  []
 
 
@@ -1262,167 +1588,107 @@ Overfull \hbox (7.09932pt too wide) in paragraph at lines 870--870
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 870--870
-[]|\OT1/cmr/m/n/10.95 element
+[]|\OT1/cmr/m/n/10.95 budget
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 870--870
-[]|\OT1/cmr/m/n/10.95 rule-based
+\OT1/cmr/m/n/10.95 and time
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 870--870
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 871--871
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 871--871
+[]|\OT1/cmr/m/n/10.95 refractory
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 871--871
-[]|\OT1/cmr/m/n/10.95 element
+[]|\OT1/cmr/m/n/10.95 budget
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 871--871
+\OT1/cmr/m/n/10.95 and time
+ []
+
+
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 872--872
+[]|\OT1/cmr/m/n/10.95 refractory
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 872--872
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
+[]|\OT1/cmr/m/n/10.95 budget
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 872--872
-[]|\OT1/cmr/m/n/10.95 element
+\OT1/cmr/m/n/10.95 and time
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 872--872
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 873--873
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 873--873
-[]|\OT1/cmr/m/n/10.95 element
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 873--873
 []|\OT1/cmr/m/n/10.95 rule-based
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 873--873
-[]|\OT1/cmr/m/n/10.95 exploitation
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 873--873
+[]|\OT1/cmr/m/n/10.95 refractory
  []
 
 
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 874--874
-[]|\OT1/cmr/m/n/10.95 synthetic| 
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 874--874
+[]|\OT1/cmr/m/n/10.95 refractory
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 874--874
-[]|\OT1/cmr/m/n/10.95 element
+[]|\OT1/cmr/m/n/10.95 exploitation
  []
 
 
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 875--875
-[]|\OT1/cmr/m/n/10.95 synthetic| 
+Overfull \hbox (7.09932pt too wide) in paragraph at lines 875--875
+[]|\OT1/cmr/m/n/10.95 refractory
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 875--875
-[]|\OT1/cmr/m/n/10.95 element
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 875--875
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 876--876
-[]|\OT1/cmr/m/n/10.95 synthetic| 
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 876--876
-[]|\OT1/cmr/m/n/10.95 element
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 876--876
 []|\OT1/cmr/m/n/10.95 rule-based
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 876--876
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 877--877
-[]|\OT1/cmr/m/n/10.95 refractory
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 877--877
-[]|\OT1/cmr/m/n/10.95 less re-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 877--877
-\OT1/cmr/m/n/10.95 stric-tive
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 878--878
-[]|\OT1/cmr/m/n/10.95 refractory
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 878--878
-[]|\OT1/cmr/m/n/10.95 less re-
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 878--878
-\OT1/cmr/m/n/10.95 stric-tive
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 878--878
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 879--879
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 879--879
-[]|\OT1/cmr/m/n/10.95 less re-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 879--879
-\OT1/cmr/m/n/10.95 stric-tive
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 879--879
 []|\OT1/cmr/m/n/10.95 rule-based
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 879--879
-[]|\OT1/cmr/m/n/10.95 exploitation
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 879--879
+[]|\OT1/cmr/m/n/10.95 budget
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 879--879
+\OT1/cmr/m/n/10.95 and time
  []
 
 
@@ -1432,12 +1698,12 @@ Underfull \hbox (badness 10000) in paragraph at lines 880--880
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 880--880
-[]|\OT1/cmr/m/n/10.95 less re-
+[]|\OT1/cmr/m/n/10.95 budget
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 880--880
-\OT1/cmr/m/n/10.95 stric-tive
+\OT1/cmr/m/n/10.95 and time
  []
 
 
@@ -1447,77 +1713,42 @@ Underfull \hbox (badness 10000) in paragraph at lines 881--881
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 881--881
-[]|\OT1/cmr/m/n/10.95 less re-
+[]|\OT1/cmr/m/n/10.95 budget
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 881--881
-\OT1/cmr/m/n/10.95 stric-tive
+\OT1/cmr/m/n/10.95 and time
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 881--881
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 882--882
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 882--882
-[]|\OT1/cmr/m/n/10.95 less re-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 882--882
-\OT1/cmr/m/n/10.95 stric-tive
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 882--882
 []|\OT1/cmr/m/n/10.95 rule-based
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 882--882
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 883--883
-[]|\OT1/cmr/m/n/10.95 synthetic| 
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 883--883
-[]|\OT1/cmr/m/n/10.95 less re-
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 883--883
-\OT1/cmr/m/n/10.95 stric-tive
- []
-
-
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 884--884
-[]|\OT1/cmr/m/n/10.95 synthetic| 
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 884--884
-[]|\OT1/cmr/m/n/10.95 less re-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 884--884
-\OT1/cmr/m/n/10.95 stric-tive
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 884--884
 []|\OT1/cmr/m/n/10.95 exploitation
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 884--884
+[]|\OT1/cmr/m/n/10.95 Fe-Co-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 884--884
+[]|\OT1/cmr/m/n/10.95 rule-based
  []
 
 
@@ -1526,292 +1757,72 @@ Overfull \hbox (3.41888pt too wide) in paragraph at lines 885--885
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 885--885
-[]|\OT1/cmr/m/n/10.95 less re-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 885--885
-\OT1/cmr/m/n/10.95 stric-tive
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 885--885
-[]|\OT1/cmr/m/n/10.95 rule-based
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 885--885
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 886--886
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 887--887
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 888--888
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 888--888
-[]|\OT1/cmr/m/n/10.95 rule-based
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 888--888
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 889--889
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 889--889
-[]|\OT1/cmr/m/n/10.95 budget
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 889--889
-\OT1/cmr/m/n/10.95 and time
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 890--890
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 890--890
-[]|\OT1/cmr/m/n/10.95 budget
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 890--890
-\OT1/cmr/m/n/10.95 and time
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 891--891
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 891--891
-[]|\OT1/cmr/m/n/10.95 budget
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 891--891
-\OT1/cmr/m/n/10.95 and time
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 891--891
-[]|\OT1/cmr/m/n/10.95 rule-based
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 892--892
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 893--893
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 893--893
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Overfull \hbox (7.09932pt too wide) in paragraph at lines 894--894
-[]|\OT1/cmr/m/n/10.95 refractory
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 894--894
-[]|\OT1/cmr/m/n/10.95 rule-based
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 895--895
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 896--896
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 897--897
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 897--897
-[]|\OT1/cmr/m/n/10.95 rule-based
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 898--898
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 898--898
-[]|\OT1/cmr/m/n/10.95 budget
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 898--898
-\OT1/cmr/m/n/10.95 and time
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 899--899
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 899--899
-[]|\OT1/cmr/m/n/10.95 budget
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 899--899
-\OT1/cmr/m/n/10.95 and time
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 900--900
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 900--900
-[]|\OT1/cmr/m/n/10.95 budget
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 900--900
-\OT1/cmr/m/n/10.95 and time
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 900--900
-[]|\OT1/cmr/m/n/10.95 rule-based
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 901--901
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 902--902
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 902--902
-[]|\OT1/cmr/m/n/10.95 exploitation
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 903--903
-[]|\OT1/cmr/m/n/10.95 Fe-Co-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 903--903
-[]|\OT1/cmr/m/n/10.95 rule-based
- []
-
-
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 904--904
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 886--886
 []|\OT1/cmr/m/n/10.95 synthetic| 
  []
 
 
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 905--905
+Overfull \hbox (3.41888pt too wide) in paragraph at lines 887--887
 []|\OT1/cmr/m/n/10.95 synthetic| 
  []
 
 
-Overfull \hbox (3.41888pt too wide) in paragraph at lines 906--906
-[]|\OT1/cmr/m/n/10.95 synthetic| 
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 906--906
+Underfull \hbox (badness 10000) in paragraph at lines 887--887
 []|\OT1/cmr/m/n/10.95 rule-based
  []
 
 
-Overfull \hbox (134.12566pt too wide) in alignment at lines 867--908
+Overfull \hbox (134.12566pt too wide) in alignment at lines 848--889
  [] [] [] [] [] [] [] [] 
  []
 
 [28] [29]
-Overfull \hbox (4.63632pt too wide) in alignment at lines 913--918
+Overfull \hbox (4.63632pt too wide) in alignment at lines 894--899
  [] [] [] [] [] 
  []
 
 
-Overfull \hbox (4.63632pt too wide) in alignment at lines 918--925
+Overfull \hbox (4.63632pt too wide) in alignment at lines 899--906
  [] [] [] [] [] 
+ []
+
+
+Overfull \hbox (253.1248pt too wide) in alignment at lines 916--921
+ [] [] [] [] 
+ []
+
+
+Overfull \hbox (253.1248pt too wide) in alignment at lines 921--937
+ [] [] [] [] 
  []
 
 [30]
-Overfull \hbox (253.1248pt too wide) in alignment at lines 935--940
- [] [] [] [] 
- []
-
-
-Overfull \hbox (253.1248pt too wide) in alignment at lines 940--956
- [] [] [] [] 
- []
-
-
-Overfull \hbox (14.5575pt too wide) in alignment at lines 968--973
+Overfull \hbox (14.5575pt too wide) in alignment at lines 949--954
  [] [] [] 
  []
 
 
-Overfull \hbox (14.5575pt too wide) in alignment at lines 973--986
+Overfull \hbox (14.5575pt too wide) in alignment at lines 954--967
  [] [] [] 
  []
 
-[31] [32]
-Overfull \hbox (118.34976pt too wide) in alignment at lines 1012--1017
+[31]
+Overfull \hbox (118.34976pt too wide) in alignment at lines 993--998
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (118.34976pt too wide) in alignment at lines 1017--1034
+Overfull \hbox (118.34976pt too wide) in alignment at lines 998--1015
  [] [] [] [] [] [] 
  []
 
-
-Overfull \hbox (40.22377pt too wide) in alignment at lines 1042--1047
+[32]
+Overfull \hbox (40.22377pt too wide) in alignment at lines 1023--1028
  [] [] [] [] [] 
  []
 
 
-Overfull \hbox (40.22377pt too wide) in alignment at lines 1047--1063
+Overfull \hbox (40.22377pt too wide) in alignment at lines 1028--1044
  [] [] [] [] [] 
  []
 
@@ -1825,16 +1836,16 @@ L3 programming layer <2024-01-22>
 LaTeX Warning: There were multiply-defined labels.
 
 Package rerunfilecheck Info: File `main_draft.out' has not changed.
-(rerunfilecheck)             Checksum: DE1B819011909B0495BB2EE0452B7930;7414.
+(rerunfilecheck)             Checksum: 2FD444B20A61EA598C5FBABB11E92040;7429.
  ) 
 Here is how much of TeX's memory you used:
  30894 strings out of 476182
  610055 string characters out of 5795594
- 2561975 words of memory out of 5000000
+ 2515975 words of memory out of 5000000
  52237 multiletter control sequences out of 15000+600000
  570697 words of font info for 84 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 93i,12n,99p,1588b,1975s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 93i,12n,99p,1588b,1979s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </home/trippr5118/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm109
 5.600pk></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pf
 b></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></us
@@ -1854,10 +1865,10 @@ live/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/t
 exmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-d
 ist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></usr/share/texlive/texmf-dist/fon
 ts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on main_draft.pdf (34 pages, 4843516 bytes).
+Output written on main_draft.pdf (34 pages, 4842753 bytes).
 PDF statistics:
- 980 PDF objects out of 1000 (max. 8388607)
- 648 compressed objects within 7 object streams
+ 976 PDF objects out of 1000 (max. 8388607)
+ 644 compressed objects within 7 object streams
  178 named destinations out of 1000 (max. 500000)
  458 words of extra memory for PDF output out of 10000 (max. 10000000)
 

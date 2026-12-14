@@ -145,7 +145,7 @@ txt = (REPO / "figures/v4/storyline_checks.txt").read_text()
 for a, out, yl in [(ax[1], "HV", "gain in final hypervolume"), (ax[2], "NLPD", "gain in NLPD (nats)")]:
     for k, (key, lab) in enumerate([("Magnets", "Fe-Co-Ni"), ("MP-D", "refractory\nalloy"), ("SYN-PEAKS", "synthetic")]):
         m = re.search(rf"{out}\s+{re.escape(key)}\s+states\s+\d+: best of 3 minus best constant ([\d.]+); same from random numbers alone ~([\d.]+)", txt)
-        a.bar(k - 0.2, float(m.group(1)), 0.4, color="tab:red", label="best of the three divisions" if k == 0 else None)
+        a.bar(k - 0.2, float(m.group(1)), 0.4, color="tab:red", label="best of the three allocations" if k == 0 else None)
         a.bar(k + 0.2, float(m.group(2)), 0.4, color="0.7", label="random numbers alone" if k == 0 else None)
     a.set_xticks(range(3)); a.set_xticklabels(["Fe-Co-Ni", "refractory\nalloy", "synthetic"]); a.set_ylabel(yl)
 ax[1].legend(fontsize=6.5, frameon=False)

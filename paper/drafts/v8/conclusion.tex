@@ -11,7 +11,7 @@ On every problem, mixing exploration into a campaign gives a more accurate model
 The first exploratory experiments cost the least hypervolume, so a small fixed balance improved the model on every problem at no distinguishable cost in final hypervolume.
 Beyond the balance itself, where the exploration falls changed the end of a campaign only on the synthetic problem. There, exploring first let the optimizing acquisition function find the narrow optima and raised the final hypervolume.
 Given a tradeoff of this kind, adapting the balance during a campaign had little to offer. The adaptive strategies, the LLM agent among them, matched fixed balances in both final hypervolume and model accuracy, whether or not a constraint was applied.
-This was corroborated by a search of the campaign state, which found no reliable predictor of how the division of a batch changes the end of a campaign.
+This was corroborated by a search of the campaign state, which found no reliable predictor of how the allocation of a batch changes the end of a campaign.
 Taken together, these outcomes point to what decides whether adaptation can help.
 Where the goals of a campaign are separate, as on the alloy problems, the two acquisition functions compete for experiments, the tradeoff between hypervolume and model accuracy holds at every balance, and an adaptive strategy has no better decision to make than a fixed balance.
 Where one goal depends on the other, as finding the narrow optima of the synthetic problem depended on a model built from spread-out points, the two cooperate. Even then the moment that mattered was the start, which a fixed schedule captures.

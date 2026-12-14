@@ -36,7 +36,7 @@ internal names never appear in the paper.
 | EHVI (the optimizing acquisition function) | Expected hypervolume improvement for a batch, in its logarithmic form. Introduced once as "expected hypervolume improvement (EHVI)" and called EHVI after that. It selects points expected to enlarge the Pareto front. | qEHVI, qLogEHVI |
 | IVR (the exploratory acquisition function) | Integrated variance reduction. Introduced once as "integrated variance reduction (IVR)" and called IVR after that. It selects points that most reduce the model's predictive variance averaged over the candidate pool. | IVR |
 | balance between exploitation and exploration | The percentage of a campaign's experiments chosen by the exploratory acquisition function, with the rest chosen by the optimizing one. "A balance of 25% exploration" is the only form used. The word "share" is not used. | share, IVR share |
-| division of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. | k = 0, 1, 2; option; split |
+| allocation of a batch | The number of the two points in a batch given to each acquisition function: both optimizing, one of each, or both exploratory. | k = 0, 1, 2; option; split |
 | exploitation only | Every point is chosen by the optimizing acquisition function. | qEHVI |
 | exploration only | Every point is chosen by the exploratory acquisition function. | IVR-only |
 | random allocation at x% exploration | The points of each batch are assigned to the two acquisition functions at random, from a seeded generator and without reference to the campaign, so that x% of a campaign's points are exploratory on average. | Random-12pct-IVR and similar |
@@ -44,13 +44,13 @@ internal names never appear in the paper.
 | exploitation-first schedule | The same schedule in reverse order. | Exploit-First |
 | initial-exploration schedule | Two batches with both points exploratory, then exploitation only. The balance is 5%. | Seq-22, early burst |
 | rule-based strategy | Fixed rules on recent outcomes. It explores after two exploitation-only batches add no Pareto point, gives one point to exploration when hypervolume gained per added point falls three times in a row, and otherwise exploits. | Rule-Based |
-| GP-Hedge | The portfolio method of Hoffman and co-authors. Each division of a batch is credited with the hypervolume gain the model predicts for it, and a division is drawn with probability that grows with its credit. | GP-Hedge |
-| LLM agent | A large language model that receives a text summary of the campaign state and the candidate points of each division, and chooses the division. | Agentic-RA |
+| GP-Hedge | The portfolio method of Hoffman and co-authors. Each allocation of a batch is credited with the hypervolume gain the model predicts for it, and a allocation is drawn with probability that grows with its credit. | GP-Hedge |
+| LLM agent | A large language model that receives a text summary of the campaign state and the candidate points of each allocation, and chooses the allocation. | Agentic-RA |
 | campaign state | Everything computable during a campaign from the evaluated points, their measured values and the fitted model. | state, features |
 | Fe-Co-Ni problem | The soft magnetic alloy problem of the submitted manuscript, with three objectives. | Magnets |
 | refractory alloy problem | The refractory high-entropy alloy problem of the submitted manuscript, with two objectives. | MP-D |
 | synthetic problem | A test function with narrow peaks, built so that optima are difficult to discover. | SYN-PEAKS |
-| generated problems | Problems drawn from a random generator, used only to test which features of the campaign state predict the effect of a division. | GEN |
+| generated problems | Problems drawn from a random generator, used only to test which features of the campaign state predict the effect of a allocation. | GEN |
 | budget cut, budget and time cut | A reduction of the remaining budget, or of both the time limit and the budget, made during a campaign. | BUDGET, DUAL |
 | element stock limit | A fixed mass of each element available for the whole campaign. Each sample is 10 g. The default limit gives each element the mean mass of that element in one sample, averaged over all compositions of the design space, times the 85 samples of a campaign. The less restrictive stock limit gives 25% more. The word "level" is not used. | stock 1.0x, 1.25x |
 | final hypervolume | Hypervolume of the evaluated Pareto front at the end of the campaign, divided by the hypervolume of the Pareto front of the full design space. | HV, HV ratio |
@@ -58,15 +58,15 @@ internal names never appear in the paper.
 | surrogate model accuracy | The general term for how well the final model predicts the test set. NLPD is its measure in every figure. The text says "model accuracy" for the idea and "NLPD" for a value. | (none) |
 | tradeoff between hypervolume and model accuracy | The loss of final hypervolume that accompanies a gain in model accuracy as the balance moves toward exploration. Defined at first use in section 5.2. The words "exchange" and "price" are not used for it. | (none) |
 | coverage of the 90% interval | The fraction of true values that fall inside the model's 90% predictive interval. A calibrated model gives 0.90. | cov90 |
-| resource allocation policy | The rule that governs how experimental effort is allocated over a campaign. Used in the introduction and discussion for the general idea. In this paper the policy is reduced to the balance between exploitation and exploration and the division of each batch, and the methods and results use those terms. (Author, 2026-12-13.) |  |
+| resource allocation policy | The rule that governs how experimental effort is allocated over a campaign. Used in the introduction and discussion for the general idea. In this paper the policy is reduced to the balance between exploitation and exploration and the allocation of each batch, and the methods and results use those terms. (Author, 2026-12-13.) |  |
 | the six balances | 0% (exploitation only), 12%, 25%, 50%, 75% (random allocation) and 100% (exploration only). |  |
 | distinguishable difference | A difference between two strategies, paired by seed, larger than about two of its standard errors over the 25 seeds. The methods define it once. After that the text says two outcomes "differ" or "do not differ distinguishably". The phrase "seed-to-seed variation" appears in the methods definition and at most once per subsection. | t above 2 |
 | placement | Where in a campaign the exploratory experiments fall, at a given balance. | timing, order |
-| best constant division | The single division that gives the best mean outcome on a problem when it is played at every state. | best constant split |
+| best constant allocation | The single allocation that gives the best mean outcome on a problem when it is played at every state. | best constant split |
 | composition grid | The set of all compositions of a design space, spaced by the composition step. | grid |
 | upper-confidence-bound explorer | A second exploratory acquisition function, used only in a supplementary check: the predicted mean plus two predicted standard deviations, under a random weighting of the objectives. | UCB |
-| effect of a division | The difference in an outcome between two divisions played from the same campaign state, with the rest of the campaign continued in the same way. | d10, d21, d20 |
-| continuation | The rest of a campaign played from a given state after a given division. | branch |
+| effect of a allocation | The difference in an outcome between two allocations played from the same campaign state, with the rest of the campaign continued in the same way. | d10, d21, d20 |
+| continuation | The rest of a campaign played from a given state after a given allocation. | branch |
 | shuffled level | The largest correlation the search reaches after the effects are shuffled among the states of each problem, so that no feature can be related to them. | floor |
 | a feature passes | Its correlation with the effect is above the shuffled level in each of three groups of problems: the two halves of the generated problems and the three named problems. | passing |
 | history of a feature | Its values one and two iterations earlier, its change over one and over four iterations, its running mean, its distance from that mean, and an exponentially weighted mean. | history transforms |
@@ -83,8 +83,8 @@ internal names never appear in the paper.
 | Rule-based strategy replayed with the decision sequence of another seed | 4 | The rule's decisions carry no information specific to the campaign they were made in. | Supplementary, one sentence in the text | claims_numbers C4 |
 | LLM agent against random allocation at 50% and the two schedules at 50% | 4 | The agent chooses a balance near 50% and ends where random allocation at 50% ends. | Main figure C | agent_compare_opus |
 | Share of exploration chosen by the LLM agent in each quarter of the campaign | 4 | The agent holds the same balance throughout, so it does not use the one placement that question 3 found to matter. | Main figure C, one panel | storyline_checks 3 |
-| Every division of a batch played from the same campaign state, continued to the end, on 198 campaigns | 4 | The effect of a division is predictable for the next batch and not at the end, for any outcome. | Main figure D | testbed_log T7 to T9 |
-| Best of the three divisions tried at a state against the best constant division, per problem | 4 | What one better decision could gain is of the size that random numbers alone produce. | Main figure D, one panel | storyline_checks 2 |
+| Every allocation of a batch played from the same campaign state, continued to the end, on 198 campaigns | 4 | The effect of a allocation is predictable for the next batch and not at the end, for any outcome. | Main figure D | testbed_log T7 to T9 |
+| Best of the three allocations tried at a state against the best constant allocation, per problem | 4 | What one better decision could gain is of the size that random numbers alone produce. | Main figure D, one panel | storyline_checks 2 |
 | Planted effects of known size passed through the same search | 4 | The search would have found an effect of a stated size, so the null result has a detection limit. | Supplementary | testbed_log T5, T6 |
 | The same search with an upper-confidence-bound explorer on 192 campaigns | 4 | The null result does not depend on the exploratory acquisition function. | One sentence in the text, rest supplementary | testbed_log, UCB sections |
 | A decision rule built from the best next-batch feature, run as a strategy | 4 | Acting on the only predictive feature does not beat a fixed balance. | Supplementary | testbed_log T10 |
@@ -156,8 +156,8 @@ Main figures, eight as in the submitted paper.
   that pass, against the number of batches after the decision (next batch, 2, 4, 9, end of campaign), for
   hypervolume, NLPD and coverage, on a logarithmic axis that includes zero. The thick line is the effect of
   giving one point of the batch to exploration, and the thin lines are the other two comparisons between
-  divisions. Middle and right: for final hypervolume and for NLPD, per problem, the gain of the best of the three
-  divisions tried over the best constant division, beside the gain that random numbers alone produce. Reader
+  allocations. Middle and right: for final hypervolume and for NLPD, per problem, the gain of the best of the three
+  allocations tried over the best constant allocation, beside the gain that random numbers alone produce. Reader
   should notice: thousands of candidates pass for hypervolume at the next batch, a few tens two batches later,
   and none or one from four batches on, and the gain of one better decision is of the size random numbers give.
 
@@ -256,17 +256,17 @@ strategy"), and the appendix tables `tab:adaptive-full` and `tab:agent-choices`.
   the balance from the campaign state gives no gain in final hypervolume or NLPD over a nearby fixed balance
   beyond what chance gives.
 
-### 5.5 Predictability of the effect of a division of a batch from the campaign state
+### 5.5 Predictability of the effect of a allocation of a batch from the campaign state
 
 Limit 550 words. Answers the second half of question 4. Evidence: figure D, and the appendix tables
 `tab:search` and `tab:detection`.
 
 - P1. Motivation and test in at most four sentences. The adaptive strategies gain nothing, so we ask whether the
-  campaign state holds the information they would need. From one campaign state each of the three divisions of
+  campaign state holds the information they would need. From one campaign state each of the three allocations of
   the next batch is played and the campaign continued, on the three problems and on generated problems, and
-  41,945 candidate features of the state are searched for any whose correlation with the effect of a division
+  41,945 candidate features of the state are searched for any whose correlation with the effect of a allocation
   is above the shuffled level in every group of problems. Details are in the appendix.
-- P2. Trend: the campaign state predicts the effect of a division on the next batch. For hypervolume 22,668
+- P2. Trend: the campaign state predicts the effect of a allocation on the next batch. For hypervolume 22,668
   candidates pass, and they are features that measure how much hypervolume EHVI expects, which predict the
   hypervolume lost by giving one experiment to IVR. For coverage 4,114 pass.
 - P3. Trend: it does not predict the effect later in the campaign. For hypervolume 58 candidates pass two
@@ -274,11 +274,11 @@ Limit 550 words. Answers the second half of question 4. Evidence: figure D, and 
   and for NLPD at most one at any distance. The search recovers planted effects of stated size
   (`tab:detection`), so this is not a failure to detect. One sentence: the same holds with an
   upper-confidence-bound explorer in place of IVR.
-- P4. Trend: one better decision has little to gain. The best of the three divisions tried gains 0.006, 0.002
-  and 0.022 in final hypervolume over the best constant division on the Fe-Co-Ni, refractory alloy and synthetic
+- P4. Trend: one better decision has little to gain. The best of the three allocations tried gains 0.006, 0.002
+  and 0.022 in final hypervolume over the best constant allocation on the Fe-Co-Ni, refractory alloy and synthetic
   problems, and random numbers alone produce 0.012, 0.001 and 0.018. This compares single decisions and is not a
   bound over sequences of decisions. Closing sentence, the answer to question 4: on these problems the campaign
-  state does not indicate which division improves the end of the campaign.
+  state does not indicate which allocation improves the end of the campaign.
 
 ## 6. Changes to the title, abstract, introduction, methods and appendix
 
@@ -312,7 +312,7 @@ names of section 2. Every fact comes from the facts sheet. Each term of section 
   details and no equations beyond the hypervolume definition and expected hypervolume improvement already in the
   submitted text.
 - M4. Resource allocation layer (label `sec:allocation-framework`), 250 words. The decision at each iteration is
-  the division of the batch. The balance between exploitation and exploration, which random allocation reaches
+  the allocation of the batch. The balance between exploitation and exploration, which random allocation reaches
   on average. The six balances. One sentence says the LLM agent may instead compose a batch of its own from the
   candidate pool, which it did in 3.2% of its decisions.
 - M5. Resource allocation strategies (label `sec:strategies`), 650 words. Fixed balances with random
@@ -326,7 +326,7 @@ names of section 2. Every fact comes from the facts sheet. Each term of section 
   distinguishable difference, in about 300 words, The methods do not mention mutual information or the submitted manuscript. A reader of the
   published article has seen neither. Test of what the campaign state predicts (label `sec:predict-methods`), about 450 words. It
   opens with the question the test answers: whether anything a decision-maker could compute during a campaign
-  indicates which division of the next batch leads to a better outcome. Then the procedure, the effect of a division, what a feature is with the families named in one sentence and the count,
+  indicates which allocation of the next batch leads to a better outcome. Then the procedure, the effect of a allocation, what a feature is with the families named in one sentence and the count,
   the shuffled level, when a feature passes, planted effects, and the gain that random numbers alone produce.
   The list of feature families is in the appendix and the definitions are in the code repository.
 
@@ -347,7 +347,7 @@ Limit 1,500 words of prose. Three sections.
   - C2. Change between neighbouring balances (label `tab:steps`).
   - C3. Each strategy that reads the campaign state against the fixed balance nearest its own, the 39
     comparisons (label `tab:adaptive-full`).
-  - C3b. How often the LLM agent chose each division (label `tab:agent-choices`).
+  - C3b. How often the LLM agent chose each allocation (label `tab:agent-choices`).
   - C4. Peaks of the synthetic problem evaluated (label `tab:peaks`).
   - C5. Feature families with the number of features in each (label `tab:features`), 114 base features of which
     111 vary.
@@ -427,7 +427,7 @@ Claims are soft where marked "theory".
   found before their hypervolume can grow. Tag: steps.
 - D6. Why the campaign state does not help, and what to do. After seeing that adaptation did no better than a
   fixed balance, we asked whether the state held any signal a strategy could have used. The effect of a
-  division is predictable one batch ahead and gone within four (`fig:predict`a). Theory: later batches make up
+  allocation is predictable one batch ahead and gone within four (`fig:predict`a). Theory: later batches make up
   for an earlier choice, since EHVI goes on to take the gain an exploratory batch passed over. For someone
   running a campaign: a small fixed amount of exploration, 12% here, gives a more accurate model at no
   distinguishable cost in final hypervolume on any of the three problems. Exploring first is worth trying where
@@ -496,7 +496,7 @@ Methods, in order.
    Only then does the text define placement and the three schedules.
 9. The control in which the rule-based strategy is replayed from another seed is removed from the methods and
    from the results. Its result is one sentence in the appendix.
-10. The division of a batch is defined before the adaptive strategies are described, and that subsection uses
+10. The allocation of a batch is defined before the adaptive strategies are described, and that subsection uses
     the term only after the definition.
 11. GP-Hedge stays, because a referee asked for an established adaptive method. Its description adds one sentence:
     its credit is the predicted hypervolume gain alone, so nothing in it rewards model accuracy.
@@ -507,7 +507,7 @@ Methods, in order.
 14. The test of what the campaign state predicts is an analysis made after the campaigns, in response to their
     results. It is not in the methods. Results 5.5 opens with why it was done and how, in one paragraph of at most
     170 words: the adaptive strategies gained nothing, so we asked whether the campaign state contains anything
-    a decision could have used. From saved states of campaigns on the three problems, each division of the next
+    a decision could have used. From saved states of campaigns on the three problems, each allocation of the next
     batch is replayed and the campaign continued to its end. The paragraph leads with the three problems of the
     paper. The 60 generated problems are named in one clause as added to widen the test. Remaining detail (the
     shuffled level, what passes, planted effects, the gain that random numbers alone produce) is in one appendix
