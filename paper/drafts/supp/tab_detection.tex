@@ -1,9 +1,9 @@
-\begin{longtable}{lllll}
-\caption{Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome.}\label{tab:detection}\\
+\begin{table}[!htbp]
+\centering\footnotesize
+\begin{tabular}{lllll}
 \hline
 Form of the feature & Outcome & After & Smallest size recovered (s.d.) & In outcome units \\
 \hline
-\endhead
 single & hypervolume & next batch & 0.1 & 0.0020 \\
 single & NLPD & next batch & 0.05 & 0.0183 \\
 ratio & hypervolume & next batch & 0.025 & 0.0005 \\
@@ -19,4 +19,6 @@ single & NLPD & end of campaign & 0.4 & 0.0921 \\
 per-point & hypervolume & end of campaign & 0.1 & 0.0027 \\
 per-point & NLPD & end of campaign & 0.2 & 0.0460 \\
 \hline
-\end{longtable}
+\end{tabular}
+\caption{Smallest planted effect the search recovers. An effect of known size, in standard deviations of the effect within a problem, is added to the data and tied to one feature, and the search is run unchanged. The last column is the same size in the units of the outcome.}\label{tab:detection}
+\end{table}

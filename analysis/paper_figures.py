@@ -13,142 +13,122 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 FIG = REPO / "paper/figures"
+W = 6.5                                    # text width of the page in inches, so fonts print at their stated size
 tab = pd.read_csv(REPO / "rebuttal/summary_figs/table.csv", dtype={"level": str})
 FIXED = {"qEHVI": "0%", "Random-12pct-IVR": "12%", "Random-25pct-IVR": "25%", "Random-50pct-IVR": "50%",
          "Random-75pct-IVR": "75%", "IVR-only": "100%"}
-MARK = {"Rule-Based": ("s", "tab:purple", "rule-based strategy"), "GP-Hedge": ("^", "tab:brown", "GP-Hedge"),
+BAL = dict(zip(FIXED, plt.cm.viridis(np.linspace(0, 0.92, 6))))        # one colour per fixed balance, dark = exploitation
+MARK = {"Rule-Based": ("s", "tab:purple", "Rule-based strategy"), "GP-Hedge": ("^", "tab:orange", "GP-Hedge"),
         "Agentic-RA": ("*", "tab:red", "LLM agent")}
-NAME = {"Magnets": "Fe-Co-Ni problem", "MP-D": "Refractory alloy problem", "SYN-PEAKS": "Synthetic problem"}
-plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False})
+NAME = {"Magnets": "Fe-Co-Ni Problem", "MP-D": "Refractory Alloy Problem", "SYN-PEAKS": "Synthetic Problem"}
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 9.5, "axes.labelsize": 9.5, "legend.fontsize": 7,
+                     "axes.spines.top": False, "axes.spines.right": False, "savefig.bbox": "tight"})
+title = lambda a, letter, text: a.set_title(rf"$\bf{{({letter})}}$ {text}", loc="left")
+main = lambda p: p + ("-MAIN" if p == "Magnets" else "_MAIN")
 
 
-def panel(a, problem, level="none", markers=(), color="0.25", label="fixed balance", annotate=True):
+def panel(a, problem, level="none", markers=(), grey=False, annotate=True):
+    """Final hypervolume against NLPD for the six fixed balances, joined in order, with the adaptive strategies as markers."""
     t = tab[(tab.problem == problem) & (tab.level == level)].set_index("strategy")
     f = t.loc[[s for s in FIXED if s in t.index]]
-    a.errorbar(f.NLPD, f.HV, xerr=f.NLPD_sem, yerr=f.HV_sem, marker="o", ms=3.5, color=color, lw=1, capsize=0, label=label)
-    if annotate:
-        for s, r in f.iterrows():
-            a.annotate(FIXED[s], (r.NLPD, r.HV), textcoords="offset points", xytext=(4, 4), fontsize=7, color=color)
+    a.plot(f.NLPD, f.HV, color="0.8" if grey else "0.35", lw=1, zorder=1)
+    for s, r in f.iterrows():
+        col = "0.8" if grey else BAL[s]
+        a.errorbar(r.NLPD, r.HV, xerr=r.NLPD_sem, yerr=r.HV_sem, marker="o", ms=5, color=col, capsize=0, zorder=2)
+        if annotate and not grey:
+            a.annotate(FIXED[s], (r.NLPD, r.HV), textcoords="offset points", xytext=(5, 5), fontsize=7.5)
     for s in markers:
         if s in t.index:
-            mk, col, lab = MARK[s]
+            mk, col, _ = MARK[s]
             r = t.loc[s]
-            a.errorbar(r.NLPD, r.HV, xerr=r.NLPD_sem, yerr=r.HV_sem, marker=mk, color=col, ms=11 if mk == "*" else 6,
-                       ls="none", capsize=0, label=lab, zorder=5)
+            a.errorbar(r.NLPD, r.HV, xerr=r.NLPD_sem, yerr=r.HV_sem, marker=mk, color=col, ms=13 if mk == "*" else 7,
+                       mec="k", mew=0.5, ls="none", capsize=0, zorder=5)
     if f.NLPD.max() > 5:      # the synthetic problem: exploitation only has NLPD near 21
         a.set_xscale("log")
     if not a.xaxis_inverted():
         a.invert_xaxis()
-    a.set_xlabel("NLPD (nats), axis reversed")
+    a.set_xlabel("NLPD (Nats), Axis Reversed"); a.set_ylabel("Final Hypervolume")
 
 
-def row(problems, name, markers=(), extra=None):
-    n = len(problems) + (extra is not None)
-    fig, ax = plt.subplots(1, n, figsize=(2.9 * n, 2.6), squeeze=False)
-    for a, p in zip(ax[0], problems):
-        panel(a, p + ("-MAIN" if p == "Magnets" else "_MAIN"), markers=markers)
-        a.set_title(NAME[p])
-    ax[0, 0].set_ylabel("final hypervolume")
-    if extra is not None:
-        extra(ax[0, -1])
-    ax[0, 0].legend(fontsize=7, frameon=False, loc="lower left")
-    fig.tight_layout()
-    fig.savefig(FIG / name)
-    plt.close(fig)
+H = lambda **k: plt.Line2D([], [], **k)
+bal_handles = [H(marker="o", color=BAL[s], ls="none", ms=5, label=f"{FIXED[s]} exploration") for s in FIXED]
+mark_handles = [H(marker=m, color=c, mec="k", mew=0.5, ls="none", ms=11 if m == "*" else 7, label=l) for m, c, l in MARK.values()]
 
+# Balance figure: three panels on a 2 by 2 grid, the fourth cell holds the legend
+fig, ax = plt.subplots(2, 2, figsize=(W, 5.6))
+for a, p_, letter in zip(ax.flat, ["Magnets", "MP-D", "SYN-PEAKS"], "abc"):
+    panel(a, main(p_)); title(a, letter, NAME[p_])
+ax[1, 1].axis("off")
+ax[1, 1].legend(handles=bal_handles, loc="center", frameon=False, fontsize=9, title="Balance", title_fontsize=9.5)
+fig.tight_layout(); fig.savefig(FIG / "fig_balance.pdf"); plt.close(fig)
 
-def quarters(a):
-    txt = (REPO / "figures/v4/storyline_checks.txt").read_text()
-    for key, lab, col in [("Magnets-MAIN", "Fe-Co-Ni", "tab:blue"), ("MP-D_MAIN", "refractory alloy", "tab:orange"),
-                          ("SYN-PEAKS_MAIN", "synthetic", "tab:green")]:
-        q = [float(x) for x in re.search(rf"{key}\s+n \d+: quarters ([\d. ]+);", txt).group(1).split()]
-        a.plot([1, 2, 3, 4], [100 * x for x in q], marker="o", ms=3.5, color=col, label=lab)
-    a.set_ylim(0, 100); a.set_xticks([1, 2, 3, 4])
-    a.set_xlabel("quarter of the campaign"); a.set_ylabel("exploration chosen (%)")
-    a.set_title("LLM agent"); a.legend(fontsize=7, frameon=False)
-
-
-row(["Magnets", "MP-D", "SYN-PEAKS"], "fig_balance.pdf")
-# Figure C: top row as figure A with markers and the agent's exploration by quarter; bottom row under constraints
-fig, ax = plt.subplots(2, 4, figsize=(11.6, 5.4))
-for a, p_ in zip(ax[0], ["Magnets", "MP-D", "SYN-PEAKS"]):
-    panel(a, p_ + ("-MAIN" if p_ == "Magnets" else "_MAIN"), markers=MARK)
-    a.set_title(NAME[p_])
-quarters(ax[0, 3])
+# Adaptive figure: the three problems without a constraint, then the two alloy problems under each constraint
+fig = plt.figure(figsize=(W, 7.6))
+gs = fig.add_gridspec(3, 6)
+top = [fig.add_subplot(gs[0, 2 * k:2 * k + 2]) for k in range(3)]
+for a, p_, letter in zip(top, ["Magnets", "MP-D", "SYN-PEAKS"], "abc"):
+    panel(a, main(p_), markers=MARK); title(a, letter, NAME[p_].replace(" Problem", ""))
 k = 0
-for p_, pname in [("Magnets", "Fe-Co-Ni"), ("MP-D", "Refractory alloy")]:
-    for prob, level, cname in [(p_ + ("-BUDGET" if p_ == "Magnets" else "_BUDGET"), "none", "budget cut"),
-                               (p_ + ("-MAIN" if p_ == "Magnets" else "_MAIN"), "1.0", "element stock limit")]:
-        a = ax[1, k]; k += 1
-        panel(a, p_ + ("-MAIN" if p_ == "Magnets" else "_MAIN"), color="0.75", label="no constraint", annotate=False)
-        panel(a, prob, level, markers=MARK, label=f"under the constraint")
-        a.set_title(f"{pname}, {cname}")
-ax[0, 0].set_ylabel("final hypervolume"); ax[1, 0].set_ylabel("final hypervolume")
-ax[0, 0].legend(fontsize=7, frameon=False, loc="lower left")
-ax[1, 0].legend(fontsize=6.5, frameon=False, loc="lower left")
-fig.tight_layout()
-fig.savefig(FIG / "fig_adaptive.pdf")
-plt.close(fig)
-print("wrote fig_balance.pdf, fig_adaptive.pdf to", FIG.relative_to(REPO))
+for i, (p_, pname) in enumerate([("Magnets", "Fe-Co-Ni"), ("MP-D", "Refractory Alloy")]):
+    for j, (prob, level, cname) in enumerate([(p_ + ("-BUDGET" if p_ == "Magnets" else "_BUDGET"), "none", "Budget Cut"),
+                                              (main(p_), "1.0", "Stock Limit")]):
+        a = fig.add_subplot(gs[1 + i, 3 * j:3 * j + 3])
+        panel(a, main(p_), grey=True)
+        panel(a, prob, level, markers=MARK)
+        title(a, "defg"[k], f"{pname}, {cname}"); k += 1
+for a in top[1:]:
+    a.set_ylabel("")
+fig.legend(handles=mark_handles + [H(marker="o", color="0.35", ms=5, label="Fixed balances under the condition shown"),
+                                   H(marker="o", color="0.8", ms=5, label="Fixed balances without the constraint")],
+           loc="lower center", ncol=3, frameon=False, fontsize=8)
+fig.tight_layout(rect=(0, 0.06, 1, 1)); fig.savefig(FIG / "fig_adaptive.pdf"); plt.close(fig)
 
-
-# Figure B: hypervolume against iteration for placements at a fixed balance
-import numpy as np
+# Placement figure: hypervolume against iteration for placements at a fixed balance
 fm = pd.concat([pd.read_csv(REPO / f"results/{r}/final_metrics.csv") for r in ["v4", "v4_controls", "burst22"]])
 fm = fm.drop_duplicates(["problem", "strategy", "seed"])
-ROWS = [[("Fixed-Mixed", "exploration-first schedule", "tab:green"), ("Exploit-First", "exploitation-first schedule", "tab:cyan"),
-         ("Random-50pct-IVR", "random allocation at 50% exploration", "0.3")],
-        [("Seq-22", "initial-exploration schedule", "tab:olive"), ("qEHVI", "exploitation only", "tab:blue"),
-         ("Random-12pct-IVR", "random allocation at 12% exploration", "0.3")]]
-PROBS = [("Magnets-MAIN", "Fe-Co-Ni problem"), ("MP-D_MAIN", "Refractory alloy problem"), ("SYN-PEAKS_MAIN", "Synthetic problem")]
-fig, ax = plt.subplots(2, 3, figsize=(8.4, 4.8), sharex=True)
+ROWS = [[("Fixed-Mixed", "Exploration-first schedule", "tab:green"), ("Exploit-First", "Exploitation-first schedule", "tab:purple"),
+         ("Random-50pct-IVR", "Random allocation at 50%", "0.3")],
+        [("Seq-22", "Initial-exploration schedule", "tab:red"), ("qEHVI", "Exploitation only", "tab:blue"),
+         ("Random-12pct-IVR", "Random allocation at 12%", "0.3")]]
+fig, ax = plt.subplots(2, 3, figsize=(W, 4.9), sharex=True)
 for i, strategies in enumerate(ROWS):
-    for j, (prob, pname) in enumerate(PROBS):
+    for j, p_ in enumerate(["Magnets", "MP-D", "SYN-PEAKS"]):
         a = ax[i, j]
         for s_, lab, col in strategies:
-            t = fm[(fm.problem == prob) & (fm.strategy == s_)]
+            t = fm[(fm.problem == main(p_)) & (fm.strategy == s_)]
             # the log is written before each batch is evaluated, so the refit final value is appended as the last point
             curves = np.array([list(pd.read_csv(f.replace("_evaluations", "_convergence")).metric_hv_ratio) + [hv]
                                for f, hv in zip(t.file, t.HV)])
             m, se = curves.mean(0), curves.std(0, ddof=1) / np.sqrt(len(curves))
             x = np.arange(len(m))
-            a.plot(x, m, color=col, lw=1.2, label=lab)
+            a.plot(x, m, color=col, lw=1.4, label=lab)
             a.fill_between(x, m - se, m + se, color=col, alpha=0.2, lw=0)
-        if i == 0:
-            a.set_title(pname)
+        title(a, "abcdef"[3 * i + j], NAME[p_].replace(" Problem", ""))
         if i == 1:
-            a.set_xlabel("iteration")
+            a.set_xlabel("Iteration")
         if j == 0:
-            a.set_ylabel("hypervolume")
-            a.legend(fontsize=6.5, frameon=False, loc="lower right")
-fig.tight_layout()
-fig.savefig(FIG / "fig_placement.pdf")
-plt.close(fig)
+            a.set_ylabel("Hypervolume")
+            a.legend(fontsize=6, frameon=False, loc="lower right")
+fig.tight_layout(); fig.savefig(FIG / "fig_placement.pdf"); plt.close(fig)
 
-# Figure D: what the campaign state predicts
+# Campaign-state figure: number of predictive features against the number of batches after the decision
 st = pd.read_csv(REPO / "figures/testbed/secondary/search_targets.csv").set_index("target")
-HOR = [("1step", "next"), ("br2", "2"), ("br4", "4"), ("br9", "9"), ("brend", "end")]
-fig, ax = plt.subplots(1, 3, figsize=(8.4, 2.7), gridspec_kw={"width_ratios": [1.5, 1, 1]})
-for out, lab, col in [("HV", "hypervolume", "tab:blue"), ("NLPD", "NLPD", "tab:orange"), ("COV", "coverage of the 90% interval", "tab:green")]:
-    for c, lw in [("d10", 1.6), ("d21", 0.6), ("d20", 0.6)]:
+HOR = [("1step", "Next"), ("br2", "2"), ("br4", "4"), ("br9", "9"), ("brend", "End")]
+fig, a = plt.subplots(figsize=(4.6, 3.2))
+for out, lab, col in [("HV", "Hypervolume", "tab:blue"), ("NLPD", "NLPD", "tab:red")]:
+    for c, lw in [("d10", 2), ("d21", 0.8), ("d20", 0.8)]:
         y = [st.loc[f"{h}_{out}_{c}"].n_pass for h, _ in HOR]       # features above the shuffled level in all three groups of problems
-        ax[0].plot(range(5), y, marker="o", ms=3, color=col, lw=lw, alpha=1 if c == "d10" else 0.5, label=lab if c == "d10" else None)
-ax[0].set_yscale("symlog", linthresh=1); ax[0].set_ylim(-0.3, 1e5)
-ax[0].set_xticks(range(5)); ax[0].set_xticklabels([h for _, h in HOR])
-ax[0].set_xlabel("batches after the decision"); ax[0].set_ylabel("features above the shuffled level")
-ax[0].legend(fontsize=7, frameon=False)
-txt = (REPO / "figures/v4/storyline_checks.txt").read_text()
-for a, out, yl in [(ax[1], "HV", "gain in final hypervolume"), (ax[2], "NLPD", "gain in NLPD (nats)")]:
-    for k, (key, lab) in enumerate([("Magnets", "Fe-Co-Ni"), ("MP-D", "refractory\nalloy"), ("SYN-PEAKS", "synthetic")]):
-        m = re.search(rf"{out}\s+{re.escape(key)}\s+states\s+\d+: best of 3 minus best constant ([\d.]+); same from random numbers alone ~([\d.]+)", txt)
-        a.bar(k - 0.2, float(m.group(1)), 0.4, color="tab:red", label="best of the three allocations" if k == 0 else None)
-        a.bar(k + 0.2, float(m.group(2)), 0.4, color="0.7", label="random numbers alone" if k == 0 else None)
-    a.set_xticks(range(3)); a.set_xticklabels(["Fe-Co-Ni", "refractory\nalloy", "synthetic"]); a.set_ylabel(yl)
-ax[1].legend(fontsize=6.5, frameon=False)
-fig.tight_layout()
-fig.savefig(FIG / "fig_predict.pdf")
-print("wrote fig_placement.pdf, fig_predict.pdf")
+        a.plot(range(5), y, marker="o", ms=4 if c == "d10" else 2.5, color=col, lw=lw, alpha=1 if c == "d10" else 0.45,
+               label=lab if c == "d10" else None)
+a.set_yscale("symlog", linthresh=1); a.set_ylim(-0.3, 1e5)
+a.set_yticks([0, 1, 10, 100, 1000, 10000]); a.set_yticklabels(["0", "1", "10", "100", "1,000", "10,000"])
+a.set_xticks(range(5)); a.set_xticklabels([h for _, h in HOR])
+a.set_xlabel("Batches After the Decision"); a.set_ylabel("Predictive Features (of 41,945)")
+a.legend(frameon=False, fontsize=8, title="Effect on", title_fontsize=8)
+fig.tight_layout(); fig.savefig(FIG / "fig_predict.pdf"); plt.close(fig)
+print("wrote fig_balance, fig_adaptive, fig_placement, fig_predict")

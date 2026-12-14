@@ -1,9 +1,9 @@
-\begin{longtable}{llllll}
-\caption{Search for features of the campaign state that predict the effect of giving one point of a batch to exploration. For each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect and the shuffled level, in each of the three groups of problems, and the number of candidates that are predictive in all three.}\label{tab:search}\\
+\begin{table}[!htbp]
+\centering\footnotesize
+\begin{tabular}{llllll}
 \hline
 Outcome & After & Generated, first half & Generated, second half & Named problems & Predictive candidates \\
 \hline
-\endhead
 hypervolume & next batch & 0.48 / 0.33 & 0.37 / 0.24 & 0.40 / 0.30 & 22{,}668 \\
 hypervolume & 2 batches & 0.39 / 0.22 & 0.32 / 0.20 & 0.46 / 0.44 & 58 \\
 hypervolume & 4 batches & 0.38 / 0.22 & 0.21 / 0.21 & 0.35 / 0.46 & 0 \\
@@ -20,4 +20,6 @@ coverage & 4 batches & 0.24 / 0.21 & 0.19 / 0.21 & 0.45 / 0.40 & 0 \\
 coverage & 9 batches & 0.17 / 0.20 & 0.20 / 0.20 & 0.34 / 0.43 & 0 \\
 coverage & end of campaign & 0.16 / 0.20 & 0.20 / 0.21 & 0.35 / 0.42 & 0 \\
 \hline
-\end{longtable}
+\end{tabular}
+\caption{Search for features of the campaign state that predict the effect of giving one point of a batch to exploration. For each outcome and each number of batches after the decision, the largest rank correlation of any candidate with the effect and the shuffled level, in each of the three groups of problems, and the number of candidates that are predictive in all three.}\label{tab:search}
+\end{table}

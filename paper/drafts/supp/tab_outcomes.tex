@@ -1,9 +1,9 @@
-\begin{longtable}{p{1.6cm}p{4.2cm}llll}
-\caption{Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison.}\label{tab:outcomes-full}\\
+\begin{table}[!htbp]
+\centering\footnotesize
+\begin{tabular}{llllll}
 \hline
 Problem & Strategy & Final hypervolume & NLPD (nats) & NLPD at the Pareto front & Coverage of the 90\% interval \\
 \hline
-\endhead
 Fe-Co-Ni & exploitation only & $0.859 \pm 0.006$ & $0.842 \pm 0.043$ & $0.862 \pm 0.083$ & $0.799 \pm 0.009$ \\
 Fe-Co-Ni & exploration only & $0.775 \pm 0.008$ & $0.381 \pm 0.020$ & $0.849 \pm 0.064$ & $0.838 \pm 0.006$ \\
 Fe-Co-Ni & exploration-first schedule & $0.849 \pm 0.005$ & $0.525 \pm 0.036$ & $0.822 \pm 0.141$ & $0.819 \pm 0.008$ \\
@@ -45,4 +45,6 @@ synthetic & random allocation at 25\% & $0.545 \pm 0.021$ & $0.885 \pm 0.167$ & 
 synthetic & random allocation at 50\% & $0.516 \pm 0.013$ & $0.433 \pm 0.141$ & $274.022 \pm 48.651$ & $0.900 \pm 0.009$ \\
 synthetic & random allocation at 75\% & $0.533 \pm 0.017$ & $0.238 \pm 0.092$ & $234.867 \pm 35.365$ & $0.918 \pm 0.008$ \\
 \hline
-\end{longtable}
+\end{tabular}
+\caption{Outcomes of every strategy without a constraint, as the mean over 25 seeds with its standard error. NLPD at the Pareto front is the NLPD of the final model over the compositions of the Pareto front of the full design space. Joint entropy search used alone is an information-based acquisition function included for comparison.}\label{tab:outcomes-full}
+\end{table}

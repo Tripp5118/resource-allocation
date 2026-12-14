@@ -1,9 +1,9 @@
-\begin{longtable}{llll}
-\caption{Peaks of the synthetic problem evaluated in a campaign, as means over 25 seeds. The problem has three peaks. A peak counts as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.}\label{tab:peaks}\\
+\begin{table}[!htbp]
+\centering\footnotesize
+\begin{tabular}{llll}
 \hline
 Strategy & Peaks evaluated per run & Fraction of runs with a peak & Peaks evaluated in the first two iterations \\
 \hline
-\endhead
 LLM agent & 0.32 & 0.28 & 0.0 \\
 exploitation-first schedule & 0.40 & 0.36 & 0.0 \\
 exploration-first schedule & 0.44 & 0.40 & 0.0 \\
@@ -19,4 +19,6 @@ rule-based strategy replayed from another seed & 0.56 & 0.48 & 0.0 \\
 initial-exploration schedule & 0.72 & 0.68 & 0.0 \\
 exploitation only & 0.32 & 0.24 & 0.0 \\
 \hline
-\end{longtable}
+\end{tabular}
+\caption{Peaks of the synthetic problem evaluated in a campaign, as means over 25 seeds. The problem has three peaks. A peak counts as evaluated when a measured composition lies on its centre or on a neighbouring composition of the composition grid.}\label{tab:peaks}
+\end{table}

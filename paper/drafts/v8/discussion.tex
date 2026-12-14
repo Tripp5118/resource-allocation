@@ -50,7 +50,7 @@ The only point that we found to differ was the start of a campaign on the synthe
 Consistent with this, the adaptive strategies performed like fixed balances near their own in final hypervolume and NLPD in all but a few of the comparisons (Fig.~\ref{fig:adaptive}a to c).
 The LLM agent is the clearest example. It was asked to weigh both outcomes and was given no rule for doing so.
 % num: steps
-It gave one experiment to each acquisition function in 86.5\% of its decisions and kept its balance near 50\% in every quarter of a campaign (Fig.~\ref{fig:adaptive}d), which is in practice a fixed balance.
+It gave one experiment to each acquisition function in 86.5\% of its decisions and kept its balance near 50\% in every quarter of a campaign, which is in practice a fixed balance.
 Our adaptive strategies therefore differ from those of other studies, which report that adaptive selection among acquisition functions improves on fixed choices~\cite{hoffman2011portfolio,ngo2026adaptive,sinha2026portfolio}.
 We suspect that the difference lies in whether the goals of a campaign make the acquisition functions cooperate, for example when feasible candidates must be found before the hypervolume of feasible candidates can increase.
 With hypervolume and model accuracy as separate goals, our alloy problems are not of that kind.
@@ -58,8 +58,8 @@ With hypervolume and model accuracy as separate goals, our alloy problems are no
 % para: 7-D6
 Because adaptation performed so much like a fixed balance, we examined whether the campaign state contained information that a strategy could have used (Appendix~\ref{app:predict-how}).
 % num: state
-Features of the state predict the effect of an allocation on the hypervolume of the next batch, but at the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between allocations (Fig.~\ref{fig:predict}a).
+Features of the state predict the effect of an allocation on the hypervolume of the next batch, but at the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between allocations (Fig.~\ref{fig:predict}).
 A possible explanation is that later batches compensate for an earlier choice, because EHVI can later select the points that an exploratory batch passed over.
-The gain available from a single better decision is correspondingly small, about the size that repeats of the same allocation produce by chance (Fig.~\ref{fig:predict}b and c).
+The gain available from a single better decision is correspondingly small, about the size that repeats of the same allocation produce by chance (Table~\ref{tab:gain}).
 Taken with the outcomes above, this suggests that a small fixed amount of exploration is a sound choice for a campaign on problems like ours. A balance of 12\% here gave a more accurate model with no distinguishable loss of final hypervolume on any of the three problems.
 Where optima may be difficult to discover, a short period of exploration at the start is worth trying as well. We found no case in which an adaptive strategy would be the better choice.

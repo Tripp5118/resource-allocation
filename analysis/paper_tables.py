@@ -24,8 +24,9 @@ P = {"Magnets-MAIN": ("Fe-Co-Ni", "none"), "Magnets-BUDGET": ("Fe-Co-Ni", "budge
 
 def table(name, label, caption, cols, rows, align=None):
     body = " \\\\\n".join(" & ".join(str(c) for c in r) for r in rows)
-    (OUT / name).write_text(f"\\begin{{longtable}}{{{align or 'l' * len(cols)}}}\n\\caption{{{caption}}}\\label{{{label}}}\\\\\n\\hline\n"
-                            + " & ".join(cols) + " \\\\\n\\hline\n\\endhead\n" + body + " \\\\\n\\hline\n\\end{longtable}\n")
+    (OUT / name).write_text(f"\\begin{{table}}[!htbp]\n\\centering\\footnotesize\n\\begin{{tabular}}{{{'l' * len(cols)}}}\n\\hline\n"
+                            + " & ".join(cols) + " \\\\\n\\hline\n" + body + " \\\\\n\\hline\n\\end{tabular}\n"
+                            + f"\\caption{{{caption}}}\\label{{{label}}}\n\\end{{table}}\n")
     print(f"{name}: {len(rows)} rows")
 
 
@@ -143,11 +144,26 @@ for title, ss in GROUPS:
     for s in ss:
         b = FIXED.get(s) or "--".join(str(int(round(100 * x))) for x in (lambda v: (v.min(), v.max()))(
             np.array([bal.loc[(p, s), "share"] for p in PR])))
-        lines.append(" & ".join([S[s], b] + [cell(p, s, c, 3 if c == "HV" else 2) for p in PR for c in ("HV", "NLPD")] + [PEAKS[s]]))
+        lines.append(" & ".join([S[s].replace("exploitation only", "pure exploitation"), b] + [cell(p, s, c, 3 if c == "HV" else 2) for p in PR for c in ("HV", "NLPD")] + [PEAKS[s]]))
 (OUT / "tab_main.tex").write_text(
-    "\\begin{table}[htbp]\n\\centering\\small\n\\caption{Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. "
-    "The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of exploitation only on the same "
-    "problem. Peaks is the mean number of the three narrow peaks of the synthetic problem evaluated in a campaign. Standard errors are in Table~\\ref{tab:outcomes-full}.}\\label{tab:outcomes}\n"
+    "\\begin{table}[!htbp]\n\\centering\\small\n"
     "\\begin{tabular}{llccccccc}\n\\hline\n & & \\multicolumn{2}{c}{Fe-Co-Ni} & \\multicolumn{2}{c}{Refractory alloy} & \\multicolumn{3}{c}{Synthetic} \\\\\n"
-    "Strategy & Balance (\\%) & HV & NLPD & HV & NLPD & HV & NLPD & Peaks \\\\\n\\hline\n" + " \\\\\n".join(lines) + " \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n")
+    "Strategy & Balance (\\%) & HV & NLPD & HV & NLPD & HV & NLPD & \\shortstack{Avg. peaks\\\\discovered} \\\\\n\\hline\n" + " \\\\\n".join(lines) + " \\\\\n\\hline\n\\end{tabular}\n\\caption{Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. "
+    "The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of pure exploitation on the same "
+    "problem. The last column is the mean number of the three narrow peaks of the synthetic problem evaluated in a campaign. Standard errors are in Table~\\ref{tab:outcomes-full}.}\\label{tab:outcomes}\n\\end{table}\n")
 print((OUT / "tab_main.tex").read_text())
+
+# main-text table for 5.5: gain of the best of three allocations over the best constant one, and the same from chance
+txt = (REPO / "figures/v4/storyline_checks.txt").read_text()
+g = lambda out, key: re.search(rf"{out}\s+{re.escape(key)}\s+states\s+\d+: best of 3 minus best constant ([\d.]+); same from random numbers alone ~([\d.]+)", txt).groups()
+rows = [(lab, *(f"{float(v):.3f}" for out in ("HV", "NLPD") for v in g(out, key)))
+        for key, lab in [("Magnets", "Fe-Co-Ni"), ("MP-D", "Refractory alloy"), ("SYN-PEAKS", "Synthetic")]]
+(OUT / "tab_gain.tex").write_text(
+    "\\begin{table}[!htbp]\n\\centering\\small\n\\begin{tabular}{lcccc}\n\\hline\n"
+    " & \\multicolumn{2}{c}{Final hypervolume} & \\multicolumn{2}{c}{NLPD (nats)} \\\\\n"
+    "Problem & Best of three & By chance & Best of three & By chance \\\\\n\\hline\n"
+    + " \\\\\n".join(" & ".join(r) for r in rows) + " \\\\\n\\hline\n\\end{tabular}\n"
+    "\\caption{Gain of choosing, after the campaigns have ended, the best of the three allocations played at each campaign state over the best constant "
+    "allocation. By chance is the gain that the best of three repeats of one allocation would show from the spread between repeats alone.}"
+    "\\label{tab:gain}\n\\end{table}\n")
+print((OUT / "tab_gain.tex").read_text())

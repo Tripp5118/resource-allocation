@@ -1,9 +1,9 @@
-\begin{longtable}{p{1.4cm}p{1.8cm}p{2.2cm}lp{2.6cm}lll}
-\caption{Each adaptive strategy compared with the fixed balance nearest its own, for every problem and constraint. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose. An asterisk marks a distinguishable difference, one larger than two of its standard errors before rounding.}\label{tab:adaptive-full}\\
+\begin{table}[!htbp]
+\centering\footnotesize
+\begin{tabular}{llllllll}
 \hline
 Problem & Constraint & Strategy & Expl. & Compared with & Final hypervolume & NLPD (nats) & Mean hypervolume \\
 \hline
-\endhead
 refractory alloy & element stock limit & LLM agent & 51\% & random allocation at 50\% & $-0.006 \pm 0.005$ & $-0.024 \pm 0.026$ & $+0.013 \pm 0.006$$^{*}$ \\
 refractory alloy & element stock limit & GP-Hedge & 6\% & exploitation only & $+0.001 \pm 0.006$ & $-0.061 \pm 0.039$ & $-0.024 \pm 0.008$$^{*}$ \\
 refractory alloy & element stock limit & rule-based strategy & 12\% & exploitation only & $-0.004 \pm 0.004$ & $-0.176 \pm 0.029$$^{*}$ & $-0.004 \pm 0.004$ \\
@@ -44,4 +44,6 @@ synthetic & none & LLM agent & 49\% & random allocation at 50\% & $+0.040 \pm 0.
 synthetic & none & GP-Hedge & 7\% & random allocation at 12\% & $+0.022 \pm 0.036$ & $+8.623 \pm 7.565$ & $+0.008 \pm 0.016$ \\
 synthetic & none & rule-based strategy & 12\% & random allocation at 12\% & $+0.045 \pm 0.037$ & $+0.000 \pm 0.167$ & $+0.006 \pm 0.019$ \\
 \hline
-\end{longtable}
+\end{tabular}
+\caption{Each adaptive strategy compared with the fixed balance nearest its own, for every problem and constraint. Each value is the mean over 25 seeds of the paired difference, strategy minus comparison, with its standard error. The fourth column is the percentage of exploration the strategy chose. An asterisk marks a distinguishable difference, one larger than two of its standard errors before rounding.}\label{tab:adaptive-full}
+\end{table}

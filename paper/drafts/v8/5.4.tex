@@ -11,16 +11,16 @@ The LLM agent is the only adaptive strategy with a balance near 50\%, and it beh
 % num: steps
 It gives one point to each acquisition function in 86.5\% of its decisions.
 % num: steps
-In every quarter of a campaign without a constraint, the percentage of exploration it chooses stays between 45\% and 55\% (Fig.~\ref{fig:adaptive}d), the first two batches included, so the agent does not concentrate exploration at the start as the initial-exploration schedule does.
+In every quarter of a campaign without a constraint, the percentage of exploration it chooses stays between 45\% and 55\%, the first two batches included, so the agent does not concentrate exploration at the start as the initial-exploration schedule does.
 % num: adaptive
 Its outcomes without a constraint accordingly follow those of random allocation at 50\% exploration. On the Fe-Co-Ni problem, for example, the agent ends at a final hypervolume of 0.855 against 0.849 (Table~\ref{tab:outcomes}). Neither final hypervolume nor NLPD is distinguishable between the two on any of the three problems.
 
 % para: 5.4-P3
 The budget cuts and the element stock limits are the cases we test that should most favour an adaptive strategy over a fixed balance, because both take effect during a campaign. A cut lowers the number of evaluations left, and a stock limit removes compositions from the candidate pool as elements run out.
 The adaptive strategies nevertheless remain close to the fixed balances under these constraints.
-Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}e to h).
+Under either constraint the curve of fixed balances on the two alloy problems is lower in final hypervolume than without it, and the three markers still lie along the lowered curve (Fig.~\ref{fig:adaptive}d to g).
 With and without a constraint, choosing the allocation from the campaign state therefore gave no consistent gain in final hypervolume or NLPD over a nearby fixed balance.
 
 % caption: fig:adaptive
-\caption{Final hypervolume against NLPD for the adaptive strategies, with axes as in Fig.~\ref{fig:balance}. Joined points are fixed balances. The square is the rule-based strategy, the triangle GP-Hedge and the star the LLM agent. The fourth panel shows how much the agent explores in each quarter. Bottom-row curves are black under a constraint and grey without. Every marker lies along a curve of fixed balances, and the agent stays near 50\%.}
+\caption{Final hypervolume against NLPD for the adaptive strategies, with axes as in Fig.~\ref{fig:balance}. Coloured points joined by a line are the fixed balances. Panels a to c show the three problems without a constraint. Panels d to g show the two alloy problems under a budget cut and under the element stock limit, with the fixed balances without the constraint in grey. In every panel the adaptive strategies lie along a curve of fixed balances.}
 \label{fig:adaptive}

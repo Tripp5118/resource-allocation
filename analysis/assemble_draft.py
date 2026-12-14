@@ -19,12 +19,27 @@ PROMPT = REPO.parent / "resource-allocation-agent/prompts/agent_split.md"
 
 
 def figures(tex):
-    def env(m):
+    """Each caption block becomes a figure placed after the first paragraph that cites it, so figures sit near their text."""
+    envs = {}
+    def take(m):
         cap = re.sub(r"\\label\{[^}]*\}", "", m.group(2)).strip()
-        return (f"\\begin{{figure}}[htbp]\n    \\centering\n    \\includegraphics[width=\\linewidth]{{figures/{FIG[m.group(1)]}}}\n"
-                f"    {cap}\n    \\label{{{m.group(1)}}}\n\\end{{figure}}\n")
-    tex = re.sub(r"% caption: (\S+)\n((?:% num:.*\n)?\\caption\{.*?\}[ \t]*(?:\n\\label\{[^}]*\})?)[ \t]*(?=\n|$)", env, tex, flags=re.S)
+        envs[m.group(1)] = (f"\\begin{{figure}}[!htbp]\n    \\centering\n    \\includegraphics[width={'0.65' if m.group(1) == 'fig:predict' else ''}\\linewidth]{{figures/{FIG[m.group(1)]}}}\n"
+                            f"    {cap}\n    \\label{{{m.group(1)}}}\n\\end{{figure}}")
+        return ""
+    tex = re.sub(r"% caption: (\S+)\n((?:% num:.*\n)?\\caption\{.*?\}[ \t]*(?:\n\\label\{[^}]*\})?)[ \t]*(?=\n|$)", take, tex, flags=re.S)
+    paras = tex.split("\n\n")
+    for label, env in envs.items():
+        k = next((i for i, p_ in enumerate(paras) if f"\\ref{{{label}}}" in p_), len(paras) - 1)
+        paras.insert(k + 1, env)
+    tex = "\n\n".join(paras)
+    tex = tex.replace("\\begin{figure}[htbp]", "\\begin{figure}[!htbp]").replace("\\begin{table}[h]", "\\begin{table}[!htbp]")
     return tex.replace("Fig.~\\ref{fig:ucb}", "Section~\\ref{app:ucb}").replace("Figure~\\ref{fig:ucb}", "Section~\\ref{app:ucb}")
+
+
+def fit_tables(tex):
+    """No table is wider than the page."""
+    tex = tex.replace("\\begin{longtable}", "{\\footnotesize\\setlength{\\tabcolsep}{3pt}\\begin{longtable}").replace("\\end{longtable}", "\\end{longtable}}")
+    return re.sub(r"\\begin\{tabular\}.*?\\end\{tabular\}", lambda m: "\\begin{adjustbox}{max width=\\linewidth}\n" + m.group(0) + "\n\\end{adjustbox}", tex, flags=re.S)
 
 
 def main():
@@ -34,6 +49,8 @@ def main():
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{graphicx,amsmath,amssymb,booktabs,longtable,tabularx,multirow,makecell,xcolor,float,caption,subcaption,enumitem,listings,lineno}
 \usepackage[most]{tcolorbox}
+\usepackage{adjustbox}
+\captionsetup{font=small,labelfont=bf}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 \newcommand{\etal}{\textit{et al}.}
@@ -72,7 +89,7 @@ def main():
         body.append(a)
     else:
         missing.append("r1/appendix")
-    tex = pre + "\\graphicspath{{../../}}\n\\begin{document}\n" + "\n\n".join(body) + "\n\\end{document}\n"
+    tex = pre + "\\graphicspath{{../../}}\n\\begin{document}\n" + fit_tables("\n\n".join(body)) + "\n\\end{document}\n"
     (OUT / "main_draft.tex").write_text(tex)
     print("missing parts:", missing or "none")
     for cmd in (["pdflatex", "-interaction=nonstopmode", "main_draft"], ["bibtex", "main_draft"],
