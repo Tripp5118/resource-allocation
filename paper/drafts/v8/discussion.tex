@@ -19,7 +19,7 @@ Exploration only on the Fe-Co-Ni problem ends with an NLPD of 0.38, slightly abo
 % num: balance
 On the synthetic problem, NLPD rises from 0.50 at a balance of 12\% to 0.89 at 25\% (Table~\ref{tab:outcomes}).
 For the first, we suspect that the cause is the way IVR selects points.
-IVR does not use the measured values, so it does not place more points where the response changes quickly, whereas the points selected by EHVI fall in high-performing regions and may improve the model there.
+IVR is agnostic to the objectives and selects points purely to reduce the variance of the model, so it does not place more points where the response changes quickly, whereas the points selected by EHVI fall in high-performing regions and may improve the model there.
 A campaign of exploration only has none of those points.
 For the second, NLPD on the synthetic problem varies widely between seeds, and a few compositions near the narrow peaks may account for much of that variation. As a result, the order of two neighbouring balances is less certain there than on the alloy problems.
 
