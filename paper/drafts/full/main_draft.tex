@@ -292,11 +292,11 @@ LLM agent & 48--49 & $0.855$ & $0.52$$^{*}$ & $0.950$$^{*}$ & $-0.01$$^{*}$ & $0
 
 
 % para: 5.2-P2
-What this accuracy costs in final hypervolume differs between the problems, so the amount of exploration a campaign can afford before it loses hypervolume is not the same for all three (Fig.~\ref{fig:balance}).
+What this accuracy costs in final hypervolume differs between the problems, so the balance at which a campaign begins to lose hypervolume is not the same for all three (Fig.~\ref{fig:balance}).
 % num: balance
 Final hypervolume on the Fe-Co-Ni problem is indistinguishable from that of exploitation only up to a balance of 50\% exploration and falls beyond it, to 0.775 for exploration only against 0.859 for exploitation only.
 % num: balance
-The refractory alloy problem affords less. Its mean final hypervolume is lower at each balance than at the one before, and the loss is already distinguishable at 25\%, where it ends at 0.962 against 0.972.
+The refractory alloy problem loses hypervolume sooner. Its mean final hypervolume is lower at each balance than at the one before, and the loss is already distinguishable at 25\%, where it ends at 0.962 against 0.972.
 % num: balance
 The synthetic problem shows neither pattern. None of its balances differs distinguishably from exploitation only in final hypervolume, and the highest mean is at 12\%.
 
@@ -308,7 +308,7 @@ In every campaign of this subsection that mixes the two acquisition functions, t
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/fig_balance.pdf}
-    \caption{Final hypervolume against NLPD for the six balances, one panel per problem. Points are means over 25 seeds, labelled with the percentage of exploration, with standard errors as bars. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems the first quarter of exploration buys accuracy for little hypervolume and the last quarter costs the most. On the synthetic problem, exploitation only leaves by far the least accurate model.}
+    \caption{Final hypervolume against NLPD for the six balances, one panel per problem. Points are means over 25 seeds, labelled with the percentage of exploration, with standard errors as bars. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems the first quarter of exploration improves accuracy for little hypervolume and the last quarter costs the most. On the synthetic problem, exploitation only leaves by far the least accurate model.}
     \label{fig:balance}
 \end{figure}
 
@@ -410,7 +410,7 @@ To set a threshold, we shuffle the effects among the states and record the large
 A feature passes when its correlation with the effect is above that threshold in each of three groups of problems, which are the two halves of the generated problems and the three other problems (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P2
-For the next batch, the campaign state does predict the effect of a division.
+For the next batch, the campaign state predicts the effect of a division.
 % num: state
 When one point of the batch is given to IVR in place of none, 22,668 candidates pass for the effect on hypervolume (Fig.~\ref{fig:predict}a).
 These candidates measure how much hypervolume EHVI expects to gain, and the hypervolume lost to the exploratory point is larger where that expected gain is larger (Table~\ref{tab:search}).
@@ -453,70 +453,81 @@ On these problems and for these features, the campaign state does not indicate w
 \label{sec:discussion}
 
 % para: 7-D1
-The first effect we observe across the problems is that mixing exploration into a campaign does help, and what it buys is a more accurate surrogate model.
-The tradeoff between hypervolume and model accuracy is not even along the range of balances. The first exploratory experiments come close to free, and each further step toward exploration only gains less accuracy and gives up more hypervolume.
+The primary effect observed across the problems is that mixing exploration into a campaign increases the accuracy of the final surrogate model, and that on the two alloy problems it does so in a tradeoff with final hypervolume.
+Final hypervolume and NLPD do not respond in the same way as the amount of exploration increases, so the mix that suits a campaign depends on how its two outcomes are valued.
 % num: balance
-On the Fe-Co-Ni problem, moving from exploitation only to a balance of 50\% exploration lowers NLPD by 0.39 nats and costs 0.010 of final hypervolume (Table~\ref{tab:outcomes}).
-% num: steps
-On the same problem, the last step, from a balance of 75\% exploration to exploration only, costs 0.052 of final hypervolume and lowers NLPD no further (Table~\ref{tab:steps}).
-The curves of the two alloy problems in Fig.~\ref{fig:balance}a and b have this shape, nearly flat at small balances and steep toward exploration only.
-For a campaign that values both outcomes, the useful region is therefore the region of small balances, where much of the accuracy is gained and little of the hypervolume is lost.
+On the Fe-Co-Ni problem, for example, the first half of the range, from exploitation only to a balance of 50\% exploration, lowers NLPD from 0.84 to 0.45 while final hypervolume changes from 0.859 to 0.849 (Table~\ref{tab:outcomes}).
+% num: balance
+The second half, from 50\% to exploration only, lowers NLPD by a further 0.07 and reduces final hypervolume to 0.775.
+The refractory alloy problem follows the same shape with an earlier loss of hypervolume (Fig.~\ref{fig:balance}a and b).
+The synthetic problem responds differently. Any exploration lowers its NLPD sharply, and none of its balances differs distinguishably from exploitation only in final hypervolume.
+On the alloy problems, most of the gain in accuracy is obtained at balances up to 50\%, where less hypervolume is lost than beyond, and a campaign that values both outcomes would choose its balance in this lower half of the range.
 
 % para: 7-D2
-The rule that more exploration gives a more accurate model has two exceptions, and they deserve a word.
+More exploration did not give a more accurate model in every case.
 % num: balance
-Exploration only on the Fe-Co-Ni problem ends with an NLPD of 0.38, no lower than the 0.34 reached at a balance of 75\% exploration, and the difference is not distinguishable (Table~\ref{tab:outcomes}).
+Exploration only on the Fe-Co-Ni problem ends with an NLPD of 0.38, slightly above the 0.34 reached at a balance of 75\%.
 % num: balance
-The reversal is clearer on the synthetic problem, where NLPD is 0.89 at a balance of 25\% exploration against 0.50 at 12\%, a distinguishable rise.
-We suspect, without having tested it, that the first exception comes from how IVR places points.
-IVR chooses points without regard to the measured values, so it does not concentrate its points where the response changes fastest. The few points that EHVI places in high-performing regions may repair the model in those regions, which a campaign of exploration only never receives.
-The second exception is less telling. A few compositions near the narrow peaks dominate NLPD on the synthetic problem, and it varies widely between seeds, so its order between neighbouring balances is less reliable than on the alloy problems.
+On the synthetic problem, NLPD rises from 0.50 at a balance of 12\% to 0.89 at 25\% (Table~\ref{tab:outcomes}).
+We have not tested the cause of either case.
+For the first, we suspect that the cause is the way IVR selects points.
+IVR does not use the measured values, so it does not place more points where the response changes quickly, whereas the points selected by EHVI fall in high-performing regions and may improve the model there.
+A campaign of exploration only has none of those points.
+For the second, NLPD on the synthetic problem varies widely between seeds, and a few compositions near the narrow peaks may account for much of that variation. As a result, the order of two neighbouring balances is less certain there than on the alloy problems.
 
 % para: 7-D3
-If exploration buys accuracy this cheaply, one might expect the more accurate model to guide EHVI toward a higher final hypervolume, and on the alloy problems it does not.
-The reason we would give is that a campaign here has two goals, a large hypervolume and an accurate model over the whole design space, and each acquisition function serves one of them.
-EHVI already measures where the Pareto front is likely to lie, so accuracy gained in other parts of the design space adds little to what it selects.
-If so, the two acquisition functions compete for the same experiments, and every point given to IVR is a point EHVI does not get. We did not measure this competition directly, and it remains an inference from the outcomes.
-How much exploration a problem affords before its hypervolume falls differs between the problems, and the structure of their design spaces is a possible reason (Fig.~\ref{fig:design-objectives}).
-The Pareto front of the refractory alloy problem is a small contiguous cluster, to which exploratory points elsewhere may add little. The front of the Fe-Co-Ni problem is spread out, so exploratory points have more chance to fall near some part of it.
+Given that a small amount of exploration improves the model at little loss of hypervolume, one might expect the better model to lead EHVI to a higher final hypervolume.
+This was not observed on the alloy problems, where no balance ends with a higher mean final hypervolume than exploitation only.
+Our interpretation is that a campaign here has two separate goals, a large hypervolume and an accurate model over the whole design space, and that each acquisition function serves one of them.
+EHVI already selects points where it expects the Pareto front to be, so accuracy gained in other parts of the design space may add little to its selections.
+Under this interpretation the two acquisition functions compete for the experiments of a batch, and an experiment given to IVR is one that EHVI does not receive.
+We did not measure this competition directly.
+The same interpretation may account for a difference between the two alloy problems. The balance at which hypervolume begins to fall is lower on the refractory alloy problem, and the structure of the design spaces is a possible reason (Fig.~\ref{fig:design-objectives}).
+The Pareto front of the refractory alloy problem is a small contiguous cluster, whereas that of the Fe-Co-Ni problem forms several separate clusters. Exploratory points are then more likely to fall near some part of the Fe-Co-Ni front, which would make the competition weaker on that problem.
 
 % para: 7-D4
-Placement shows the same competition from a second side, and then shows the one case in which it gives way to cooperation.
-On the alloy problems, placing the exploratory experiments first or last changes when hypervolume is gained and hardly changes where the campaign ends. Exploring first ends close to random placement in final hypervolume and gets there later (Fig.~\ref{fig:placement}a to c).
-% num: initial
-The mean hypervolume over the campaign on the refractory alloy problem is 0.764 under the exploration-first schedule against 0.825 under random allocation at 50\% exploration, which matters to anyone who may have to stop a campaign early.
-The synthetic problem is where the argument turns.
-There, two exploratory batches at the start let EHVI find the narrow peaks afterwards from a model built on spread-out points (Fig.~\ref{fig:placement}f), so on this problem the hypervolume goal appears to depend on the accuracy goal, and the two acquisition functions cooperate.
-The alloy problems have no optima that are difficult to discover in this way, and in their campaigns we see no moment at which exploration is worth more than at another.
+The placement of exploration within a campaign is consistent with this competition. If exploratory experiments only take the place of optimizing ones, moving them should change the timing of the gain in hypervolume and little else.
+% num: steps
+Exploring first or last at a balance of 50\% on the alloy problems shifts when hypervolume is gained and alters final hypervolume by about 0.01 at most.
+Under the exploration-first schedule hypervolume rises later than under random placement and reaches a similar final value (Fig.~\ref{fig:placement}a and b), which is a disadvantage for a campaign that may be stopped early.
+The synthetic problem is the one case in which placement raised final hypervolume.
+Two exploratory batches at the start of the campaign raised final hypervolume above that of exploitation only and of random allocation at 12\% exploration, although the balance of this schedule lies between the two (Fig.~\ref{fig:placement}f). These campaigns also went on to evaluate more of the narrow peaks.
+We read this as a case in which one goal depends on the other.
+Finding the peaks appears to have required a model built from points spread over the design space, so here the two acquisition functions cooperated instead of competing.
+The alloy problems have no such narrow optima, and we observed no point in their campaigns at which exploration had a larger effect than elsewhere.
 
 % para: 7-D5
-Taken together, a tradeoff that no balance escapes and the absence of a special moment leave an adaptive strategy little to find. Where one moment was special it was the start of the campaign, which a fixed schedule captures without reading the campaign state.
-Seen this way, the outcome of the adaptive strategies follows from what came before.
-They end where a nearby fixed balance ends, in final hypervolume and in NLPD (Fig.~\ref{fig:adaptive}a to c).
-The LLM agent, asked to weigh both outcomes and given no rule for doing so, settles on what is in practice a fixed balance.
+In our view, the competition on the alloy problems and the single case of cooperation on the synthetic problem may explain why the adaptive strategies gained so little over a fixed balance.
+If exploration exchanges one outcome for the other throughout a campaign, and no point of the campaign differs from the rest, then an adaptive strategy has no better decision available to it than a fixed balance.
+The only point that we found to differ was the start of a campaign on the synthetic problem, and a fixed schedule covers it without reading the campaign state.
+Consistent with this, the adaptive strategies performed like fixed balances near their own in final hypervolume and NLPD in all but a few of the comparisons (Fig.~\ref{fig:adaptive}a to c).
+The LLM agent is the clearest example. It was asked to weigh both outcomes and was given no rule for doing so.
 % num: steps
-It gives one experiment to each acquisition function in 86.5\% of its decisions, and its balance stays near 50\% in every quarter of a campaign (Fig.~\ref{fig:adaptive}d).
-Adaptive selection among acquisition functions has been reported to help in other settings~\cite{hoffman2011portfolio,ngo2026adaptive,sinha2026portfolio}.
-The difference we would point to is whether the goals of a campaign make the acquisition functions cooperate, as when feasible candidates must first be found before the hypervolume of feasible candidates can grow.
-Our alloy problems, with hypervolume and model accuracy as separate goals, are of the other kind.
+It gave one experiment to each acquisition function in 86.5\% of its decisions and kept its balance near 50\% in every quarter of a campaign (Fig.~\ref{fig:adaptive}d), which is in practice a fixed balance.
+Our adaptive strategies therefore differ from those of other studies, which report that adaptive selection among acquisition functions improves on fixed choices~\cite{hoffman2011portfolio,ngo2026adaptive,sinha2026portfolio}.
+We suspect that the difference lies in whether the goals of a campaign make the acquisition functions cooperate, for example when feasible candidates must be found before the hypervolume of feasible candidates can increase.
+With hypervolume and model accuracy as separate goals, our alloy problems are not of that kind.
 
 % para: 7-D6
-Since adaptation does no better than a fixed balance, we asked whether the campaign state held a signal that a strategy could have used and did not.
-It holds one only for the short term.
-The effect of a division on hypervolume is predictable for the next batch and no longer a few batches later, and no outcome is predictable at the end of the campaign (Fig.~\ref{fig:predict}a).
-Our reading, which we did not test, is that later batches may make up for an earlier choice, since EHVI goes on to take the hypervolume that an exploratory batch passed over.
-One better decision also gains about what repeats of the same division give by chance (Fig.~\ref{fig:predict}b and c), so the signal that remains is too short-lived and too small to steer a campaign.
-For someone running a campaign on problems like these, a small fixed amount of exploration, a balance of 12\% exploration here, gives a more accurate model at no distinguishable cost in final hypervolume on any of the three problems.
-Exploring first is worth trying where optima may be difficult to discover.
-The cost of building an adaptive layer is not repaid on these problems.
+Because adaptation performed so much like a fixed balance, we examined whether the campaign state contained information that a strategy could have used.
+The state contained such information only for the short term.
+% num: state
+Features of the state predict the effect of a division on the hypervolume of the next batch, and far fewer do so two batches later.
+% num: state
+At the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between divisions (Fig.~\ref{fig:predict}a).
+A possible explanation, which we did not test, is that later batches compensate for an earlier choice, because EHVI can later select the points that an exploratory batch passed over.
+The gain available from a single better decision is also small, about the size that repeats of the same division produce by chance (Fig.~\ref{fig:predict}b and c).
+Taken with the outcomes above, this suggests that a small fixed amount of exploration is a sound choice for a campaign on problems like ours. A balance of 12\% here gave a more accurate model with no distinguishable loss of final hypervolume on any of the three problems.
+Where optima may be difficult to discover, a short period of exploration at the start is worth trying as well. We found no case in which an adaptive strategy would be the better choice.
 
 % para: 7-D7
-Several limits apply to these readings.
-They come from three problems, batches of two and one type of surrogate model.
-The campaigns used one exploratory acquisition function, which only the test of the campaign state replaced with a second.
-That test searched features from a defined set and compared single decisions rather than sequences of decisions.
-The ground truth models of the two alloy problems are random forests with a piecewise-constant response. They are test functions built from real data and not validated predictors of alloy properties.
-The final models on the Fe-Co-Ni problem are overconfident, with fewer true values inside their 90\% interval than a calibrated model gives (Table~\ref{tab:outcomes-full}).
+These interpretations are subject to several limits.
+The study covers three problems, batches of two experiments and one type of surrogate model.
+IVR was the only exploratory acquisition function, except in the test of the campaign state, which also used an upper confidence bound.
+That test searched a defined set of features and compared single decisions and not sequences of decisions.
+The ground truth models of the two alloy problems are random forests with a piecewise-constant response. They are test functions built from real data and are not validated predictors of alloy properties.
+% num: outcomes
+The final models on the Fe-Co-Ni problem are overconfident, with 80 to 84\% of true values inside the 90\% interval (Table~\ref{tab:outcomes-full}).
 
 
 % ===== v8/conclusion
@@ -530,12 +541,12 @@ We compared fixed balances between exploitation and exploration, schedules that 
 
 % para: 7-C2
 On every problem, mixing exploration into a campaign gives a more accurate model, and on the alloy problems it costs more hypervolume the further the balance moves toward exploration only.
-The first exploratory experiments come almost free, so a small fixed balance improved the model on every problem at no distinguishable cost in final hypervolume.
+The first exploratory experiments cost the least hypervolume, so a small fixed balance improved the model on every problem at no distinguishable cost in final hypervolume.
 Beyond the balance itself, where the exploration falls changed the end of a campaign only on the synthetic problem. There, exploring first let the optimizing acquisition function find the narrow optima and raised the final hypervolume.
 Given a tradeoff of this kind, adapting the balance during a campaign had little to offer. The adaptive strategies, the LLM agent among them, matched fixed balances in both final hypervolume and model accuracy, whether or not a constraint was applied.
-This was corroborated by a search of the campaign state, which found nothing that predicts how the division of a batch changes the end of a campaign.
+This was corroborated by a search of the campaign state, which found no reliable predictor of how the division of a batch changes the end of a campaign.
 Taken together, these outcomes point to what decides whether adaptation can help.
-Where the goals of a campaign are separate, as on the alloy problems, the two acquisition functions compete for experiments, no balance escapes the tradeoff between hypervolume and model accuracy, and an adaptive strategy has no moment to find.
+Where the goals of a campaign are separate, as on the alloy problems, the two acquisition functions compete for experiments, the tradeoff between hypervolume and model accuracy holds at every balance, and an adaptive strategy has no better decision to make than a fixed balance.
 Where one goal depends on the other, as finding the narrow optima of the synthetic problem depended on a model built from spread-out points, the two cooperate. Even then the moment that mattered was the start, which a fixed schedule captures.
 The results therefore suggest that adaptation has something to offer only in the second case.
 

@@ -47,6 +47,21 @@ BRIDGE = {"during", "including", "according", "following", "using", "regarding",
 ALLOW_REPO_SECTIONS = ("statements", "availability")
 
 
+# Showy pacing: sentences that perform instead of stating (author's notes of 2026-12-13).
+WORDS.update({
+    "S1 setup then reveal ('what it buys is', 'the answer is')": ("FAIL",
+        r"\bwhat (it|this|that|they|we|one|the \w+( \w+)?) \w+ (is|are|was|were)\b|\bthe (answer|reason|point|upshot|lesson|catch) is\b|\bit is \w+ that\b(?<!is clear that)"),
+    "S2 emphatic 'does help'": ("FAIL",
+        r"\b(does|did|do) (help|matter|work|hold|predict|change|improve|give|make|show|exist|depend|pay|gain|lose|find|raise|lower)\b"),
+    "S3 buying and selling, or other figure of speech, for a result": ("FAIL",
+        r"\b(buys?|bought|buying|pays? off|paid off|repaid|repays?|afford\w*|for free|(comes?|came|close to|almost|nearly) free|"
+        r"worth its cost|escapes?|repairs?|steers?|a second side|no moment to find|the wrong way)\b"),
+    "S4 writing about the writing": ("FAIL",
+        r"\bdeserves? (a word|mention|attention|comment|note)\b|\bworth (noting|mentioning|a word|stressing)\b|\ba word (on|about)\b|"
+        r"\bthe argument (turns|runs|goes|rests)\b|\bwe (now |next )?turn to\b|\bit (should|must) be noted\b|\bnote that\b|\brecall that\b|"
+        r"\bseen this way\b|\bas (noted|mentioned|discussed|stated) (above|earlier|before)\b|\bin other words\b|\bput (simply|differently)\b"),
+})
+
 FUNC = set("a an the of in on at for to from by with without under over across between than as and or but is are was were be has have had does do did not no it its this that these those which each every both all any more less most least when where while if so we there here after before then also only".split())
 LEAD = set("on in for at under with without across over among".split())
 SIG = re.compile(r"\b(in)?distinguishab\w+|\b(in)?significan\w+|standard errors?\b", re.I)
@@ -193,6 +208,9 @@ def grade(tex, name="", section=None):
         if re.search(r"[?:]", h) or re.search(r"\b(is|are|does|do|beats?|fails?|wins?)\b", h, re.I):
             add("FAIL", "B2 heading is a question or a claim", tex[:m.start()].count("\n") + 1, h)
     flat = " ".join(s for _, _, s in prose)
+    if section == "7" or "conclusion" in name or "discussion" in name:
+        for m in re.finditer(r"\\ref\{(tab:(steps|adaptive-full|agent-choices|peaks|search|detection|features))\}", tex):
+            add("FAIL", "S5 discussion cites an appendix table; point to the main-text table or a figure", tex[:m.start()].count("\n") + 1, m.group(1))
     rp = []
     for start, block in blocks:
         cap = bool(re.search(r"\\caption", block))
