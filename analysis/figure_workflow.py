@@ -47,7 +47,7 @@ ax.text(32, 33, "One iteration of the campaign", ha="center", fontsize=8.3, styl
 w, h, X = 13, 9.4, [4.4, 18.6, 32.8, 47.0]
 s1 = box(X[0], 20.5, w, h, "1. Constraints", "Budget, time and\nstock are updated", fs=7.2)
 s2 = box(X[1], 20.5, w, h, "2. Surrogate", "One Gaussian\nprocess per\nobjective", fs=7.2)
-s3 = box(X[2], 20.5, w, h, "3. Campaign state", "Pareto front,\nhypervolume,\nuncertainty", fs=7.2)
+s3 = box(X[2], 20.5, w, h, "3. State", "Campaign state:\nPareto front, hyper-\nvolume, uncertainty", fs=7.2)
 s4 = box(X[3], 20.5, w, h, "4. Candidates", "EHVI and IVR\nbatches for each\nallocation", fs=7.2)
 s5 = box(X[3], 6, w, h, "5. Allocation", "Chosen by the\nallocation\nstrategy", col=ORANGE, fs=7.2)
 s6 = box(X[2], 6, w, h, "6. Evaluation", "Batch of two on\nthe ground truth\nmodel", fs=7.2)
