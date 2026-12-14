@@ -15,7 +15,7 @@ OUT = D / "full"
 PARTS = ["v8/introduction", "v8/methods", "v8/5.1", "v8/5.2", "v8/5.3", "v8/5.4", "v8/5.5", "v8/discussion", "v8/conclusion"]
 FIG = {"fig:balance": "fig_balance.pdf", "fig:placement": "fig_placement.pdf", "fig:adaptive": "fig_adaptive.pdf",
        "fig:predict": "fig_predict.pdf", "fig:adaptive-constraints": "fig_adaptive_constraints.pdf"}
-WIDTH = {"fig:predict": "0.6", "fig:balance": "", "fig:adaptive": "", "fig:placement": ""}
+WIDTH = { "fig:balance": "", "fig:adaptive": "", "fig:placement": ""}
 PROMPT = REPO.parent / "resource-allocation-agent/prompts/agent_split.md"
 
 

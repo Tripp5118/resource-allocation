@@ -46,9 +46,10 @@ src = inspect.getsource(v1)
 src = src[src.index("def make_fig3_design_space"):src.index("# Figure 4: baseline")]
 src = src[:src.rindex("# ====")]
 # three rows of three: a b (refractory) and a free cell, then c d e, then f g h, so the figure is about as wide as it is tall
-for a, b in [("figsize=(FIG_W_DOUBLE, FIG_H_STANDARD * 3 + 0.8)", "figsize=(10.2, 10.4)"), ("fig.add_gridspec(3, 2)", "fig.add_gridspec(3, 3)"),
-             ("    ax_e = fig.add_subplot(gs[2, 0])\n", "    ax_e = fig.add_subplot(gs[1, 2])\n"),
-             ("    ax_f = fig.add_subplot(gs[2, 1])\n", "    ax_f = fig.add_subplot(gs[2, 0])\n    ax_g = fig.add_subplot(gs[2, 1])\n    ax_h = fig.add_subplot(gs[2, 2])\n"),
+for a, b in [("figsize=(FIG_W_DOUBLE, FIG_H_STANDARD * 3 + 0.8)", "figsize=(10.2, 10.4)"), ("fig.add_gridspec(3, 2)", "fig.add_gridspec(3, 6)"),
+             ("gs[0, 0])", "gs[0, 0:3])"), ("gs[0, 1])", "gs[0, 3:6])"), ("gs[1, 0])", "gs[1, 0:2])"), ("gs[1, 1])", "gs[1, 2:4])"),
+             ("    ax_e = fig.add_subplot(gs[2, 0])\n", "    ax_e = fig.add_subplot(gs[1, 4:6])\n"),
+             ("    ax_f = fig.add_subplot(gs[2, 1])\n", "    ax_f = fig.add_subplot(gs[2, 0:2])\n    ax_g = fig.add_subplot(gs[2, 2:4])\n    ax_h = fig.add_subplot(gs[2, 4:6])\n"),
              ("    _save(fig, out_dir", EXTRA + "    _save(fig, out_dir")]:
     assert src.count(a) == 1, a
     src = src.replace(a, b)

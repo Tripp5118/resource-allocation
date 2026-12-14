@@ -209,14 +209,15 @@ A difference between two strategies is the mean over the 25 seeds of the differe
 \label{sec:ground-truth-objectives}
 % ---------------------------------------------------------------------------
 
-\begin{figure}[!tbp]
+
+The ground truth models were evaluated on the design spaces of the refractory alloy problem and the Fe-Co-Ni problem. This gives the actual Pareto fronts that the strategies try to discover. Fig.~\ref{fig:design-objectives} shows the composition and objective spaces of the three problems.
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{figures/fig3_design_space.png}
     \caption{Design and objective spaces of the three problems, with Pareto-optimal compositions as stars. Plots a and b show the refractory alloy problem, c to f the Fe-Co-Ni problem with its three pairwise projections of the objectives, and g and h the synthetic problem. Design spaces are projections of the composition simplex, and points are coloured by their objective values. The Fe-Co-Ni front forms several separate clusters.}
     \label{fig:design-objectives}
 \end{figure}
-
-The ground truth models were evaluated on the design spaces of the refractory alloy problem and the Fe-Co-Ni problem. This gives the actual Pareto fronts that the strategies try to discover. Fig.~\ref{fig:design-objectives} shows the composition and objective spaces of the three problems.
 
 The refractory alloy problem is focused on a relatively small contiguous cluster within the septenary simplex. Training data and Pareto-optimal compositions form a tight family of neighboring points in composition space, visible in plot a. This spatial concentration carries over directly into the objective space in plot b, where the Pareto front of density and melting temperature is smooth and nearly linear, with all optimal compositions grouped in a compact cluster.
 
@@ -385,22 +386,22 @@ Together with their histories and their pairwise combinations these give 41,945 
 We call a feature predictive when its correlation with the effect of an allocation is stronger than any that the same search finds after the effects are shuffled among the states, in each half of the generated problems and in our three problems (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P2
-For the next batch, the campaign state is weakly predictive of the effect on hypervolume (Fig.~\ref{fig:predict}).
+For the next batch, the campaign state is weakly predictive of the effect on hypervolume (Fig.~\ref{fig:predict}a).
 % num: state
 Where EHVI expects a larger gain, giving one experiment to IVR loses more hypervolume, with a rank correlation of about $-0.5$ on generated problems held out from the search and between $-0.16$ and $-0.31$ on our three problems.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\linewidth]{figures/fig_predict.pdf}
-    \caption{Number of the 41,945 candidate features of the campaign state that are predictive of the effect of an allocation, against the number of batches after the decision. The axis is logarithmic with a position for zero. Solid lines compare one experiment given to IVR with none, and dashed lines the other two comparisons between allocations. Thousands of features are predictive of the effect on hypervolume at the next batch, and almost none by the end of the campaign.}
+    \includegraphics[width=0.8\linewidth]{figures/fig_predict.pdf}
+    \caption{Strongest rank correlation that any of the 41,945 candidate features of the campaign state reaches with the effect of giving one experiment to IVR, against the number of batches after it. Plots a and b show the effect on hypervolume and on NLPD, for the two halves of the generated problems. The grey band is the level reached by chance. For hypervolume the correlation is above chance at the next batch and falls into the band within a few batches.}
     \label{fig:predict}
 \end{figure}
 
 % para: 5.5-P3
 This predictability does not last.
 % num: state
-The number of predictive features falls steeply two batches after the decision (Fig.~\ref{fig:predict}), and at the end of the campaign at most one of the 41,945 candidates remains predictive for any comparison between allocations.
-No more than one feature is predictive of the effect on NLPD at any point.
+The strongest correlation that any feature reaches with the effect on hypervolume falls to the level reached by chance within a few batches (Fig.~\ref{fig:predict}a), and at the end of the campaign at most one of the 41,945 candidates remains predictive for any comparison between allocations.
+For the effect on NLPD the strongest correlation stays close to the level reached by chance throughout (Fig.~\ref{fig:predict}b), and no more than one feature is predictive at any point.
 Two further checks support this result, one showing that the search recovers effects of known size added to the data and one repeating the test with an upper-confidence-bound explorer in place of IVR (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P4
@@ -494,7 +495,7 @@ With hypervolume and model accuracy as separate goals, our alloy problems are no
 % para: 7-D6
 Because adaptation performed so much like a fixed balance, we examined whether the campaign state contained information that a strategy could have used (Appendix~\ref{app:predict-how}).
 % num: state
-Features of the state predict the effect of an allocation on the hypervolume of the next batch, but at the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between allocations (Fig.~\ref{fig:predict}).
+Features of the state predict the effect of an allocation on the hypervolume of the next batch, but at the end of the campaign at most one of the 41,945 candidate features remains predictive for any comparison between allocations (Fig.~\ref{fig:predict}a).
 A possible explanation is that later batches compensate for an earlier choice, because EHVI can later select the points that an exploratory batch passed over.
 The gain available from a single better decision is correspondingly small, about the size that repeats of the same allocation produce by chance (Table~\ref{tab:gain}).
 Taken with the outcomes above, this suggests that a small fixed amount of exploration is a sound choice for a campaign on problems like ours. A balance of 12\% here gave a more accurate model with no distinguishable loss of final hypervolume on any of the three problems.

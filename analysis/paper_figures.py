@@ -123,21 +123,18 @@ for i, strategies in enumerate(ROWS):
             a.legend(fontsize=6, frameon=False, loc="lower right")
 fig.tight_layout(); fig.savefig(FIG / "fig_placement.pdf"); plt.close(fig)
 
-# Campaign-state figure: number of predictive features against the number of batches after the decision
+# Campaign-state figure: the strongest correlation any feature reaches with the effect of an allocation, against chance
 st = pd.read_csv(REPO / "figures/testbed/secondary/search_targets.csv").set_index("target")
 HOR = [("1step", "Next"), ("br2", "2"), ("br4", "4"), ("br9", "9"), ("brend", "End")]
-fig, a = plt.subplots(figsize=(3.9, 2.7))
-for out, lab, col in [("HV", "Hypervolume", "tab:blue"), ("NLPD", "NLPD", "tab:red")]:
-    for c, lw in [("d10", 2), ("d21", 0.8), ("d20", 0.8)]:
-        y = [st.loc[f"{h}_{out}_{c}"].n_pass for h, _ in HOR]       # features above the shuffled level in all three groups of problems
-        a.plot(range(5), y, marker="o", ms=4 if c == "d10" else 2.5, color=col, lw=lw, ls="-" if c == "d10" else "--",
-               alpha=1 if c == "d10" else 0.6)
-a.set_yscale("symlog", linthresh=1); a.set_ylim(-0.3, 1e5)
-a.set_yticks([0, 1, 10, 100, 1000, 10000]); a.set_yticklabels(["0", "1", "10", "100", "1,000", "10,000"])
-a.set_xticks(range(5)); a.set_xticklabels([h for _, h in HOR])
-a.set_xlabel("Batches After the Decision"); a.set_ylabel("Predictive Features")
-a.legend(handles=[H(color="tab:blue", lw=2, label="Effect on hypervolume"), H(color="tab:red", lw=2, label="Effect on NLPD"),
-                  H(color="0.3", lw=2, label="One experiment to IVR against none"),
-                  H(color="0.3", lw=0.8, ls="--", label="The other two comparisons of allocations")], frameon=False, fontsize=6)
+fig, ax = plt.subplots(1, 2, figsize=(W8, 2.6), sharey=True)
+for a, (out, lab), letter in zip(ax, [("HV", "Hypervolume"), ("NLPD", "NLPD")], "ab"):
+    r = st.loc[[f"{h}_{out}_d10" for h, _ in HOR]]       # one experiment given to IVR against none
+    a.fill_between(range(5), 0, r[["fA", "fB"]].max(axis=1), color="0.85", lw=0, label="Reached by chance")
+    a.plot(range(5), r.maxA, marker="o", ms=4, color="tab:blue", lw=1.6, label="First half of the generated problems")
+    a.plot(range(5), r.maxB, marker="s", ms=4, color="tab:red", lw=1.6, label="Second half of the generated problems")
+    a.set_xticks(range(5)); a.set_xticklabels([h for _, h in HOR]); a.set_ylim(0, 0.55)
+    a.set_xlabel("Batches After the Decision"); title(a, letter, f"Effect on {lab}")
+ax[0].set_ylabel("Strongest Correlation\nof Any Feature")
+ax[1].legend(frameon=False, fontsize=6.5, loc="upper right")
 fig.tight_layout(); fig.savefig(FIG / "fig_predict.pdf"); plt.close(fig)
 print("wrote fig_balance, fig_adaptive, fig_adaptive_constraints, fig_placement, fig_predict")

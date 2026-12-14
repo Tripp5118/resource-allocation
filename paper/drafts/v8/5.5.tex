@@ -12,15 +12,15 @@ Together with their histories and their pairwise combinations these give 41,945 
 We call a feature predictive when its correlation with the effect of an allocation is stronger than any that the same search finds after the effects are shuffled among the states, in each half of the generated problems and in our three problems (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P2
-For the next batch, the campaign state is weakly predictive of the effect on hypervolume (Fig.~\ref{fig:predict}).
+For the next batch, the campaign state is weakly predictive of the effect on hypervolume (Fig.~\ref{fig:predict}a).
 % num: state
 Where EHVI expects a larger gain, giving one experiment to IVR loses more hypervolume, with a rank correlation of about $-0.5$ on generated problems held out from the search and between $-0.16$ and $-0.31$ on our three problems.
 
 % para: 5.5-P3
 This predictability does not last.
 % num: state
-The number of predictive features falls steeply two batches after the decision (Fig.~\ref{fig:predict}), and at the end of the campaign at most one of the 41,945 candidates remains predictive for any comparison between allocations.
-No more than one feature is predictive of the effect on NLPD at any point.
+The strongest correlation that any feature reaches with the effect on hypervolume falls to the level reached by chance within a few batches (Fig.~\ref{fig:predict}a), and at the end of the campaign at most one of the 41,945 candidates remains predictive for any comparison between allocations.
+For the effect on NLPD the strongest correlation stays close to the level reached by chance throughout (Fig.~\ref{fig:predict}b), and no more than one feature is predictive at any point.
 Two further checks support this result, one showing that the search recovers effects of known size added to the data and one repeating the test with an upper-confidence-bound explorer in place of IVR (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P4
@@ -35,5 +35,5 @@ On these problems and for these features, the campaign state therefore does not 
 \input{supp/tab_gain}
 
 % caption: fig:predict
-\caption{Number of the 41,945 candidate features of the campaign state that are predictive of the effect of an allocation, against the number of batches after the decision. The axis is logarithmic with a position for zero. Solid lines compare one experiment given to IVR with none, and dashed lines the other two comparisons between allocations. Thousands of features are predictive of the effect on hypervolume at the next batch, and almost none by the end of the campaign.}
+\caption{Strongest rank correlation that any of the 41,945 candidate features of the campaign state reaches with the effect of giving one experiment to IVR, against the number of batches after it. Plots a and b show the effect on hypervolume and on NLPD, for the two halves of the generated problems. The grey band is the level reached by chance. For hypervolume the correlation is above chance at the next batch and falls into the band within a few batches.}
 \label{fig:predict}
