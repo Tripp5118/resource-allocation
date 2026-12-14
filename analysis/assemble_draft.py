@@ -15,7 +15,7 @@ OUT = D / "full"
 PARTS = ["v8/introduction", "v8/methods", "v8/5.1", "v8/5.2", "v8/5.3", "v8/5.4", "v8/5.5", "v8/discussion", "v8/conclusion"]
 FIG = {"fig:balance": "fig_balance.pdf", "fig:placement": "fig_placement.pdf", "fig:adaptive": "fig_adaptive.pdf",
        "fig:predict": "fig_predict.pdf", "fig:adaptive-constraints": "fig_adaptive_constraints.pdf"}
-WIDTH = {"fig:predict": "0.6"}
+WIDTH = {"fig:predict": "0.6", "fig:balance": "", "fig:adaptive": "", "fig:placement": ""}
 PROMPT = REPO.parent / "resource-allocation-agent/prompts/agent_split.md"
 
 
@@ -31,9 +31,7 @@ def figures(tex):
     paras = tex.split("\n\n")
     for label, env in envs.items():
         k = next((i for i, p_ in enumerate(paras) if f"\\ref{{{label}}}" in p_), len(paras) - 1)
-        while k > 0 and paras[k - 1].lstrip().startswith(("\\begin{figure}", "\\begin{table}", "\\input")):
-            k -= 1
-        paras.insert(k, env)
+        paras.insert(k + 1, env)
     tex = "\n\n".join(paras)
     tex = tex.replace("\\begin{figure}[htbp]", "\\begin{figure}[!tbp]")
     return tex.replace("Fig.~\\ref{fig:ucb}", "Section~\\ref{app:ucb}").replace("Figure~\\ref{fig:ucb}", "Section~\\ref{app:ucb}")

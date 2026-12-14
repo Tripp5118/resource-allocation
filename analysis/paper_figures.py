@@ -62,7 +62,7 @@ W8 = 0.8 * W                               # figures are set at 80% of the text 
 
 def two_over_one(markers=()):
     """Three plots, two on top and one centred below."""
-    fig = plt.figure(figsize=(W8, 4.5))
+    fig = plt.figure(figsize=(W, 4.5))
     gs = fig.add_gridspec(2, 4)
     axes = [fig.add_subplot(gs[0, 0:2]), fig.add_subplot(gs[0, 2:4]), fig.add_subplot(gs[1, 1:3])]
     for a, p_, letter in zip(axes, ["Magnets", "MP-D", "SYN-PEAKS"], "abc"):
@@ -76,7 +76,7 @@ fig.tight_layout(); fig.savefig(FIG / "fig_balance.pdf"); plt.close(fig)
 
 # Adaptive strategies without a constraint: the balance figure with the three strategies as markers
 fig, axes = two_over_one(MARK)
-fig.legend(handles=mark_handles, loc="lower left", bbox_to_anchor=(0.02, 0.12), frameon=False, fontsize=7.5)
+fig.legend(handles=mark_handles, loc="center left", bbox_to_anchor=(0.78, 0.27), frameon=False, fontsize=8)
 fig.tight_layout(); fig.savefig(FIG / "fig_adaptive.pdf"); plt.close(fig)
 
 # Adaptive strategies under constraints: the two alloy problems under the budget cut and the element stock limit
@@ -102,7 +102,7 @@ ROWS = [[("Fixed-Mixed", "Exploration-first schedule", "tab:green"), ("Exploit-F
          ("Random-50pct-IVR", "Random allocation at 50%", "0.3")],
         [("Seq-22", "Initial-exploration schedule", "tab:olive"), ("qEHVI", "Exploitation only", "tab:blue"),
          ("Random-12pct-IVR", "Random allocation at 12%", "0.3")]]
-fig, ax = plt.subplots(2, 3, figsize=(W8, 3.6), sharex=True)
+fig, ax = plt.subplots(2, 3, figsize=(W, 3.6), sharex=True)
 for i, strategies in enumerate(ROWS):
     for j, p_ in enumerate(["Magnets", "MP-D", "SYN-PEAKS"]):
         a = ax[i, j]
@@ -120,7 +120,7 @@ for i, strategies in enumerate(ROWS):
             a.set_xlabel("Iteration")
         if j == 0:
             a.set_ylabel("Hypervolume")
-            a.legend(fontsize=5, frameon=False, loc="lower right")
+            a.legend(fontsize=6, frameon=False, loc="lower right")
 fig.tight_layout(); fig.savefig(FIG / "fig_placement.pdf"); plt.close(fig)
 
 # Campaign-state figure: number of predictive features against the number of batches after the decision
