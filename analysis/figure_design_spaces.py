@@ -26,6 +26,7 @@ v1.SYN_Y = f.predict(v1.SYN_X)
 v1.SYN_PF = pareto_mask(torch.as_tensor(v1.SYN_Y)).numpy()
 
 EXTRA = '''
+    ax_b.set_box_aspect(0.95)      # as wide as the plots of the other rows, centred in its half of the row
     syn_v = _ngon_vertices(SYN_X.shape[1])
     syn_xlim, syn_ylim = _ngon_limits(SYN_X, syn_v)
     syn_q = (np.argsort(np.argsort(SYN_Y[:, 0])) / (len(SYN_Y) - 1)).reshape(-1, 1)      # rank of objective 1, 0 to 1

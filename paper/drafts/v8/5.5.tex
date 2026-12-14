@@ -19,8 +19,8 @@ Where EHVI expects a larger gain, giving one experiment to IVR loses more hyperv
 % para: 5.5-P3
 This predictability does not last.
 % num: state
-The strongest correlation that any feature reaches with the effect on hypervolume falls to the level reached by chance within a few batches (Fig.~\ref{fig:predict}a), and at the end of the campaign at most one of the 41,945 candidates remains predictive for any comparison between allocations.
-For the effect on NLPD the strongest correlation stays close to the level reached by chance throughout (Fig.~\ref{fig:predict}b), and no more than one feature is predictive at any point.
+The strongest correlation that any feature reaches with the effect on hypervolume is clearly above the level reached by chance only at the next batch on our three problems, and stays close to that level afterwards (Fig.~\ref{fig:predict}a), and at the end of the campaign at most one of the 41,945 candidates remains predictive for any comparison between allocations.
+For the effect on NLPD the strongest correlation stays close to the level reached by chance at every point (Fig.~\ref{fig:predict}b), and no more than one feature is predictive at any point.
 Two further checks support this result, one showing that the search recovers effects of known size added to the data and one repeating the test with an upper-confidence-bound explorer in place of IVR (Appendix~\ref{app:predict-how}).
 
 % para: 5.5-P4
@@ -35,5 +35,5 @@ On these problems and for these features, the campaign state therefore does not 
 \input{supp/tab_gain}
 
 % caption: fig:predict
-\caption{Strongest rank correlation that any of the 41,945 features of the campaign state reaches with the effect of giving one experiment to IVR, against the number of batches after it. Plots a and b show the effect on hypervolume and on NLPD, for the two halves of the generated problems. The grey band is the level reached by chance. For hypervolume the correlation is above chance at the next batch and falls into the band within a few.}
+\caption{Strongest rank correlation that any of the 41,945 features of the campaign state reaches with the effect of giving one experiment to IVR, on the Fe-Co-Ni, refractory alloy and synthetic problems, against the number of batches after it. Plots a and b show the effect on hypervolume and on NLPD. The grey band is the level reached by chance. For hypervolume the correlation is clearly above chance only at the next batch, and for NLPD it stays near chance.}
 \label{fig:predict}

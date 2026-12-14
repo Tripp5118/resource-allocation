@@ -129,12 +129,12 @@ HOR = [("1step", "Next"), ("br2", "2"), ("br4", "4"), ("br9", "9"), ("brend", "E
 fig, ax = plt.subplots(1, 2, figsize=(W8, 2.6), sharey=True)
 for a, (out, lab), letter in zip(ax, [("HV", "Hypervolume"), ("NLPD", "NLPD")], "ab"):
     r = st.loc[[f"{h}_{out}_d10" for h, _ in HOR]]       # one experiment given to IVR against none
-    a.fill_between(range(5), 0, r[["fA", "fB"]].max(axis=1), color="0.85", lw=0, label="Reached by chance")
-    a.plot(range(5), r.maxA, marker="o", ms=4, color="tab:blue", lw=1.6, label="First half of the generated problems")
-    a.plot(range(5), r.maxB, marker="s", ms=4, color="tab:red", lw=1.6, label="Second half of the generated problems")
-    a.set_xticks(range(5)); a.set_xticklabels([h for _, h in HOR]); a.set_ylim(0, 0.55)
+    # group C of the search: the Fe-Co-Ni, refractory alloy and synthetic problems (72 campaign states)
+    a.fill_between(range(5), 0, r.fC, color="0.85", lw=0, label="Reached by chance")
+    a.plot(range(5), r.maxC, marker="o", ms=4, color="tab:blue", lw=1.6, label="Strongest feature")
+    a.set_xticks(range(5)); a.set_xticklabels([h for _, h in HOR]); a.set_ylim(0, 0.6)
     a.set_xlabel("Batches After the Decision"); title(a, letter, f"Effect on {lab}")
 ax[0].set_ylabel("Strongest Correlation\nof Any Feature")
-ax[1].legend(frameon=False, fontsize=6.5, loc="upper right")
+ax[0].legend(frameon=False, fontsize=7, loc="lower right")
 fig.tight_layout(); fig.savefig(FIG / "fig_predict.pdf"); plt.close(fig)
 print("wrote fig_balance, fig_adaptive, fig_adaptive_constraints, fig_placement, fig_predict")
