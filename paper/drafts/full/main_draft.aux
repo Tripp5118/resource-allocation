@@ -39,15 +39,15 @@
 \newlabel{sec:problems}{{2.1}{3}{Test Problems}{subsection.2.1}{}}
 \citation{hastings2025leveraging}
 \citation{SENKOV20101758,ZHUO20241097}
+\citation{padhy2025automated,saurabh2026automated}
+\citation{Breiman2001}
+\citation{Pedregosa2011}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overview of one iteration of a campaign. The surrogate model is fitted to the evaluated points, the two acquisition functions compute one batch for each way of dividing the batch between them, an allocation strategy chooses the allocation of the batch, and the ground truth model evaluates the chosen batch. The strategies differ in how they choose the allocation.}}{4}{figure.caption.1}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{fig:workflow}{{1}{4}{Overview of one iteration of a campaign. The surrogate model is fitted to the evaluated points, the two acquisition functions compute one batch for each way of dividing the batch between them, an allocation strategy chooses the allocation of the batch, and the ground truth model evaluates the chosen batch. The strategies differ in how they choose the allocation}{figure.caption.1}{}}
 \newlabel{sec:mpd-problem}{{2.1}{4}{Test Problems}{subsection.2.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Ground Truth Models}{4}{subsection.2.2}\protected@file@percent }
 \newlabel{sec:truth-models}{{2.2}{4}{Ground Truth Models}{subsection.2.2}{}}
-\citation{padhy2025automated,saurabh2026automated}
-\citation{Breiman2001}
-\citation{Pedregosa2011}
 \citation{Akiba2019}
 \citation{Rasmussen2006}
 \citation{Balandat2020}
@@ -56,12 +56,12 @@
 \newlabel{sec:bo-framework}{{2.3}{5}{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}{subsection.2.3}{}}
 \newlabel{sec:gp}{{2.3}{5}{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}{subsection.2.3}{}}
 \newlabel{eq:hypervolume}{{1}{5}{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}{equation.2.1}{}}
+\newlabel{sec:reference-point}{{2.3}{5}{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}{equation.2.1}{}}
 \citation{Daulton2020}
 \citation{Ament2023}
 \citation{Cohn1996,Seo2000}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Parity plots for the ground truth random forest regression models. Plots a to c show the Fe-Co-Ni problem with predicted versus measured values for $M_s$ in T with $R^2 = 0.97$, $\log H_c$ in $\log (\text  {A/m})$ with $R^2 = 0.91$, and $\log H_V$ in $\log (\text  {HV})$ with $R^2 = 0.77$. Plots d and e show the refractory alloy problem with predicted versus measured values for $T_m$ in K with $R^2 = 0.89$ and $\rho $ in g/cm$^3$ with $R^2 = 0.93$. The dashed line indicates perfect agreement.}}{6}{figure.caption.2}\protected@file@percent }
 \newlabel{fig:parity-plots}{{2}{6}{Parity plots for the ground truth random forest regression models. Plots a to c show the Fe-Co-Ni problem with predicted versus measured values for $M_s$ in T with $R^2 = 0.97$, $\log H_c$ in $\log (\text {A/m})$ with $R^2 = 0.91$, and $\log H_V$ in $\log (\text {HV})$ with $R^2 = 0.77$. Plots d and e show the refractory alloy problem with predicted versus measured values for $T_m$ in K with $R^2 = 0.89$ and $\rho $ in g/cm$^3$ with $R^2 = 0.93$. The dashed line indicates perfect agreement}{figure.caption.2}{}}
-\newlabel{sec:reference-point}{{2.3}{6}{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}{equation.2.1}{}}
 \newlabel{sec:acqf}{{2.3}{6}{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}{equation.2.1}{}}
 \newlabel{eq:ehvi}{{2}{6}{Batch Multi-Objective Bayesian Optimization (MOBO) Engine}{equation.2.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Resource Allocation Layer}{6}{subsection.2.4}\protected@file@percent }
@@ -78,9 +78,9 @@
 \newlabel{sec:results}{{3}{9}{Results}{section.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Design space and objective space structure}{9}{subsection.3.1}\protected@file@percent }
 \newlabel{sec:ground-truth-objectives}{{3.1}{9}{Design space and objective space structure}{subsection.3.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}{9}{subsection.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Design and objective spaces of the three problems, with Pareto-optimal compositions as stars. Plots a and b show the refractory alloy problem, c to f the Fe-Co-Ni problem with its three pairwise projections of the objectives, and g and h the synthetic problem. Design spaces are projections of the composition simplex, and points are coloured by their objective values. The Fe-Co-Ni front forms several separate clusters.}}{10}{figure.caption.3}\protected@file@percent }
-\newlabel{fig:design-objectives}{{3}{10}{Design and objective spaces of the three problems, with Pareto-optimal compositions as stars. Plots a and b show the refractory alloy problem, c to f the Fe-Co-Ni problem with its three pairwise projections of the objectives, and g and h the synthetic problem. Design spaces are projections of the composition simplex, and points are coloured by their objective values. The Fe-Co-Ni front forms several separate clusters}{figure.caption.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Design and objective spaces of the three problems, with Pareto-optimal compositions as stars. Plots a and b show the refractory alloy problem, c to f the Fe-Co-Ni problem with its three pairwise projections of the objectives, and g and h the synthetic problem. Design spaces are projections of the composition simplex, and points are coloured by their objective values. The Fe-Co-Ni front forms several separate clusters.}}{9}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:design-objectives}{{3}{9}{Design and objective spaces of the three problems, with Pareto-optimal compositions as stars. Plots a and b show the refractory alloy problem, c to f the Fe-Co-Ni problem with its three pairwise projections of the objectives, and g and h the synthetic problem. Design spaces are projections of the composition simplex, and points are coloured by their objective values. The Fe-Co-Ni front forms several separate clusters}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Effect of the balance between exploitation and exploration on final hypervolume and surrogate model accuracy}{10}{subsection.3.2}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Final hypervolume against NLPD for the six balances. Points are means over 25 seeds with standard-error bars, coloured and labelled by the percentage of exploration. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems, accuracy improves for little hypervolume up to a balance of 25\%, and the largest loss of hypervolume is between 75\% and 100\%. On the synthetic problem, exploitation only leaves the least accurate model.}}{11}{figure.caption.4}\protected@file@percent }
 \newlabel{fig:balance}{{4}{11}{Final hypervolume against NLPD for the six balances. Points are means over 25 seeds with standard-error bars, coloured and labelled by the percentage of exploration. The NLPD axis is reversed, so a more accurate model lies to the right. On the alloy problems, accuracy improves for little hypervolume up to a balance of 25\%, and the largest loss of hypervolume is between 75\% and 100\%. On the synthetic problem, exploitation only leaves the least accurate model}{figure.caption.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Final hypervolume and NLPD of every strategy without a constraint, as means over 25 seeds. The balance is the percentage of experiments chosen by IVR. An asterisk marks a value distinguishable from that of pure exploitation on the same problem. The last column is the mean number of the three narrow peaks of the synthetic problem evaluated in a campaign. Standard errors are in Table~\ref {tab:outcomes-full}.}}{11}{table.caption.5}\protected@file@percent }
