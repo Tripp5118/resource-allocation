@@ -8,15 +8,16 @@ We compared fixed balances between exploitation and exploration, schedules that 
 
 % para: 7-C2
 On every problem, mixing exploration into a campaign gives a more accurate model, and on the alloy problems it costs more hypervolume the further the balance moves toward exploration only.
-The first exploratory experiments come almost free, and a small fixed balance improved the model on every problem at no distinguishable cost in final hypervolume.
-Where exploration falls changed the end of a campaign only on the synthetic problem, where exploring first let the optimizing acquisition function find the narrow optima and raised the final hypervolume.
-The adaptive strategies, the LLM agent included, ended where a fixed balance near their own ends, in final hypervolume and in model accuracy, with and without constraints.
-The campaign state held nothing that predicts how the division of a batch changes the end of a campaign.
+The first exploratory experiments come almost free, so a small fixed balance improved the model on every problem at no distinguishable cost in final hypervolume.
+Beyond the balance itself, where the exploration falls changed the end of a campaign only on the synthetic problem. There, exploring first let the optimizing acquisition function find the narrow optima and raised the final hypervolume.
+Given a tradeoff of this kind, adapting the balance during a campaign had little to offer. The adaptive strategies, the LLM agent among them, matched fixed balances in both final hypervolume and model accuracy, whether or not a constraint was applied.
+This was corroborated by a search of the campaign state, which found nothing that predicts how the division of a batch changes the end of a campaign.
+Taken together, these outcomes point to what decides whether adaptation can help.
 Where the goals of a campaign are separate, as on the alloy problems, the two acquisition functions compete for experiments, no balance escapes the tradeoff between hypervolume and model accuracy, and an adaptive strategy has no moment to find.
-Where one goal depends on the other, as finding the narrow optima of the synthetic problem depended on a model built from spread-out points, the two cooperate, and the moment that mattered was the start, which a fixed schedule captures.
-The results suggest that adaptation has something to offer only in the second case.
+Where one goal depends on the other, as finding the narrow optima of the synthetic problem depended on a model built from spread-out points, the two cooperate. Even then the moment that mattered was the start, which a fixed schedule captures.
+The results therefore suggest that adaptation has something to offer only in the second case.
 
 % para: 7-C3
 Our alloy problems fall on the competing side of this line, and settings in which adaptive selection has been reported to help appear to fall on the other.
-The open question is how to tell, before a campaign is run, on which side a problem and its goals lie.
-A quantitative way to classify them in advance would say when an adaptive strategy is worth its cost.
+A means of determining, before a campaign is run, whether a problem would benefit from an adaptive strategy would therefore be of real use, at least where hypervolume and model accuracy are the outcomes that matter.
+One direction we find promising is to use prior knowledge of a materials problem to estimate in advance how much adaptation is worth on it.
