@@ -352,61 +352,110 @@ Limit 1,500 words of prose. Three sections.
     upper-confidence-bound explorer, the decision rule built from the predictive feature, the second search on
     the main campaigns, and mutual information against NLPD.
 
-## 7. Discussion and conclusion
+## 7. Discussion and conclusion (rewritten 2026-12-13 on the author's instruction)
 
-Discussion, limit 1,200 words, six paragraphs.
+The earlier discussion was mostly comparison with other studies, written as claim then evidence. The author
+rejected it. Section 2a of the skill file gives the reasoning this plan follows: the results are the building
+blocks, the discussion is the construction of the reader's understanding, and the conclusion is the finished
+picture.
 
-- D1. What the results establish and the two conditions. The balance sets both outcomes, placement mattered on
-  one problem, and strategies that read the campaign state ended where a nearby fixed balance ends, and the
-  test of what the state predicts is consistent with that: no feature searched predicted the end of the
-  campaign. The paper says "consistent with", not "because". We read this, with the study of Sinha and co-authors, as suggesting two conditions under which a
-  decision-maker that adapts during a campaign can be expected to help. The wording is "suggest", and the
-  paragraph on Ngo and co-authors says only the first condition can be judged from their paper. First, the right balance or order is
-  not known before the campaign. Second, the campaign state carries a signal about the end of the campaign that
-  the decision-maker can act on at each step. On our problems the first holds weakly, because 12% exploration is
-  safe on all three and order mattered on one, and the second does not hold among the features searched.
-- D2. Sinha and co-authors. Constrained problems, where no fixed acquisition function does well on both
-  measures, the best differs by problem, and two fixed choices find no feasible alloy. Their adaptive methods
-  stay close to the best fixed choice. They state that feasible hypervolume cannot grow until feasible points
-  are found, so both conditions hold there. Their bandit and their LLM perform alike.
-- D3. Ngo and co-authors, and Hoffman and co-authors. Single objective, one point per iteration, many
-  acquisition functions, performance over the whole run. A fixed function ranks very differently by problem in
-  Ngo's results, so the first condition holds strongly there, and their LLM beats random selection, which ours
-  does not in final outcomes. Hoffman's portfolio is reported to do as well as or better than the best single
-  function. In our setting the same method ends where a nearby fixed balance ends. The paper lists the
-  differences in setup and does not say which explains the difference.
-- D4. De Ath and co-authors, and model accuracy as an outcome of its own. Their conclusion, mostly greedy with
-  occasional exploration, agrees with our hypervolume results at 12%. The paper does not claim agreement with
-  their finding that the amount of exploration matters little, because at 25% we see a loss on one problem. What we add is the second outcome: the
-  same small amount of exploration improves model accuracy. When the model is a product of the campaign, the
-  balance is a choice made before the campaign from a curve like figure A, by the person running it.
-- D5. What the LLM agent did. Its instructions name both outcomes as scored and give no rule for weighing them.
-  It chose one point of each kind in 86.5% of its 11,232 decisions. The paper states this as what the agent
-  did and draws no conclusion about why. A choice that is the same in 86.5% of decisions cannot depend much on
-  the campaign state, which is consistent with the test of what the state predicts. Its one
-  distinguishable difference from random allocation at 50%, an earlier gain in hypervolume on the refractory
-  alloy problem, goes with the fact that the agent gave both points to exploration in 6.0% of batches and random
-  allocation at 50% did so far more often. The paper prints no figure for random allocation here, because the
-  methods describe random allocation in one sentence and a printed frequency would not follow from it (the
-  author's decision of 2026-12-12). The agent's figure is given like for like:
-  without a constraint on the refractory alloy problem the agent's figure is 2.9% (sheet `steps`, section 6, and
-  the appendix table `tab:agent-choices`). The paper does not claim this as the cause.
-- D6. Limits, each one specific. Three problems. Batches of two. Two exploratory acquisition functions. Features
-  from a defined set. Single decisions, not all sequences. One surrogate model type. The two alloy ground truth
-  models are random forests, so their response is piecewise constant and a Gaussian process with a smooth kernel
-  is not the right model for it. The final models on the Fe-Co-Ni problem are overconfident, with 80 to 84% of
-  true values inside the 90% interval, and we do not claim the cause. The synthetic problem is smooth and gives
-  the same answer to question 4. The alloy ground truth models are test functions built from real data and not
-  validated predictors of unseen alloys.
+What the reader should hold at the end (the pyramid, for the writer's orientation, never quoted):
+on these problems, built to stand for ordinary materials optimization problems, mixing exploration with
+exploitation does help, and the help is an exchange of a little hypervolume for a more accurate model, cheap at
+first and dearer with every step. The two acquisition functions compete for experiments, because each serves
+one of the campaign's two goals. Only where one goal depended on the other, on the synthetic problem, did they
+cooperate, and then the moment that mattered was the start. With a steady exchange and no later moment that
+matters, an adaptive strategy has nothing to find, and the campaign state holds nothing that tells it where
+to look. Whether adaptation pays is therefore a property of the problem and of the campaign's goals, and the
+open question is how to tell in advance which kind of problem one has.
 
-Conclusion, limit 350 words, two short paragraphs. The three results: the balance sets final hypervolume and
-model accuracy and their tradeoff differs by problem. Placement matters where optima are difficult to discover.
-Choosing the balance from the campaign state, by rules, by a portfolio method or by an LLM agent, did not end
-better than a nearby fixed balance on these problems, and the campaign state did not predict the end of the
-campaign. Then what a practitioner can take from it, in two sentences that the results support: a small fixed
-amount of exploration improves the model at little cost in hypervolume, and the balance can be chosen before
-the campaign. Last, one sentence on where adaptive choice is expected to help, limited to the two conditions and worded as
-  what our results and the two studies suggest, without "only".
+Panel letters, used in the text although the figures do not carry them yet. `fig:balance`: a Fe-Co-Ni, b
+refractory alloy, c synthetic. `fig:placement`: a to c the top row at 50% in that order of problems, d to f the
+bottom row. `fig:adaptive`: a to c the three problems without a constraint, d the agent's exploration by
+quarter, e to h the bottom row. `fig:predict`: a the count of passing features, b the gain in final
+hypervolume, c the gain in NLPD. Write "Fig.~\ref{fig:placement}a--c".
+
+### Discussion, limit 1,400 words, seven paragraphs
+
+Voice: the authors talking the reader through it, "The first effect we observe across the problems is ...".
+Each paragraph opens by linking to what the reader now holds. No values restated beyond the few named below.
+Claims are soft where marked "theory".
+
+- D1. The exchange between hypervolume and model accuracy. Mixing does give a benefit, and the benefit is a
+  more accurate model. The first exploration is close to free and each further step buys less accuracy for
+  more hypervolume. From Table `tab:outcomes`, in the measures' own units: on the Fe-Co-Ni problem going from 0%
+  to 50% lowers NLPD by 0.39 for 0.010 of final hypervolume, and going from 75% to 100% costs 0.052 of final
+  hypervolume and lowers NLPD no further. So there is a region of small balances where the exchange is at its
+  best, and a person who values both outcomes would choose there. Do not express this as percentages of both
+  measures, because NLPD passes through zero. Tag: balance.
+- D2. Where more exploration did not give a better model. The trend in D1 has exceptions and the paper says
+  so: on the Fe-Co-Ni problem exploration only ends with an NLPD no lower than 75% (0.38 against 0.34, not
+  distinguishable), and on the synthetic problem 25% ends with a higher NLPD than 12% (0.89 against 0.50,
+  distinguishable). Theory, stated as untested: IVR places points without regard to the measured values, so it
+  does not concentrate where the response changes fastest, and the few points EHVI places in high-performing
+  regions may repair the model there. On the synthetic problem NLPD is dominated by a few compositions near the
+  peaks and varies widely between seeds, so its order between neighbouring balances is less reliable than on the
+  alloy problems. Three or four sentences. Tag: balance, steps.
+- D3. Why a better model does not become a higher hypervolume. A campaign here has two goals, hypervolume and
+  accuracy over the whole design space, and each acquisition function serves one. EHVI already measures where
+  the Pareto front is, so accuracy gained elsewhere does not help it. The two therefore compete for
+  experiments (theory, reasoning not measurement). How much exploration a problem affords before hypervolume
+  falls differs between the problems, and the structure of their design spaces (Section 5.1,
+  `fig:design-objectives`) is a possible reason, offered in one or two sentences as a side remark: the
+  refractory alloy front is a small contiguous cluster, the Fe-Co-Ni front is spread out.
+- D4. Placement, mean hypervolume over the campaign, and the one case of cooperation. On the alloy problems placement changes when
+  hypervolume is gained and not where the campaign ends: exploring first reaches the same final hypervolume
+  later (`fig:placement`a--c; mean hypervolume over the campaign 0.764 against 0.825 for random placement on the
+  refractory alloy problem), which matters to anyone who may have to stop early. The synthetic problem is the
+  turn of the argument: there, exploring first let EHVI find narrow peaks afterwards from a model built on
+  spread-out points, so one goal depended on the other and the acquisition functions cooperated. The alloy
+  problems have no optima of that kind, and no moment at which exploration is worth more than at another.
+  Tag: initial.
+- D5. Why adapting found nothing. This follows from D1 to D4, and the paragraph says so: with a steady
+  exchange and no special moment, an adaptive strategy has nothing to find, and where a moment was special it
+  was the start, which a fixed schedule captures without reading anything. The adaptive strategies ended where
+  a nearby fixed balance ends. The LLM agent, asked to weigh both outcomes with no rule for doing so, gave one
+  experiment to each acquisition function in 86.5% of its decisions, which is a fixed balance in practice. Then
+  two or three sentences on other studies, with citations and no description of their methods or problems:
+  adaptive selection among acquisition functions has been reported to help elsewhere
+  (`hoffman2011portfolio`, `ngo2026adaptive`, `sinha2026portfolio`), and the difference we would point to is
+  whether the campaign's goals make the acquisition functions cooperate, as when feasible candidates must be
+  found before their hypervolume can grow. Tag: steps.
+- D6. Why the campaign state does not help, and what to do. After seeing that adaptation did no better than a
+  fixed balance, we asked whether the state held any signal a strategy could have used. The effect of a
+  division is predictable one batch ahead and gone within four (`fig:predict`a). Theory: later batches make up
+  for an earlier choice, since EHVI goes on to take the gain an exploratory batch passed over. For someone
+  running a campaign: a small fixed amount of exploration, 12% here, gives a more accurate model at no
+  distinguishable cost in final hypervolume on any of the three problems. Exploring first is worth trying where
+  optima may be difficult to discover. The cost of an adaptive layer was not repaid on these problems.
+- D7. Limits, short, kept from the earlier text and trimmed to at most 160 words: three problems, batches of
+  two, one exploratory acquisition function outside the test of the campaign state, features from a defined
+  set, single decisions and not sequences, one type of surrogate model, random-forest ground truth models with
+  a piecewise-constant response, overconfident final models on the Fe-Co-Ni problem (80 to 84% inside the 90%
+  interval, `tab:outcomes-full`), and the alloy ground truth models are test functions and not validated
+  predictors.
+
+### Conclusion, limit 380 words, three paragraphs, no citations, no figure references
+
+- C1. Recap, three to five sentences: what was tested, on which kinds of problem (two alloy problems built from
+  real data to stand for ordinary materials optimization problems, and a synthetic one), with which outcomes,
+  and which strategies.
+- C2. The outcomes, stated firmly, and what they mean. Mixing exploration with exploitation gives a more
+  accurate model, cheaply at small balances and at growing cost beyond. Placement changed the end only where
+  optima were difficult to discover, and there exploring first helped exploitation for the rest of the
+  campaign. That happened on the synthetic problem and on neither alloy problem. Adaptive strategies, an LLM
+  agent included, did no better than a fixed balance, with or without constraints, and the campaign state held
+  nothing that predicts the end of a campaign. The meaning: acquisition functions cooperate when one goal of
+  the campaign depends on another, and compete when the goals are separate, as hypervolume and model accuracy
+  were here. Adaptation has something to offer only in the first case.
+- C3. Future direction, at most a quarter of the section: the results here and those reported elsewhere fall
+  on two sides of a line. Finding a way to tell, before a campaign is run, on which side a problem and its
+  goals lie would say when an adaptive approach is worth its cost. One more sentence at most.
+
+### Flow pass over results 5.2 to 5.5
+
+Small edits only. Add or adjust the opening and closing sentences of a subsection so that each hands over to
+the next and the last hands over to the discussion. Cite panels by letter. Change no number and add no claim.
 
 
 ## 9. Author's corrections of 2026-12-13 to the methods (these decide wherever anything above differs)

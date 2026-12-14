@@ -1,0 +1,15 @@
+**1. Order:** D F G E C A B
+
+**2. Paragraph by paragraph**
+
+- **D.** This opens the Discussion with the first effect: exploration buys model accuracy, and the tradeoff is uneven, with small balances the useful region. It belongs first because it says "the first effect we observe" and follows the order of the Results (5.2 first).
+- **F.** This qualifies D by giving the cases where NLPD does not fall as exploration rises. "That pattern has exceptions" needs a pattern just stated. Its first exception (75% against 100% on Fe-Co-Ni) repeats the last step D describes, so it is tied to D.
+- **G.** This explains why the more accurate model does not raise final hypervolume: the two acquisition functions compete for experiments. It then accounts for the different affordability between problems. "If exploration buys accuracy this cheaply" points back to D's "close to free." It could also sit directly after D, ahead of F. F still fits better next to D because "that pattern" would be unclear after G's closing remarks on Pareto-front structure.
+- **E.** This moves to placement (5.3). The alloy problems show the same competition, and the synthetic problem shows the two functions cooperating. "The same competition from a second side" requires G's competition to come first. Its closing line, "no moment at which exploration is worth more," sets up C.
+- **C.** This turns to the adaptive strategies (5.4) and argues their null result follows from the steady tradeoff and the lack of a special moment. It sets this against literature where cooperating goals make adaptation help. "Taken together, a steady tradeoff and the absence of a special moment" sums up D–G and E.
+- **A.** This covers the campaign-state test (5.5): the signal is short-lived and small. It then gives practical advice (12% exploration, exploring first where optima are hard to find, no adaptive layer). "Since adaptation does no better than a fixed balance" follows C. Its recommendations close the main argument.
+- **B.** This states the limits on the conclusions. "These conclusions hold within limits" needs the conclusions and recommendations of A before it. It could conceivably come before A, but its wording points back to stated conclusions, so it goes last.
+
+**3. The whole argument**
+
+Exploration buys model accuracy cheaply at small balances, but it competes with EHVI for experiments, so it does not raise hypervolume. The exception is the synthetic problem, where early exploration makes the two goals cooperate. Because the tradeoff is steady and there is no special moment for exploring, adaptive strategies have nothing to find, and the campaign state carries no lasting signal. I expect the Conclusion to restate that a small fixed balance (about 12%), possibly with initial exploration where optima are hard to find, matches the adaptive strategies at lower cost. It would add that adaptation may pay only where the campaign's goals make the acquisition functions cooperate.
